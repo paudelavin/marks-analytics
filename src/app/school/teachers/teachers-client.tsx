@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ConfirmDialog } from "@/components/dialogs";
-import { addTeacher, removeTeacher, toggleTeacherSection, toggleTeacherSubject } from "./actions";
+import { ConfirmDialog, Modal } from "@/components/dialogs";
+import { addTeacher, removeTeacher, updateTeacher, toggleTeacherSection, toggleTeacherSubject } from "./actions";
 
 export function AddTeacherForm() {
   const [error, setError] = useState<string | null>(null);
@@ -82,6 +82,41 @@ export function RemoveTeacher({ teacherId, name }: { teacherId: string; name: st
     <>
       <button className="btn-ghost px-2.5 py-1 text-acc" onClick={() => setOpen(true)}>Remove</button>
       {open && <ConfirmDialog title="Remove teacher?" body={`${name}'s account will be deleted.`} confirmLabel="Remove" onClose={() => setOpen(false)} onConfirm={() => removeTeacher(teacherId)} />}
+    </>
+  );
+}
+
+export function EditTeacherButton({ teacherId, name, email }: { teacherId: string; name: string; email: string }) {
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <>
+      <button className="btn-ghost px-2.5 py-1" onClick={() => { setError(null); setOpen(true); }}>Edit</button>
+      {open && (
+        <Modal title={`Edit ${name}`} onClose={() => setOpen(false)}>
+          <form
+            className="space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              start(async () => {
+                const r = await updateTeacher(teacherId, { name: String(f.get("name")), email: String(f.get("email")) });
+                if (r.ok) setOpen(false);
+                else setError(r.error);
+              });
+            }}
+          >
+            <div><label className="label" htmlFor="t-name">Name</label><input id="t-name" name="name" className="input" defaultValue={name} required maxLength={120} /></div>
+            <div><label className="label" htmlFor="t-email">Email (used to log in)</label><input id="t-email" name="email" type="email" className="input" defaultValue={email} required /></div>
+            {error && <p role="alert" className="text-sm text-acc">{error}</p>}
+            <div className="flex justify-end gap-2">
+              <button type="button" className="btn-ghost" onClick={() => setOpen(false)}>Cancel</button>
+              <button className="btn-primary" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
+            </div>
+          </form>
+        </Modal>
+      )}
     </>
   );
 }

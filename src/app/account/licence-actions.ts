@@ -6,6 +6,8 @@ import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
 import { audit } from "@/lib/audit";
 import { DURATIONS, gradeLicenceOverview } from "@/lib/licences";
+import { after } from "next/server";
+import { appUrl, sendEmails } from "@/lib/email";
 import { notifySuperadmins } from "@/lib/notify";
 
 const RequestSchema = z.object({
@@ -40,6 +42,17 @@ export async function requestLicence(input: { gradeIds: string[]; durationMonths
   });
   const gradeNames = request.grades.map((g) => g.grade.name).join(", ");
   await notifySuperadmins(`${org.name} requested ${gradeNames} for ${parsed.data.durationMonths} month(s).`, "/superadmin/licences");
+  const [admins, base] = await Promise.all([db.user.findMany({ where: { role: "SUPERADMIN", isActive: true } }), appUrl()]);
+  after(() =>
+    sendEmails(
+      admins.map((a) => ({
+        to: a.email,
+        subject: `New licence request: ${org.name}`,
+        lines: [`${org.name} (${org.type === "SCHOOL" ? "school" : "independent teacher"}) requested ${gradeNames} for ${parsed.data.durationMonths} month(s).`],
+        action: { label: "Review the request", url: `${base}/superadmin/licences` },
+      })),
+    ),
+  );
   await audit(user.id, "LICENCE_REQUEST", "LicenceRequest", request.id, { gradeIds: parsed.data.gradeIds, durationMonths: parsed.data.durationMonths });
   revalidatePath("/", "layout");
   return { ok: true as const };

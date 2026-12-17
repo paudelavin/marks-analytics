@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 export const SESSION_COOKIE = "mba_session";
 const SESSION_DAYS = 30;
 
-async function sha256(value: string) {
+export async function sha256(value: string) {
   const data = new TextEncoder().encode(value);
   const digest = await crypto.subtle.digest("SHA-256", data);
   return Buffer.from(digest).toString("hex");
@@ -36,6 +36,13 @@ export async function deleteSession() {
 /** Ends every session of a user, e.g. after a password reset. */
 export async function deleteAllSessions(userId: string) {
   await db.session.deleteMany({ where: { userId } });
+}
+
+/** Ends every session of a user except the one making this request (after they change their own password). */
+export async function deleteOtherSessions(userId: string) {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const keep = token ? await sha256(token) : "";
+  await db.session.deleteMany({ where: { userId, NOT: { id: keep } } });
 }
 
 export type CurrentUser = {

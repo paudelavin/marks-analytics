@@ -6,6 +6,9 @@ import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/guards";
 import { loadReport } from "@/lib/report";
+import { after } from "next/server";
+import { notifyUsers } from "@/lib/notify";
+import { appUrl, sendEmails } from "@/lib/email";
 
 type Result = { ok: true; count?: number } | { ok: false; error: string };
 const Note = z.string().trim().max(2000, "Keep the note under 2,000 characters.");
@@ -37,6 +40,22 @@ export async function publishReports(examId: string, studentIds: string[], note:
     skipDuplicates: true,
   });
   await audit(user.id, "REPORT_PUBLISH", "Exam", examId, { students: ready.length, withNote: !!text });
+
+  // Tell each student: a bell notification in the app, and an email when email is set up.
+  const people = await db.student.findMany({ where: { id: { in: ready } }, select: { id: true, user: { select: { id: true, name: true, email: true } } } });
+  const title = `Your ${data.exam.subject} report for "${data.exam.title}" is ready.`;
+  await notifyUsers(people.map((p) => p.user.id), title, `/student/exams/${examId}`, `Published by ${data.exam.teacher}`);
+  const base = await appUrl();
+  after(() =>
+    sendEmails(
+      people.map((p) => ({
+        to: p.user.email,
+        subject: `Your ${data.exam.subject} report is ready`,
+        lines: [`Hello ${p.user.name},`, `${data.exam.teacher} published your report for "${data.exam.title}" (${data.exam.subject}, ${data.exam.grade}).`, ...(text ? ["Your teacher also left you a note on the report."] : [])],
+        action: { label: "Open my report", url: `${base}/student/exams/${examId}` },
+      })),
+    ),
+  );
   revalidatePath("/", "layout");
   return { ok: true, count: ready.length };
 }

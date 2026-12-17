@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { orgGrades, requireOrgOwner } from "@/lib/org";
 import { MemberActions } from "@/app/account/classes-client";
-import { AddTeacherForm, AssignDropdown, RemoveTeacher } from "./teachers-client";
+import { AddTeacherForm, AssignDropdown, EditTeacherButton, RemoveTeacher } from "./teachers-client";
 
 export default async function Page() {
   const { org } = await requireOrgOwner();
@@ -78,6 +78,7 @@ export default async function Page() {
                   {missing.length > 0 && <p className="mt-1 text-sm text-b2">Pick a subject for {missing.join(", ")}.</p>}
                 </div>
                 <div className="flex gap-2">
+                  <EditTeacherButton teacherId={t.id} name={t.name} email={t.email} />
                   <MemberActions userId={t.id} name={t.name} />
                   <RemoveTeacher teacherId={t.id} name={t.name} />
                 </div>

@@ -28,6 +28,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   if (!user.isActive) return { error: "This account is switched off. Contact your admin.", email };
 
   await createSession(user.id);
+  if (user.mustChangePassword) redirect("/account?first=1");
   const next = parsed.data.next;
   const home = homeFor(user.role);
   redirect(next && next.startsWith(home) ? next : home);

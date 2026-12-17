@@ -37,6 +37,7 @@ export async function NotificationBell({ userId }: { userId: string }) {
               <li key={n.id}>
                 <Link href={n.link ?? "#"} className={`block rounded-lg p-2 text-sm hover:bg-card ${n.readAt ? "text-mut" : "font-semibold"}`}>
                   {n.title}
+                  {n.body && <span className="block text-xs font-normal">{n.body}</span>}
                   <span className="block text-xs font-normal text-mut">{ago(n.createdAt)}</span>
                 </Link>
               </li>

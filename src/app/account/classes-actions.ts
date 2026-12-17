@@ -212,8 +212,54 @@ export async function resetMemberPassword(userId: string): Promise<{ ok: true; p
   const member = await db.user.findFirst({ where: { id: userId, organisationId: org.id, role: { in: ["STUDENT", "TEACHER"] }, NOT: { id: org.ownerId } } });
   if (!member) return { ok: false, error: "Account not found." };
   const password = generateTempPassword();
-  await db.user.update({ where: { id: member.id }, data: { passwordHash: await hashPassword(password), passwordChangedAt: new Date() } });
+  await db.user.update({ where: { id: member.id }, data: { passwordHash: await hashPassword(password), passwordChangedAt: new Date(), mustChangePassword: true } });
   await deleteAllSessions(member.id);
   await audit(user.id, "PASSWORD_RESET", "User", member.id, { by: org.type === "SCHOOL" ? "school" : "independent teacher" });
   return { ok: true, password };
+}
+
+const StudentEdit = z.object({
+  name: StudentRow.shape.name,
+  rollNo: StudentRow.shape.rollNo,
+  email: StudentRow.shape.email,
+  sectionId: z.string().min(1),
+});
+export type StudentEditInput = z.input<typeof StudentEdit>;
+
+/**
+ * Edits a student's name, roll no and email, and can move them to another section of the same grade.
+ * Past exams and reports stay with the student.
+ */
+export async function updateStudent(studentId: string, input: StudentEditInput): Promise<Result> {
+  const { user, org } = await requireOrgOwner();
+  const parsed = StudentEdit.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message + "." };
+  const d = parsed.data;
+  const student = await db.student.findFirst({ where: { id: studentId, section: { organisationId: org.id } }, include: { user: true, section: true } });
+  if (!student) return { ok: false, error: "Student not found." };
+
+  const moving = d.sectionId !== student.sectionId;
+  if (moving) {
+    const target = await ownedSection(org.id, d.sectionId);
+    if (!target || target.section.gradeId !== student.section.gradeId) return { ok: false, error: "Pick a section of the same grade." };
+    if (!target.active) return { ok: false, error: LICENCE_ENDED_MESSAGE };
+  }
+  const [rollTaken, emailTaken] = await Promise.all([
+    db.student.findFirst({ where: { sectionId: d.sectionId, rollNo: d.rollNo, NOT: { id: studentId } } }),
+    db.user.findFirst({ where: { email: d.email, NOT: { id: student.userId } } }),
+  ]);
+  if (rollTaken) return { ok: false, error: `Roll no ${d.rollNo} is already used in that section.` };
+  if (emailTaken) return { ok: false, error: "That email already has an account." };
+
+  await db.$transaction([
+    db.user.update({ where: { id: student.userId }, data: { name: d.name, email: d.email } }),
+    db.student.update({ where: { id: studentId }, data: { rollNo: d.rollNo, sectionId: d.sectionId } }),
+  ]);
+  await audit(user.id, "STUDENT_EDIT", "Student", studentId, {
+    ...(student.user.name !== d.name && { name: [student.user.name, d.name] }),
+    ...(student.user.email !== d.email && { email: [student.user.email, d.email] }),
+    ...(student.rollNo !== d.rollNo && { rollNo: [student.rollNo, d.rollNo] }),
+    ...(moving && { section: [student.sectionId, d.sectionId] }),
+  });
+  return done();
 }

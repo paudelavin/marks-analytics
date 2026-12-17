@@ -1,6 +1,9 @@
 import { db } from "@/lib/db";
 import { daysLeft, formatDate, gradeLicenceOverview, type LicenceState } from "@/lib/licences";
 import { RequestLicence } from "./request-licence";
+import { after } from "next/server";
+import { appUrl } from "@/lib/email";
+import { runLicenceReminders } from "@/lib/licence-reminders";
 
 const STATE_LABEL: Record<LicenceState, { text: string; cls: string }> = {
   ACTIVE: { text: "Active", cls: "bg-b4/15 text-b4" },
@@ -11,6 +14,9 @@ const STATE_LABEL: Record<LicenceState, { text: string; cls: string }> = {
 
 /** Overview of an organisation's grade licences, with the Request licence button. Used by schools and independent teachers. */
 export async function LicenceOverview({ organisationId, orgName, welcome }: { organisationId: string; orgName: string; welcome?: boolean }) {
+  // Catch up on any licence reminder that is due, after the page is sent (the daily cron does the same).
+  const base = await appUrl();
+  after(() => runLicenceReminders(base, organisationId).catch((e) => console.error("Licence reminders failed", e)));
   const [overview, requests] = await Promise.all([
     gradeLicenceOverview(organisationId),
     db.licenceRequest.findMany({

@@ -53,6 +53,7 @@ model User {
   marksEdited       Mark[]
   publications      ReportPublication[]
   auditEntries      AuditLog[]
+  resetTokens       PasswordResetToken[]
 
   @@index([organisationId, role])
 }
@@ -234,6 +235,8 @@ model Licence {
   cancelledById  String?
   cancelledBy    User?           @relation("CancelledBy", fields: [cancelledById], references: [id], onDelete: Restrict)
   createdAt      DateTime        @default(now())
+
+  reminders LicenceReminder[]
 
   @@index([organisationId, gradeId])
   @@index([status, endsAt])
@@ -479,4 +482,26 @@ model AuditLog {
 
   @@index([entityType, entityId])
   @@index([actorId, createdAt])
+}
+
+// "Forgot password" links. Only the SHA-256 of the emailed token is stored.
+model PasswordResetToken {
+  id        String    @id
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// One row per licence reminder sent (D30, D7, D1, ENDED), so each goes out once.
+model LicenceReminder {
+  licenceId String
+  licence   Licence  @relation(fields: [licenceId], references: [id], onDelete: Cascade)
+  kind      String
+  sentAt    DateTime @default(now())
+
+  @@id([licenceId, kind])
 }

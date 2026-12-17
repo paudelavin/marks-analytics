@@ -13,7 +13,7 @@ export async function superadminResetPassword(userId: string): Promise<{ ok: tru
   const target = await db.user.findUnique({ where: { id: userId }, include: { organisation: true } });
   if (!target || target.role === "SUPERADMIN") return { ok: false, error: "Account not found." };
   const password = generateTempPassword();
-  await db.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(password), passwordChangedAt: new Date() } });
+  await db.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(password), passwordChangedAt: new Date(), mustChangePassword: true } });
   await deleteAllSessions(userId);
   await audit(admin.id, "PASSWORD_RESET", "User", userId, { by: "superadmin" });
   if (target.organisation) {

@@ -83,3 +83,22 @@ export async function removeTeacher(teacherId: string): Promise<Result> {
   revalidatePath("/school/teachers");
   return { ok: true };
 }
+
+const TeacherEdit = TeacherSchema.pick({ name: true, email: true });
+
+/** Edits a teacher's name and email. Their exams and reports keep pointing to them. */
+export async function updateTeacher(teacherId: string, input: z.input<typeof TeacherEdit>): Promise<Result> {
+  const { user, org } = await requireSchool();
+  const p = TeacherEdit.safeParse(input);
+  if (!p.success) return { ok: false, error: p.error.issues[0].message };
+  const t = await ownedTeacher(org.id, teacherId);
+  if (!t) return { ok: false, error: "Teacher not found." };
+  if (await db.user.findFirst({ where: { email: p.data.email, NOT: { id: t.id } } })) return { ok: false, error: "That email already has an account." };
+  await db.user.update({ where: { id: t.id }, data: p.data });
+  await audit(user.id, "TEACHER_EDIT", "User", t.id, {
+    ...(t.name !== p.data.name && { name: [t.name, p.data.name] }),
+    ...(t.email !== p.data.email && { email: [t.email, p.data.email] }),
+  });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

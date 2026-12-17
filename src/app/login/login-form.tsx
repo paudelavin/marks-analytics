@@ -13,7 +13,10 @@ export function LoginForm({ next }: { next?: string }) {
         <input className="input" id="email" name="email" type="email" autoComplete="username" required defaultValue={state.email} />
       </div>
       <div>
-        <label className="label" htmlFor="password">Password</label>
+        <div className="flex items-baseline justify-between">
+          <label className="label" htmlFor="password">Password</label>
+          <a href="/forgot-password" className="text-sm font-semibold text-pri hover:underline">Forgot password?</a>
+        </div>
         <input className="input" id="password" name="password" type="password" autoComplete="current-password" required />
       </div>
       {state.error && (

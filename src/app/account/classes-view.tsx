@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { LICENCE_ENDED_MESSAGE, orgGrades } from "@/lib/org";
-import { AddSectionButton, AddStudentForm, BulkUpload, MemberActions, SectionMenu } from "./classes-client";
+import { AddSectionButton, AddStudentForm, BulkUpload, EditStudentButton, MemberActions, SectionMenu } from "./classes-client";
 
 /** Classes & students: grade tabs > section pills > the section's students. Shared by schools and independent teachers. */
 export async function ClassesView({ organisationId, isSchool, gradeParam, sectionParam }: {
@@ -88,7 +88,16 @@ export async function ClassesView({ organisationId, isSchool, gradeParam, sectio
                         <td className="p-3 font-semibold">{s.user.name}</td>
                         <td className="p-3">{s.user.email}</td>
                         <td className="p-3 text-mut">{s.studentCode}</td>
-                        <td className="p-3"><MemberActions userId={s.userId} studentId={s.id} name={s.user.name} readOnly={ro} /></td>
+                        <td className="p-3">
+                          <div className="flex justify-end gap-2">
+                            <EditStudentButton
+                              student={{ id: s.id, name: s.user.name, rollNo: s.rollNo, email: s.user.email, sectionId: s.sectionId }}
+                              sections={sections.map((x) => ({ id: x.id, name: x.name }))}
+                              readOnly={ro}
+                            />
+                            <MemberActions userId={s.userId} studentId={s.id} name={s.user.name} readOnly={ro} />
+                          </div>
+                        </td>
                       </tr>
                     ))}
                   </tbody>

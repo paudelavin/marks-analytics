@@ -7,6 +7,17 @@ import { requireRole } from "@/lib/auth/guards";
 import { audit } from "@/lib/audit";
 import { addMonths } from "@/lib/licences";
 import { notifyUsers } from "@/lib/notify";
+import { after } from "next/server";
+import { appUrl, sendEmail } from "@/lib/email";
+import { formatDate } from "@/lib/licences";
+
+/** Emails the account owner about a licence decision (only when email is set up). */
+async function emailOwner(ownerId: string, subject: string, lines: string[]) {
+  const owner = await db.user.findUnique({ where: { id: ownerId } });
+  if (!owner) return;
+  const url = `${await appUrl()}${owner.role === "SCHOOL" ? "/school" : "/teacher"}`;
+  after(() => sendEmail({ to: owner.email, subject, lines: [`Hello ${owner.name},`, ...lines], action: { label: "Open Marks Analytics", url } }));
+}
 
 type Result = { ok: true } | { ok: false; error: string };
 
@@ -35,6 +46,11 @@ export async function approveRequest(requestId: string): Promise<Result> {
   });
   const names = req.grades.map((g) => g.grade.name).join(", ");
   await notifyUsers([req.organisation.ownerId], `Your licence for ${names} was approved.`, "/");
+  const until = addMonths(now, req.durationMonths);
+  await emailOwner(req.organisation.ownerId, `Your licence for ${names} is approved`, [
+    `Your licence for ${names} was approved for ${req.durationMonths} month${req.durationMonths === 1 ? "" : "s"} (until about ${formatDate(until)}).`,
+    "You can now create sections, add students and create exams in these grades.",
+  ]);
   await audit(admin.id, "LICENCE_APPROVE", "LicenceRequest", req.id);
   revalidatePath("/superadmin/licences");
   return { ok: true };
@@ -51,6 +67,11 @@ export async function rejectRequest(requestId: string, reason: string): Promise<
   });
   const names = req.grades.map((g) => g.grade.name).join(", ");
   await notifyUsers([req.organisation.ownerId], `Your licence request for ${names} was rejected.${clean ? ` Reason: ${clean}` : ""}`, "/");
+  await emailOwner(req.organisation.ownerId, `Your licence request for ${names} was not approved`, [
+    `Your licence request for ${names} was not approved.`,
+    ...(clean ? [`Reason: ${clean}`] : []),
+    "You can send a new request from your overview page.",
+  ]);
   await audit(admin.id, "LICENCE_REJECT", "LicenceRequest", req.id, { reason: clean });
   revalidatePath("/superadmin/licences");
   return { ok: true };
@@ -76,6 +97,10 @@ export async function cancelLicences(licenceIds: string[], reason: string): Prom
   });
   const names = licences.map((l) => l.grade.name).join(", ");
   await notifyUsers([licences[0].organisation.ownerId], `Your licence for ${names} was cancelled. Reason: ${clean}`, "/");
+  await emailOwner(licences[0].organisation.ownerId, `Your licence for ${names} was cancelled`, [
+    `Your licence for ${names} was cancelled. Reason: ${clean}`,
+    "Nothing is deleted: students and teachers can still log in and see past reports. New exams are paused until a licence is active again.",
+  ]);
   await audit(admin.id, "LICENCE_CANCEL", "Licence", licences.map((l) => l.id).join(","), { reason: clean });
   revalidatePath("/superadmin/licences");
   return { ok: true };

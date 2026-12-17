@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { ConfirmDialog, Modal, NameDialog } from "@/components/dialogs";
 import {
   addStudent, createSection, deleteSection, importStudents, previewStudentFile, removeStudent,
-  renameSection, resetMemberPassword, type CheckedRow,
+  renameSection, resetMemberPassword, updateStudent, type CheckedRow,
 } from "./classes-actions";
 import { superadminResetPassword } from "@/app/superadmin/accounts/actions";
 
@@ -173,7 +173,7 @@ export function MemberActions({ userId, studentId, name, readOnly, asSuperadmin 
       {confirmReset && (
         <ConfirmDialog
           title="Reset password?"
-          body={`${name} gets a new password and is logged out everywhere. You'll see the new password once, so note it down for them.`}
+          body={`${name} gets a new password and is logged out everywhere. You'll see the new password once, so note it down for them. They'll be asked to choose their own password when they next log in.`}
           confirmLabel="Reset password"
           onClose={() => setConfirmReset(false)}
           onConfirm={async () => {
@@ -197,5 +197,58 @@ export function MemberActions({ userId, studentId, name, readOnly, asSuperadmin 
         <ConfirmDialog title="Remove student?" body={`${name}'s account will be deleted.`} onClose={() => setRemoving(false)} onConfirm={() => removeStudent(studentId)} confirmLabel="Remove" />
       )}
     </div>
+  );
+}
+
+/** Edit a student's name, roll no and email, or move them to another section of the same grade. */
+export function EditStudentButton({ student, sections, readOnly }: {
+  student: { id: string; name: string; rollNo: string; email: string; sectionId: string };
+  sections: { id: string; name: string }[];
+  readOnly?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <>
+      <button className="btn-ghost px-2.5 py-1" onClick={() => { setError(null); setOpen(true); }}>Edit</button>
+      {open && (
+        <Modal title={`Edit ${student.name}`} onClose={() => setOpen(false)}>
+          <form
+            className="space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              start(async () => {
+                const r = await updateStudent(student.id, {
+                  name: String(f.get("name")), rollNo: String(f.get("rollNo")), email: String(f.get("email")), sectionId: String(f.get("sectionId")),
+                });
+                if (r.ok) setOpen(false);
+                else setError(r.error);
+              });
+            }}
+          >
+            <div><label className="label" htmlFor="s-name">Name</label><input id="s-name" name="name" className="input" defaultValue={student.name} required maxLength={120} /></div>
+            <div className="flex gap-3">
+              <div className="w-28"><label className="label" htmlFor="s-roll">Roll no</label><input id="s-roll" name="rollNo" className="input" defaultValue={student.rollNo} required maxLength={20} /></div>
+              <div className="flex-1">
+                <label className="label" htmlFor="s-section">Section</label>
+                <select id="s-section" name="sectionId" className="input" defaultValue={student.sectionId} disabled={readOnly}>
+                  {sections.map((s) => <option key={s.id} value={s.id}>Section {s.name}</option>)}
+                </select>
+                {readOnly && <input type="hidden" name="sectionId" value={student.sectionId} />}
+              </div>
+            </div>
+            <div><label className="label" htmlFor="s-email">Email (used to log in)</label><input id="s-email" name="email" type="email" className="input" defaultValue={student.email} required /></div>
+            <p className="text-xs text-mut">Moving a student keeps all their past exams and reports.</p>
+            {error && <p role="alert" className="text-sm text-acc">{error}</p>}
+            <div className="flex justify-end gap-2">
+              <button type="button" className="btn-ghost" onClick={() => setOpen(false)}>Cancel</button>
+              <button className="btn-primary" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+    </>
   );
 }

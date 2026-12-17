@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Optimistic check only: no cookie means no session, so go to the login page.
 // The real permission checks run on the server in every page and action.
-const PROTECTED = ["/superadmin", "/school", "/teacher", "/student"];
+const PROTECTED = ["/superadmin", "/school", "/teacher", "/student", "/account"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
