@@ -7,7 +7,7 @@ import { ReadonlyExam } from "@/components/report/readonly-exam";
 export default async function Page({ params, searchParams }: PageProps<"/superadmin/exams/[examId]">) {
   await requireRole("SUPERADMIN");
   const { examId } = await params;
-  const { tab, s, from } = await searchParams;
+  const { tab, s, from, pub } = await searchParams;
   const data = await loadReport(examId);
   if (!data) notFound();
   const org = await db.organisation.findUniqueOrThrow({ where: { id: data.exam.organisationId }, select: { id: true, name: true } });
@@ -21,6 +21,7 @@ export default async function Page({ params, searchParams }: PageProps<"/superad
       base={`/superadmin/exams/${examId}`}
       tab={typeof tab === "string" ? tab : undefined}
       s={typeof s === "string" ? s : undefined}
+      pub={typeof pub === "string" ? pub : ""}
     />
   );
 }

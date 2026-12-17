@@ -8,7 +8,7 @@ import { PaperDropdown } from "@/components/paper-view";
 
 export default async function Page({ params, searchParams }: PageProps<"/teacher/reports/[examId]">) {
   const { examId } = await params;
-  const { tab, s } = await searchParams;
+  const { tab, s, pub } = await searchParams;
   await requireOwnExam(examId);
   const data = await loadReport(examId);
   if (!data) notFound();
@@ -21,7 +21,7 @@ export default async function Page({ params, searchParams }: PageProps<"/teacher
         <p className="text-sm text-mut">{exam.grade} · {exam.subject} · Section {exam.sections.map((x) => x.name).join(", ")}{exam.examDate && ` · ${formatDate(exam.examDate)}`}</p>
       </div>
       <PaperDropdown examId={examId} mime={exam.paperMimeType} name={exam.paperFileName} />
-      <ExamReport data={data} tab={typeof tab === "string" ? tab : undefined} studentId={typeof s === "string" ? s : undefined} base={`/teacher/reports/${examId}`} who="teacher" />
+      <ExamReport data={data} tab={typeof tab === "string" ? tab : undefined} studentId={typeof s === "string" ? s : undefined} base={`/teacher/reports/${examId}`} who="teacher" pub={typeof pub === "string" ? pub : ""} />
     </div>
   );
 }

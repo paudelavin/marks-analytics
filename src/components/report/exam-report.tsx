@@ -11,10 +11,12 @@ import { StudentPicker } from "./student-picker";
  * covers two or more sections, a Whole class tab. Teachers get publishing controls;
  * school admins and the superadmin see the same reports read-only.
  */
-export function ExamReport({ data, tab, studentId, base, who }: {
+export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
   data: ReportData;
   tab?: string;
   studentId?: string;
+  /** Report-status filter: "", "published" or "unpublished". */
+  pub?: string;
   base: string;
   who: "teacher" | "readonly";
 }) {
@@ -28,7 +30,7 @@ export function ExamReport({ data, tab, studentId, base, who }: {
     ...(exam.sections.length > 1 ? [{ key: "all", label: "Whole class" }] : []),
   ];
   const cur = tabs.some((t) => t.key === tab) ? tab! : exam.sections.length ? `sec-${exam.sections[0].id}` : "student";
-  const href = (t: string, s?: string) => `${base}?tab=${t}${s ? `&s=${s}` : ""}`;
+  const href = (t: string, s?: string, p = pub) => `${base}?tab=${t}${s ? `&s=${s}` : ""}${p ? `&pub=${p}` : ""}`;
   const studentHref = (id: string) => href("student", id);
   const title = cur === "student" ? ["Student report", "विद्यार्थी प्रतिवेदन"] : cur === "all" ? ["Whole class report", "समग्र कक्षा प्रतिवेदन"] : [`${tabs.find((t) => t.key === cur)!.label} report`, "शाखागत प्रतिवेदन"];
 
@@ -47,13 +49,19 @@ export function ExamReport({ data, tab, studentId, base, who }: {
 
   let body: React.ReactNode;
   if (cur === "student") {
-    const st = data.students.find((s) => s.id === studentId) ?? data.students[0];
-    const pub = data.publications[st.id];
+    const shown = data.students.filter((s) => !pub || (pub === "published" ? !!data.publications[s.id] : !data.publications[s.id] && !data.absent.includes(s.id)));
+    const st = data.students.find((s) => s.id === studentId) ?? shown[0] ?? data.students[0];
+    const rec = data.publications[st.id];
     body = (
       <>
+        <div className="mt-4 flex flex-wrap gap-1 text-sm">
+          {[["", "All students"], ["published", "Published"], ["unpublished", "Not published"]].map(([v, l]) => (
+            <Link key={v} href={href("student", undefined, v)} scroll={false} className={`rounded-full border px-3 py-1 font-semibold ${pub === v ? "border-pri bg-pri text-white" : "border-line text-mut hover:text-ink"}`}>{l}</Link>
+          ))}
+        </div>
         <StudentPicker
           value={st.id}
-          options={data.students.map((s) => ({
+          options={(shown.some((s) => s.id === st.id) ? shown : [st, ...shown]).map((s) => ({
             id: s.id,
             label: `${s.name} · Section ${s.section}${data.absent.includes(s.id) ? " · absent" : data.publications[s.id] ? " · published" : ""}`,
             href: studentHref(s.id),
@@ -64,13 +72,13 @@ export function ExamReport({ data, tab, studentId, base, who }: {
             examId={exam.id}
             studentId={st.id}
             firstName={st.name.split(" ")[0]}
-            published={pub ? formatDate(pub.publishedAt) : null}
-            note={pub?.note ?? null}
+            published={rec ? formatDate(rec.publishedAt) : null}
+            note={rec?.note ?? null}
             ready={data.complete.includes(st.id)}
           />
         ) : (
-          <p className={`mt-4 rounded-xl border px-4 py-3 text-sm ${pub ? "border-b4/40 bg-b4/10" : "border-line bg-card"}`}>
-            {pub ? <><b>Published</b> to the student on {formatDate(pub.publishedAt)}{pub.note ? ", with a teacher note" : ""}.</> : <><b>Not published yet.</b> Only the teacher and school admin can see this report.</>}
+          <p className={`mt-4 rounded-xl border px-4 py-3 text-sm ${rec ? "border-b4/40 bg-b4/10" : "border-line bg-card"}`}>
+            {rec ? <><b>Published</b> to the student on {formatDate(rec.publishedAt)}{rec.note ? ", with a teacher note" : ""}.</> : <><b>Not published yet.</b> Only the teacher and school admin can see this report.</>}
           </p>
         ))}
         <StudentReport data={data} studentId={st.id} who={who} />
@@ -80,13 +88,13 @@ export function ExamReport({ data, tab, studentId, base, who }: {
     const ids = exam.sections.map((s) => s.id);
     body = (
       <>
-        <GroupReport data={data} sectionIds={ids} label={`All sections (${exam.sections.map((s) => s.name).join(" + ")})`} studentHref={studentHref} publish={bulk(ids)} />
+        <GroupReport data={data} sectionIds={ids} label={`All sections (${exam.sections.map((s) => s.name).join(" + ")})`} studentHref={studentHref} publish={bulk(ids)} pub={pub} pubHref={(v) => href("all", undefined, v)} />
         <CompareSections data={data} />
       </>
     );
   } else {
     const sec = exam.sections.find((s) => `sec-${s.id}` === cur)!;
-    body = <GroupReport data={data} sectionIds={[sec.id]} label={`Section ${sec.name}`} studentHref={studentHref} publish={bulk([sec.id])} />;
+    body = <GroupReport data={data} sectionIds={[sec.id]} label={`Section ${sec.name}`} studentHref={studentHref} publish={bulk([sec.id])} pub={pub} pubHref={(v) => href(cur, undefined, v)} />;
   }
 
   return (

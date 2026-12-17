@@ -12,6 +12,20 @@ const STATUS = {
   COMPLETE: { label: "Marks complete", cls: "bg-b4/15 text-b4" },
 } as const;
 
+export const PUB_OPTIONS: [string, string][] = [["unpublished", "Has unpublished reports"], ["published", "All reports published"], ["none", "Nothing published yet"]];
+
+/** Published-reports filter: compares published reports with the students who sat (absent students have no report). */
+export function pubMatch(e: { _count: { publications: number }; marks: { studentId: string; status: string }[]; status: string }, pub: string) {
+  if (!pub) return true;
+  const absent = new Set(e.marks.filter((m) => m.status === "ABSENT").map((m) => m.studentId)).size;
+  const sat = new Set(e.marks.map((m) => m.studentId)).size - absent;
+  const n = e._count.publications;
+  if (pub === "published") return sat > 0 && n >= sat;
+  if (pub === "unpublished") return e.status !== "DRAFT" && n < Math.max(sat, 1);
+  if (pub === "none") return n === 0;
+  return true;
+}
+
 type SP = Record<string, string | string[] | undefined>;
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
@@ -26,7 +40,7 @@ export async function ExamsTable({ scope, sp, hrefFor, showAccount, keep = {} }:
   showAccount?: boolean;
   keep?: Record<string, string>;
 }) {
-  const f = { q: str(sp.q).trim(), type: str(sp.type), org: str(sp.org), grade: str(sp.grade), subject: str(sp.subject), section: str(sp.section), teacher: str(sp.teacher), sort: str(sp.sort) || "new" };
+  const f = { q: str(sp.q).trim(), type: str(sp.type), org: str(sp.org), grade: str(sp.grade), subject: str(sp.subject), section: str(sp.section), teacher: str(sp.teacher), pub: str(sp.pub), sort: str(sp.sort) || "new" };
   const range = readRange(sp);
   const all = await db.exam.findMany({
     where: { ...scope, createdAt: rangeWhere(range) },
@@ -55,6 +69,7 @@ export async function ExamsTable({ scope, sp, hrefFor, showAccount, keep = {} }:
     .filter((e) =>
       (!f.type || e.organisation.type === f.type) && (!f.org || e.organisationId === f.org) && (!f.grade || e.gradeId === f.grade) &&
       (!f.subject || e.subjectId === f.subject) && (!f.section || e.sections.some((s) => s.section.id === f.section)) && (!f.teacher || e.createdBy.id === f.teacher) &&
+      pubMatch(e, f.pub) &&
       (!q || [e.title, e.organisation.name, e.createdBy.name, e.subject.name].some((x) => x.toLowerCase().includes(q))))
     .sort((a, b) =>
       f.sort === "old" ? +a.createdAt - +b.createdAt
@@ -70,7 +85,7 @@ export async function ExamsTable({ scope, sp, hrefFor, showAccount, keep = {} }:
       </select>
     </div>
   );
-  const active = range.from || range.to || f.q || f.type || f.org || f.grade || f.subject || f.section || f.teacher;
+  const active = range.from || range.to || f.pub || f.q || f.type || f.org || f.grade || f.subject || f.section || f.teacher;
 
   return (
     <div className="space-y-4">
@@ -92,6 +107,7 @@ export async function ExamsTable({ scope, sp, hrefFor, showAccount, keep = {} }:
         {select("subject", "Subject", subjects)}
         {select("section", "Section", sections)}
         <DateRangeFields from={range.from} to={range.to} label="Created" />
+        {select("pub", "Reports", PUB_OPTIONS)}
         {select("sort", "Sort", [["new", "Newest created"], ["old", "Oldest created"], ["date", "Exam date"]], "")}
         <button className="btn-primary">Apply</button>
         {active && <Link href={`?${new URLSearchParams(keep)}`} className="btn-ghost">Clear</Link>}

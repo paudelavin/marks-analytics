@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Modal } from "@/components/dialogs";
-import { publishReports, unpublishReports, updateNote } from "./actions";
+import { publishAll, publishReports, unpublishAll, unpublishReports, updateNote } from "./actions";
 
 function NoteDialog({ title, intro, initial, askChoice, onClose, onSave }: {
   title: string;
@@ -93,6 +93,25 @@ export function BulkPublishBar({ examId, readyIds, publishedIds, total }: { exam
         <NoteDialog title={`Publish ${readyIds.length} report${readyIds.length === 1 ? "" : "s"}?`} intro="Each student will see their own report. You can add one note for all of them, or publish the reports only; you can still write a personal note for anyone afterwards." initial="" askChoice
           onClose={() => setOpen(false)} onSave={(n) => publishReports(examId, readyIds, n)} />
       )}
+    </div>
+  );
+}
+
+/** Publish all / Unpublish all for one exam, from the Reports list. */
+export function ExamPublishButtons({ examId, canPublish, canUnpublish }: { examId: string; canPublish: boolean; canUnpublish: boolean }) {
+  const [msg, setMsg] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  if (!canPublish && !canUnpublish) return null;
+  const run = (fn: () => Promise<{ ok: boolean; error?: string; count?: number }>, verb: string) =>
+    start(async () => {
+      const r = await fn();
+      setMsg(r.ok ? `${verb} ${r.count ?? 0} report${r.count === 1 ? "" : "s"}.` : r.error ?? "Something went wrong.");
+    });
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-2.5">
+      {canPublish && <button className="btn-primary px-3 py-1.5" disabled={pending} onClick={() => run(() => publishAll(examId), "Published")}>Publish all</button>}
+      {canUnpublish && <button className="btn-ghost px-3 py-1.5" disabled={pending} onClick={() => run(() => unpublishAll(examId), "Unpublished")}>Unpublish all</button>}
+      {msg && <small role="status" className="text-mut">{msg}</small>}
     </div>
   );
 }

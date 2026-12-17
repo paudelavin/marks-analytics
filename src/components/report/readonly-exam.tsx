@@ -5,8 +5,8 @@ import { PaperDropdown } from "@/components/paper-view";
 import { ExamReport } from "./exam-report";
 
 /** An exam as a school admin or the superadmin sees it: details, paper and reports, read-only. */
-export function ReadonlyExam({ data, back, backLabel, base, tab, s, account }: {
-  data: ReportData; back: string; backLabel: string; base: string; tab?: string; s?: string; account?: string;
+export function ReadonlyExam({ data, back, backLabel, base, tab, s, account, pub }: {
+  data: ReportData; back: string; backLabel: string; base: string; tab?: string; s?: string; account?: string; pub?: string;
 }) {
   const { exam } = data;
   return (
@@ -20,7 +20,7 @@ export function ReadonlyExam({ data, back, backLabel, base, tab, s, account }: {
         <p className="mt-2 rounded-lg bg-card px-3 py-2 text-sm text-mut">View only. Only the teacher who set this exam can change marks or publish reports.</p>
       </div>
       <PaperDropdown examId={exam.id} mime={exam.paperMimeType} name={exam.paperFileName} />
-      <ExamReport data={data} tab={tab} studentId={s} base={base} who="readonly" />
+      <ExamReport data={data} tab={tab} studentId={s} base={base} who="readonly" pub={pub} />
     </div>
   );
 }

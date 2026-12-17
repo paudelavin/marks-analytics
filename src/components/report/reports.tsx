@@ -126,12 +126,15 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
 
 // ───────── A section, or the whole class ─────────
 
-export function GroupReport({ data, sectionIds, label, studentHref, publish }: {
+export function GroupReport({ data, sectionIds, label, studentHref, publish, pub = "", pubHref }: {
   data: ReportData;
   sectionIds: string[];
   label: string;
   studentHref: (id: string) => string;
   publish?: React.ReactNode;
+  /** "", "published" or "unpublished": filters the students table. */
+  pub?: string;
+  pubHref?: (v: string) => string;
 }) {
   const { exam, questions, marks } = data;
   const inGroup = data.students.filter((s) => sectionIds.includes(s.sectionId));
@@ -156,12 +159,22 @@ export function GroupReport({ data, sectionIds, label, studentHref, publish }: {
       </ReportHead>
       {publish}
 
-      <H3>Students</H3>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <H3>Students</H3>
+        {pubHref && (
+          <nav className="mb-2 flex gap-1 rounded-lg border border-line bg-card p-1 text-sm" aria-label="Filter by report status">
+            {[["", `All (${rows.length})`], ["published", `Published (${rows.filter((r) => data.publications[r.s.id]).length})`], ["unpublished", `Not published (${rows.filter((r) => !data.publications[r.s.id]).length})`]].map(([v, l]) => (
+              <Link key={v} href={pubHref(v)} scroll={false} aria-current={pub === v ? "page" : undefined}
+                className={`rounded-md px-3 py-1 font-semibold ${pub === v ? "bg-bg text-pri shadow-sm" : "text-mut hover:text-ink"}`}>{l}</Link>
+            ))}
+          </nav>
+        )}
+      </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[600px] text-sm">
           <thead className="text-left text-mut"><tr><th className="py-2">Rank</th><th>Student</th><th>Section</th><th className="text-right">Score</th><th className="text-right">%</th><th className="pl-4">Band</th><th>Report</th></tr></thead>
           <tbody>
-            {rows.map((r, i) => (
+            {rows.map((r, i) => ({ r, i })).filter(({ r }) => !pub || (pub === "published") === !!data.publications[r.s.id]).map(({ r, i }) => (
               <tr key={r.s.id} className="border-t border-line">
                 <td className="py-2">{i + 1}</td>
                 <td><Link href={studentHref(r.s.id)} className="font-semibold text-pri hover:underline">{r.s.name}</Link></td>
