@@ -65,6 +65,12 @@ const MASTER: { grade: string; subjects: { name: string; chapters: Ch[] }[] }[] 
 ];
 
 async function seedMasterData() {
+  // Only fill an empty database. After that, master data belongs to the superadmin's screens,
+  // and skipping it keeps every deploy fast.
+  if ((await db.grade.count()) > 0) {
+    console.log("Master data already present; skipping.");
+    return;
+  }
   for (const [gi, g] of MASTER.entries()) {
     const grade = await db.grade.upsert({ where: { name: g.grade }, update: {}, create: { name: g.grade, sortOrder: gi + 1 } });
     for (const [si, s] of g.subjects.entries()) {
@@ -106,6 +112,7 @@ async function seedMasterData() {
 }
 
 async function upsertUser(email: string, name: string, role: "SUPERADMIN" | "SCHOOL" | "TEACHER" | "STUDENT", password: string, organisationId?: string) {
+  console.log(`Ensuring ${role.toLowerCase()} account`);
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) return existing;
   return db.user.create({ data: { email, name, role, organisationId, passwordHash: await bcrypt.hash(password, 12) } });
