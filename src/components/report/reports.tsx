@@ -41,6 +41,7 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
   const bl = groupBy(questions, (q) => q.bloom, data.order.bloom).map(([k, qs]) => ({ b: bloomOf(k), qs, a: agg(marks, ids, qs) }));
   const sorted = [...bl].sort((x, y) => y.a.p - x.a.p);
   const chapters = groupBy(questions, (q) => q.chapter, data.order.chapters).map(([k, qs]) => ({ k, qs, a: agg(marks, ids, qs) }));
+  const byChapter = exam.usesChapters; // English and Nepali are skill-based: no chapters
   const weak = chapters.filter((c) => c.a.p < 35).map((c) => c.k);
   const demands = groupBy(questions, (q) => q.demands, data.order.demands).map(([k, qs]) => ({ k, a: agg(marks, ids, qs) }));
   const types = groupBy(questions, (q) => q.type, data.order.types).map(([k, qs]) => {
@@ -62,7 +63,9 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
         </div>
         <p className="mt-3 text-sm">
           {sorted.length > 1 && <>Strongest in <b>{sorted[0].b.en}</b> ({pct(sorted[0].a.p)}), weakest in <b>{sorted.at(-1)!.b.en}</b> ({pct(sorted.at(-1)!.a.p)}). </>}
-          {weak.length ? <>Chapters to revise: <b>{weak.join(", ")}</b>.</> : "No chapter is below the 35% pass mark."}
+          {byChapter
+            ? weak.length ? <>Chapters to revise: <b>{weak.join(", ")}</b>.</> : "No chapter is below the 35% pass mark."
+            : (() => { const w = types.filter((t) => t.a.p < 35).map((t) => t.k); return w.length ? <>Skills to practise: <b>{w.join(", ")}</b>.</> : "No skill is below the 35% pass mark."; })()}
         </p>
         {incomplete && who !== "student" && <p className="mt-2 text-sm font-semibold text-b2">Some marks for this student are still blank; blanks count as 0.</p>}
       </ReportHead>
@@ -98,16 +101,15 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
       {bl.map(({ b, qs, a }) => <BarRow key={b.key} label={<>{b.en} <span className="font-normal text-mut">{b.np}</span></>} sub={`${b.hint} · ${qs.length} Q · ${fmt(a.o)}/${fmt(a.f)}`} p={a.p} b={a.band} />)}
 
       </section>
-      <section data-pdf-block>
+      {byChapter && <section data-pdf-block>
       <H3 np="पाठगत">2. Chapter-wise performance</H3>
       {chapters.map(({ k, qs, a }) => {
         const subs = [...new Set(qs.map((q) => q.subchapter).filter(Boolean))];
         return <BarRow key={k} label={k} sub={`${qs.length} Q${subs.length ? ` · ${subs.join(", ")}` : ""} · ${fmt(a.o)}/${fmt(a.f)}`} p={a.p} b={a.band} />;
       })}
-
-      </section>
+      </section>}
       <section data-pdf-block>
-      <H3 np="प्रश्नको माग">3. Question demand performance</H3>
+      <H3 np="प्रश्नको माग">{byChapter ? 3 : 2}. Question demand performance</H3>
       <div className="grid gap-3 sm:grid-cols-3">
         {([["well", "Answered well", "राम्रो", 4], ["partial", "Partially answered", "आंशिक", 2], ["missed", "Missed most", "छुटेको", 1]] as const).map(([lv, t, np, k]) => {
           const list = demands.filter((d) => level(d.a.p) === lv);
@@ -122,7 +124,7 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
 
       </section>
       <section data-pdf-block>
-      <H3 np="प्रश्नको प्रकार">4. Question type performance</H3>
+      <H3 np="प्रश्नको प्रकार">{byChapter ? 4 : 3}. Question type performance</H3>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] text-sm">
           <thead className="text-left text-mut"><tr><th className="py-2">Question type</th><th className="text-right">Questions</th><th className="text-right">Well</th><th className="text-right">Partial</th><th className="text-right">Missed</th><th className="text-right">Score</th><th className="pl-4">Performance</th></tr></thead>
@@ -218,13 +220,13 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
             return <BarRow key={k} label={<>{b.en} <span className="font-normal text-mut">{b.np}</span></>} sub={`${qs.length} Q`} p={a.p} b={a.band} />;
           })}
         </div>
-        <div>
+        {exam.usesChapters && <div>
           <H3>Chapters, average</H3>
           {groupBy(questions, (q) => q.chapter, data.order.chapters).map(([k, qs]) => {
             const a = agg(marks, ids, qs);
             return <BarRow key={k} label={k} sub={`${qs.length} Q`} p={a.p} b={a.band} />;
           })}
-        </div>
+        </div>}
       </section>
       <section data-pdf-block className="grid gap-x-8 lg:grid-cols-2">
         <div>
@@ -268,7 +270,7 @@ export function CompareSections({ data }: { data: ReportData }) {
             {groupBy(questions, (q) => q.bloom, data.order.bloom).map(([k, qs]) => (
               <tr key={k} className="border-t border-line"><td className="py-1.5"><b>{bloomOf(k).en}</b> <small className="text-mut">{bloomOf(k).np}</small></td>{by.map(({ sec, ids }) => <Fragment key={sec.id}>{cell(ids, qs)}</Fragment>)}</tr>
             ))}
-            {groupBy(questions, (q) => q.chapter, data.order.chapters).map(([k, qs]) => (
+            {(data.exam.usesChapters ? groupBy(questions, (q) => q.chapter, data.order.chapters) : groupBy(questions, (q) => q.type, data.order.types)).map(([k, qs]) => (
               <tr key={k} className="border-t border-line"><td className="py-1.5">{k}</td>{by.map(({ sec, ids }) => <Fragment key={sec.id}>{cell(ids, qs)}</Fragment>)}</tr>
             ))}
           </tbody>

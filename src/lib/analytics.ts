@@ -114,7 +114,9 @@ export async function orgAnalytics(organisationId: string, f: AFilter) {
                COALESCE(SUM(CASE WHEN m.status = 'SCORED' THEN m.value ELSE 0 END), 0)::float8 AS obtained,
                COALESCE(SUM(q."fullMarks"), 0)::float8 AS full
         FROM "Mark" m JOIN "Question" q ON q.id = m."questionId"
+        JOIN "Exam" e ON e.id = m."examId" JOIN "Subject" sj ON sj.id = e."subjectId"
         WHERE m."examId" = ANY(${ids}::text[]) AND m.status <> 'ABSENT' AND q."chapterId" IS NOT NULL
+          AND sj."usesChapters" -- English and Nepali are skill-based: no chapters
         GROUP BY q."chapterId"`
     : [];
   const chapters = chapterRows.length

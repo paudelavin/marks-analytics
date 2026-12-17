@@ -18,6 +18,8 @@ export default async function Page({ params }: PageProps<"/teacher/exams/[examId
   });
   const total = rows.reduce((a, q) => a + Number(q.fullMarks ?? 0), 0);
   const ready = questionsComplete(exam);
+  const ch = exam.subject.usesChapters; // English and Nepali are tagged by skill, without chapters
+  const heads = ["Q.No", "Full mark", ...(ch ? ["Chapter", "Subchapter"] : []), "Demands", "Type", "Bloom level", ""];
 
   return (
     <div className="space-y-5">
@@ -30,7 +32,7 @@ export default async function Page({ params }: PageProps<"/teacher/exams/[examId
       <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-card text-left">
-            <tr>{["Q.No", "Full mark", "Chapter", "Subchapter", "Demands", "Type", "Bloom level", ""].map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr>
+            <tr>{heads.map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr>
           </thead>
           <tbody>
             {rows.map((q, i) => {
@@ -39,8 +41,8 @@ export default async function Page({ params }: PageProps<"/teacher/exams/[examId
                 <tr key={q.id} className="border-t border-line align-top">
                   <td className="px-3 py-2 font-bold">{q.label}</td>
                   <td className="px-3 py-2">{q.fullMarks != null ? fmt(Number(q.fullMarks)) : <Missing />}</td>
-                  <td className="px-3 py-2">{q.chapter?.name ?? <Missing />}</td>
-                  <td className="px-3 py-2">{q.subchapter?.name}</td>
+                  {ch && <td className="px-3 py-2">{q.chapter?.name ?? <Missing />}</td>}
+                  {ch && <td className="px-3 py-2">{q.subchapter?.name}</td>}
                   <td className="px-3 py-2">{q.demands.length ? q.demands.map((d) => d.demand.name).join(", ") : <Missing />}</td>
                   <td className="px-3 py-2">{q.questionType?.name ?? <Missing />}</td>
                   <td className="px-3 py-2">{b ? <>{b.en} <small className="text-mut">{b.np}</small></> : <Missing />}</td>
@@ -48,7 +50,7 @@ export default async function Page({ params }: PageProps<"/teacher/exams/[examId
                 </tr>
               );
             })}
-            <tr className="border-t-2 border-line bg-card font-bold"><td className="px-3 py-2">Total</td><td className="px-3 py-2">{fmt(total)}</td><td colSpan={6} /></tr>
+            <tr className="border-t-2 border-line bg-card font-bold"><td className="px-3 py-2">Total</td><td className="px-3 py-2">{fmt(total)}</td><td colSpan={heads.length - 2} /></tr>
           </tbody>
         </table>
       </div>

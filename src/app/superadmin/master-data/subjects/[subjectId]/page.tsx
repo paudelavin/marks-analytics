@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { Breadcrumb } from "../../breadcrumb";
 import { ItemCards } from "../../item-cards";
+import { ChaptersSwitch } from "./chapters-switch";
 
 const TABS = [
   { key: "chapters", label: "Chapters" },
@@ -13,7 +14,6 @@ const TABS = [
 export default async function Page({ params, searchParams }: PageProps<"/superadmin/master-data/subjects/[subjectId]">) {
   const { subjectId } = await params;
   const { tab: rawTab } = await searchParams;
-  const tab = TABS.find((t) => t.key === rawTab)?.key ?? "chapters";
 
   const subject = await db.subject.findUnique({
     where: { id: subjectId },
@@ -25,6 +25,9 @@ export default async function Page({ params, searchParams }: PageProps<"/superad
     },
   });
   if (!subject) notFound();
+  // Skill-based subjects (English, Nepali) have no chapters, so their Chapters tab is hidden.
+  const tabs = TABS.filter((t) => t.key !== "chapters" || subject.usesChapters);
+  const tab = tabs.find((t) => t.key === rawTab)?.key ?? tabs[0].key;
 
   return (
     <div>
@@ -36,8 +39,9 @@ export default async function Page({ params, searchParams }: PageProps<"/superad
         ]}
       />
       <h1 className="mb-4 text-2xl font-bold">{subject.name} <span className="text-mut">· {subject.grade.name}</span></h1>
+      <ChaptersSwitch subjectId={subject.id} on={subject.usesChapters} />
       <div className="mb-5 flex gap-1 border-b border-line">
-        {TABS.map((t) => {
+        {tabs.map((t) => {
           const count = t.key === "chapters" ? subject.chapters.length : t.key === "demands" ? subject.demands.length : subject.questionTypes.length;
           return (
             <Link

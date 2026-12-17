@@ -29,6 +29,7 @@ export default async function Page({ params, searchParams }: PageProps<"/teacher
           key={exam.updatedAt.toISOString()}
           examId={examId}
           disabled={!active}
+          usesChapters={exam.subject.usesChapters}
           start={Math.max(0, Math.min(exam.questions.length - 1, Number(q) || 0))}
           questions={exam.questions.map((x) => ({
             id: x.id,

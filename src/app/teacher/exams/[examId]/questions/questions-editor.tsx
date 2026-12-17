@@ -8,9 +8,7 @@ import { saveQuestion, type QuestionDraft } from "../../actions";
 type Q = QuestionDraft & { id: string; label: string };
 type Item = { id: string; name: string };
 
-const complete = (q: Q) => isQuestionComplete({ ...q, fullMarks: q.fullMarks.trim() ? Number(q.fullMarks) : null, demands: q.demandIds });
-
-export function QuestionsEditor({ examId, questions, chapters, demands, types, start, disabled }: {
+export function QuestionsEditor({ examId, questions, chapters, demands, types, start, disabled, usesChapters }: {
   examId: string;
   questions: Q[];
   chapters: (Item & { subchapters: Item[] })[];
@@ -18,7 +16,10 @@ export function QuestionsEditor({ examId, questions, chapters, demands, types, s
   types: Item[];
   start: number;
   disabled: boolean;
+  /** False for skill-based subjects (English, Nepali): no chapter or subchapter fields. */
+  usesChapters: boolean;
 }) {
+  const complete = (q: Q) => isQuestionComplete({ ...q, fullMarks: q.fullMarks.trim() ? Number(q.fullMarks) : null, demands: q.demandIds }, usesChapters);
   const router = useRouter();
   const [qs, setQs] = useState(questions);
   const [cur, setCur] = useState(start);
@@ -32,7 +33,8 @@ export function QuestionsEditor({ examId, questions, chapters, demands, types, s
   const done = qs.filter(complete).length;
   const total = qs.reduce((a, x) => a + (Number(x.fullMarks) || 0), 0);
   const chapter = chapters.find((c) => c.id === q.chapterId);
-  const nameOf = (id: string | null) => chapters.find((c) => c.id === id)?.name;
+  // The question list shows each question's chapter, or its type for skill-based subjects.
+  const nameOf = (x: Q) => (usesChapters ? chapters.find((c) => c.id === x.chapterId)?.name : types.find((t) => t.id === x.questionTypeId)?.name);
 
   const set = (patch: Partial<Q>) => {
     dirty.current.add(cur);
@@ -72,7 +74,7 @@ export function QuestionsEditor({ examId, questions, chapters, demands, types, s
               <button key={x.id} type="button" onClick={() => i !== cur && saveThen(() => setCur(i))} aria-current={i === cur}
                 className={`flex min-w-40 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm ${i === cur ? "bg-bg shadow-sm ring-1 ring-pri" : "hover:bg-bg"}`}>
                 <span className="grid h-7 min-w-7 place-items-center rounded-md bg-pri/10 px-1 font-bold text-pri">{x.label}</span>
-                <span className="min-w-0 flex-1 truncate">{nameOf(x.chapterId) ?? <span className="text-mut">Not set</span>}
+                <span className="min-w-0 flex-1 truncate">{nameOf(x) ?? <span className="text-mut">Not set</span>}
                   <small className="block text-mut">{x.fullMarks ? `${x.fullMarks} mark${x.fullMarks === "1" ? "" : "s"}` : "No mark yet"}</small>
                 </span>
                 {complete(x) && <span className="text-b4" aria-label="Complete">✓</span>}
@@ -98,7 +100,7 @@ export function QuestionsEditor({ examId, questions, chapters, demands, types, s
               <label className="label" htmlFor="fm">Full mark *</label>
               <input id="fm" className="input" type="number" min={0.5} max={100} step={0.5} inputMode="decimal" placeholder="e.g. 5" value={q.fullMarks} onChange={(e) => set({ fullMarks: e.target.value })} />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            {usesChapters && <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="label" htmlFor="ch">Chapter *</label>
                 <select id="ch" className="input" value={q.chapterId ?? ""} onChange={(e) => set({ chapterId: e.target.value || null, subchapterId: null })}>
@@ -113,7 +115,7 @@ export function QuestionsEditor({ examId, questions, chapters, demands, types, s
                   {chapter?.subchapters.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
               </div>
-            </div>
+            </div>}
             <div>
               <p className="label">Question demand * <span className="font-normal text-mut">choose one or more</span></p>
               <div className="flex flex-wrap gap-1.5">

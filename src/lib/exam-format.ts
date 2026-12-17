@@ -59,8 +59,9 @@ export function isQuestionComplete(q: {
   questionTypeId: string | null;
   bloom: string | null;
   demands: unknown[];
-}) {
-  return q.fullMarks != null && Number(q.fullMarks) > 0 && !!q.chapterId && !!q.questionTypeId && !!q.bloom && q.demands.length > 0;
+}, usesChapters = true) {
+  // Skill-based subjects (English, Nepali) are tagged without a chapter.
+  return q.fullMarks != null && Number(q.fullMarks) > 0 && (!usesChapters || !!q.chapterId) && !!q.questionTypeId && !!q.bloom && q.demands.length > 0;
 }
 
 export const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));

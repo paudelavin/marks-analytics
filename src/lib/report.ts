@@ -73,6 +73,8 @@ export async function loadReport(examId: string) {
       grade: exam.grade.name,
       gradeId: exam.gradeId,
       subject: exam.subject.name,
+      /** False for skill-based subjects (English, Nepali): reports leave chapters out. */
+      usesChapters: exam.subject.usesChapters,
       teacher: exam.createdBy.name,
       createdById: exam.createdById,
       organisationId: exam.organisationId,

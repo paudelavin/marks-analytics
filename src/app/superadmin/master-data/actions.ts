@@ -96,3 +96,14 @@ export async function deleteItem(kind: Kind, id: string): Promise<ActionResult> 
 function isUniqueError(e: unknown) {
   return typeof e === "object" && e !== null && "code" in e && (e as { code: string }).code === "P2002";
 }
+
+/** Turns chapter tagging on or off for a subject. Skill-based subjects (English, Nepali) have it off. */
+export async function setUsesChapters(subjectId: string, usesChapters: boolean): Promise<ActionResult> {
+  const admin = await requireRole("SUPERADMIN");
+  const subject = await db.subject.findUnique({ where: { id: subjectId } });
+  if (!subject) return { ok: false, error: "Subject not found." };
+  await db.subject.update({ where: { id: subjectId }, data: { usesChapters } });
+  await audit(admin.id, "SUBJECT_USES_CHAPTERS", "Subject", subjectId, { usesChapters });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

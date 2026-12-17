@@ -111,6 +111,9 @@ model Subject {
   grade     Grade    @relation(fields: [gradeId], references: [id], onDelete: Restrict)
   name      String
   sortOrder Int      @default(0)
+  // Off for skill-based subjects (English, Nepali): questions are tagged without a chapter,
+  // and reports leave chapters out. The superadmin can switch it per subject.
+  usesChapters Boolean @default(true)
   createdAt DateTime @default(now())
 
   chapters        Chapter[]
