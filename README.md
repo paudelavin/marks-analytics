@@ -69,7 +69,7 @@ src/app/{school,teacher,student}/   role areas (placeholders until their phase)
 ## Build phases
 
 1. Foundation: database, login, roles, superadmin master data **(done)**
-2. Accounts and licences: signup, licence requests, sections, students (form + Excel), teachers
+2. Accounts and licences: signup, licence requests and approval **(done)**; sections, students (form + Excel), teachers (next)
 3. Exams and marks entry
 4. Reports and publishing
 5. Dashboards and admin

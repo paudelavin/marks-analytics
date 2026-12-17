@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { CurrentUser } from "@/lib/auth/session";
 import { logout } from "@/app/login/actions";
 import { NavLinks, type NavItem } from "./nav-links";
+import { NotificationBell } from "./notification-bell";
 
 const ROLE_LABEL: Record<CurrentUser["role"], string> = {
   SUPERADMIN: "Superadmin",
@@ -21,6 +22,7 @@ export function AppShell({ user, nav, children }: { user: CurrentUser; nav: NavI
             <span className="hidden sm:inline">Marks Based Analytics</span>
           </Link>
           <div className="ml-auto flex items-center gap-3 text-sm">
+            {user.role !== "STUDENT" && <NotificationBell userId={user.id} />}
             <span className="text-right leading-tight">
               <span className="block font-semibold">{user.name}</span>
               <span className="block text-white/70">{ROLE_LABEL[user.role]}</span>

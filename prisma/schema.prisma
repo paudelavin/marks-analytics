@@ -67,15 +67,16 @@ model Session {
 }
 
 model Organisation {
-  id        String           @id @default(cuid())
-  type      OrganisationType
-  name      String
-  place     String?
-  phone     String?
-  ownerId   String           @unique
-  owner     User             @relation("OrgOwner", fields: [ownerId], references: [id], onDelete: Restrict)
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
+  id            String           @id @default(cuid())
+  type          OrganisationType
+  name          String
+  place         String? // address: city or district
+  phone         String?
+  contactPerson String? // schools: principal or coordinator
+  ownerId       String           @unique
+  owner         User             @relation("OrgOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 
   members         User[]           @relation("OrgMembers")
   sections        Section[]

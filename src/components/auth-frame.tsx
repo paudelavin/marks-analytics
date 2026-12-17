@@ -1,0 +1,38 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+/** The two-column frame shared by the login and signup pages. */
+export function AuthFrame({ tab, children }: { tab: "login" | "signup"; children: ReactNode }) {
+  return (
+    <main className="grid min-h-screen lg:grid-cols-2">
+      <section className="hidden flex-col justify-center bg-hd p-12 text-white lg:flex">
+        <div className="mb-8 grid h-12 w-12 place-items-center rounded-xl bg-white/15 text-lg font-bold">MA</div>
+        <h1 className="text-3xl font-bold">Marks that explain themselves</h1>
+        <p className="mt-3 max-w-md text-white/80">
+          Teachers enter marks question by question. Marks Based Analytics turns them into CDC-aligned reports for every student, section and class.
+        </p>
+        <ul className="mt-6 space-y-2 text-white/90">
+          <li>✓ Bloom-level, chapter and demand analysis</li>
+          <li>✓ Reports published to each student with a personal note</li>
+          <li>✓ School-wide view for admins</li>
+        </ul>
+        <p className="mt-8 text-white/70">अङ्कमा आधारित विश्लेषण</p>
+      </section>
+      <section className="grid place-items-center bg-card px-4 py-10">
+        <div className="w-full max-w-md">
+          <div className="mb-6 text-center lg:hidden">
+            <h1 className="text-xl font-bold">Marks Based Analytics</h1>
+            <p className="text-sm text-mut">अङ्कमा आधारित विश्लेषण</p>
+          </div>
+          <div className="card bg-bg p-6 shadow-sm">
+            <div className="mb-5 grid grid-cols-2 rounded-lg bg-card p-1 text-sm font-semibold">
+              <Link href="/login" className={`rounded-md py-2 text-center ${tab === "login" ? "bg-bg shadow-sm" : "text-mut"}`}>Log in</Link>
+              <Link href="/signup" className={`rounded-md py-2 text-center ${tab === "signup" ? "bg-bg shadow-sm" : "text-mut"}`}>Sign up</Link>
+            </div>
+            {children}
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
