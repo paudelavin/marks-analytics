@@ -5,7 +5,6 @@ import { formatDate } from "@/lib/licences";
 import { readRange, inRange } from "@/lib/date-range";
 import { DateRangeFields } from "@/components/date-range-fields";
 import { PUB_OPTIONS, pubMatch } from "@/components/exams-table";
-import { ExamPublishButtons } from "./publish-controls";
 import { agg, BAND_SOFT, BAND_TEXT, pct } from "@/lib/report-math";
 
 export default async function Page({ searchParams }: PageProps<"/teacher/reports">) {
@@ -66,9 +65,6 @@ export default async function Page({ searchParams }: PageProps<"/teacher/reports
             for (const m of e.marks) { (table[m.studentId] ??= {})[m.questionId] = m.status === "SCORED" ? Number(m.value) : null; if (m.status === "ABSENT") absent.add(m.studentId); }
             const ids = Object.keys(table).filter((id) => !absent.has(id));
             const a = ids.length ? agg(table, ids, e.questions.map((q) => ({ id: q.id, fullMarks: Number(q.fullMarks ?? 0), label: "", chapter: "", subchapter: null, type: "", bloom: "", demands: [] }))) : null;
-            // Ready to publish: every question has a mark, not absent, not yet published.
-            const published = new Set(e.publications.map((x) => x.studentId));
-            const ready = Object.entries(table).filter(([id, row]) => !absent.has(id) && !published.has(id) && Object.keys(row).length >= e.questions.length).length;
             return (
               <li key={e.id} className="card flex flex-col hover:border-pri">
                 <Link href={`/teacher/reports/${e.id}`} className="flex flex-1 flex-col gap-1.5 p-4">
@@ -80,7 +76,6 @@ export default async function Page({ searchParams }: PageProps<"/teacher/reports
                   <small className="text-mut">{e.grade.name} · Section {e.sections.map((s) => s.section.name).join(", ")}{e.examDate && ` · ${formatDate(e.examDate)}`}</small>
                   <small className="mt-auto text-mut">{e._count.publications} of {e._count.students} reports published{absent.size > 0 && ` · ${absent.size} absent`}{e.status === "MARKING" && " · marks incomplete"}</small>
                 </Link>
-                <ExamPublishButtons examId={e.id} canPublish={ready > 0} canUnpublish={e._count.publications > 0} />
               </li>
             );
           })}

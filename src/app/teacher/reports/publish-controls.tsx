@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Modal } from "@/components/dialogs";
-import { publishAll, publishReports, unpublishAll, unpublishReports, updateNote } from "./actions";
+import { publishReports, unpublishReports, updateNote } from "./actions";
 
 function NoteDialog({ title, intro, initial, askChoice, onClose, onSave }: {
   title: string;
@@ -79,39 +79,38 @@ export function StudentPublishBar({ examId, studentId, firstName, published, not
   );
 }
 
-/** "N of M published" with bulk publish and unpublish for a section or the whole class. */
-export function BulkPublishBar({ examId, readyIds, publishedIds, total }: { examId: string; readyIds: string[]; publishedIds: string[]; total: number }) {
+/** "Publish all" inside the Not published tab, or "Unpublish all" inside the Published tab. */
+export function StatusTabAction({ examId, mode, studentIds, notReady = 0 }: { examId: string; mode: "publish" | "unpublish"; studentIds: string[]; notReady?: number }) {
   const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState(false);
   const [pending, start] = useTransition();
-  const all = publishedIds.length === total;
+  const n = studentIds.length;
+  const ready = n - notReady;
   return (
-    <div className={`mt-4 flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 text-sm ${all ? "border-b4/40 bg-b4/10" : "border-line bg-card"}`}>
-      <span className="min-w-0 flex-1"><b>{publishedIds.length} of {total}</b> reports published. Each student sees only their own report.</span>
-      {readyIds.length > 0 && <button className="btn-primary" onClick={() => setOpen(true)}>Publish {readyIds.length} remaining report{readyIds.length === 1 ? "" : "s"}</button>}
-      {publishedIds.length > 0 && <button className="btn-ghost" disabled={pending} onClick={() => start(async () => { await unpublishReports(examId, publishedIds); })}>Unpublish all</button>}
-      {open && (
-        <NoteDialog title={`Publish ${readyIds.length} report${readyIds.length === 1 ? "" : "s"}?`} intro="Each student will see their own report. You can add one note for all of them, or publish the reports only; you can still write a personal note for anyone afterwards." initial="" askChoice
-          onClose={() => setOpen(false)} onSave={(n) => publishReports(examId, readyIds, n)} />
+    <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-card px-4 py-2.5 text-sm">
+      <span className="min-w-0 flex-1">
+        {mode === "publish"
+          ? <>{ready} of {n} report{n === 1 ? "" : "s"} ready to publish{notReady > 0 && `; ${notReady} ${notReady === 1 ? "has" : "have"} blank marks and will be skipped`}.</>
+          : <>{n} report{n === 1 ? " is" : "s are"} published.</>}
+      </span>
+      {mode === "publish" ? (
+        <button className="btn-primary" disabled={!ready} onClick={() => setOpen(true)}>Publish all ({ready})</button>
+      ) : (
+        <button className="btn-ghost text-acc" onClick={() => setConfirm(true)}>Unpublish all ({n})</button>
       )}
-    </div>
-  );
-}
-
-/** Publish all / Unpublish all for one exam, from the Reports list. */
-export function ExamPublishButtons({ examId, canPublish, canUnpublish }: { examId: string; canPublish: boolean; canUnpublish: boolean }) {
-  const [msg, setMsg] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-  if (!canPublish && !canUnpublish) return null;
-  const run = (fn: () => Promise<{ ok: boolean; error?: string; count?: number }>, verb: string) =>
-    start(async () => {
-      const r = await fn();
-      setMsg(r.ok ? `${verb} ${r.count ?? 0} report${r.count === 1 ? "" : "s"}.` : r.error ?? "Something went wrong.");
-    });
-  return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-2.5">
-      {canPublish && <button className="btn-primary px-3 py-1.5" disabled={pending} onClick={() => run(() => publishAll(examId), "Published")}>Publish all</button>}
-      {canUnpublish && <button className="btn-ghost px-3 py-1.5" disabled={pending} onClick={() => run(() => unpublishAll(examId), "Unpublished")}>Unpublish all</button>}
-      {msg && <small role="status" className="text-mut">{msg}</small>}
+      {open && (
+        <NoteDialog title={`Publish ${ready} report${ready === 1 ? "" : "s"}?`} intro="Each student will see their own report. You can add one note for all of them, or publish the reports only; you can still write a personal note for anyone afterwards." initial="" askChoice
+          onClose={() => setOpen(false)} onSave={(note) => publishReports(examId, studentIds, note)} />
+      )}
+      {confirm && (
+        <Modal title={`Unpublish ${n} report${n === 1 ? "" : "s"}?`} onClose={() => setConfirm(false)}>
+          <p className="text-sm">These students will no longer see their report. Marks and notes are kept, and you can publish again any time.</p>
+          <div className="mt-5 flex justify-end gap-2">
+            <button className="btn-ghost" onClick={() => setConfirm(false)}>Cancel</button>
+            <button className="btn-danger" disabled={pending} onClick={() => start(async () => { await unpublishReports(examId, studentIds); setConfirm(false); })}>{pending ? "Working…" : "Unpublish all"}</button>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

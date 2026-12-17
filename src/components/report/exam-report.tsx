@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatDate } from "@/lib/licences";
 import type { ReportData } from "@/lib/report";
-import { StudentPublishBar, BulkPublishBar } from "@/app/teacher/reports/publish-controls";
+import { StudentPublishBar, StatusTabAction } from "@/app/teacher/reports/publish-controls";
 import { BandGuide } from "./parts";
 import { CompareSections, GroupReport, StudentReport } from "./reports";
 
@@ -33,19 +33,6 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
   const studentHref = (id: string) => href("student", id);
   const title = cur === "student" ? ["Student report", "विद्यार्थी प्रतिवेदन"] : cur === "all" ? ["Whole class report", "समग्र कक्षा प्रतिवेदन"] : [`${tabs.find((t) => t.key === cur)!.label} report`, "शाखागत प्रतिवेदन"];
 
-  const bulk = (sectionIds: string[]) => {
-    if (who !== "teacher") return null;
-    const group = data.students.filter((s) => sectionIds.includes(s.sectionId) && !data.absent.includes(s.id));
-    return (
-      <BulkPublishBar
-        examId={exam.id}
-        total={group.length}
-        publishedIds={group.filter((s) => data.publications[s.id]).map((s) => s.id)}
-        readyIds={group.filter((s) => !data.publications[s.id] && data.complete.includes(s.id)).map((s) => s.id)}
-      />
-    );
-  };
-
   let body: React.ReactNode;
   if (cur === "student") {
     const isPub = (id: string) => !!data.publications[id];
@@ -67,29 +54,34 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
               className={`rounded-md px-3 py-1.5 font-semibold ${pub === v ? "bg-bg text-pri shadow-sm" : "text-mut hover:text-ink"}`}>{l} ({counts[v]})</Link>
           ))}
         </div>
+        {who === "teacher" && pub === "published" && shown.length > 0 && (
+          <StatusTabAction examId={exam.id} mode="unpublish" studentIds={shown.map((x) => x.id)} />
+        )}
+        {who === "teacher" && pub === "unpublished" && shown.length > 0 && (
+          <StatusTabAction examId={exam.id} mode="publish" studentIds={shown.map((x) => x.id)} notReady={shown.filter((x) => !data.complete.includes(x.id)).length} />
+        )}
         {shown.length === 0 ? (
           <p className="card mt-4 p-6 text-center text-sm text-mut">No data to show. {pub === "published" ? "No report has been published yet." : pub === "unpublished" ? "Every report here is published." : "No students sit this exam."}</p>
         ) : (
           <>
-            <div className="mt-3 flex flex-wrap gap-2" aria-label="Students">
+            <ul className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line" aria-label="Students">
               {shown.map((s) => {
-                const tone = isAbsent(s.id) ? "border-b0/50 bg-b0/10 text-b0" : isPub(s.id) ? "border-b4/50 bg-b4/10 text-b4" : "border-acc/50 bg-acc/10 text-acc";
                 const on = st?.id === s.id;
+                const [label, tone] = isAbsent(s.id) ? ["Absent", "bg-b0/15 text-b0"] : isPub(s.id) ? ["Published", "bg-b4/15 text-b4"] : ["Not published", "bg-acc/15 text-acc"];
                 return (
-                  <Link key={s.id} href={studentHref(s.id)} scroll={false} aria-current={on ? "true" : undefined}
-                    className={`rounded-lg border px-3 py-1.5 text-sm ${tone} ${on ? "ring-2 ring-pri ring-offset-1" : "hover:opacity-80"}`}>
-                    <b>{s.name}</b> <small>· Sec {s.section} · {isAbsent(s.id) ? "Absent" : isPub(s.id) ? "Published" : "Not published"}</small>
-                  </Link>
+                  <li key={s.id}>
+                    <Link href={studentHref(s.id)} scroll={false} aria-current={on ? "true" : undefined}
+                      className={`flex items-center gap-3 px-4 py-2.5 text-sm ${on ? "bg-pri/10" : "hover:bg-card"}`}>
+                      <b className={on ? "text-pri" : ""}>{s.name}</b>
+                      <small className="text-mut">Section {s.section} · Roll {s.rollNo}</small>
+                      <span className={`ml-auto rounded-full px-2.5 py-0.5 text-xs font-bold ${tone}`}>{label}</span>
+                    </Link>
+                  </li>
                 );
               })}
-            </div>
-            <p className="mt-2 flex flex-wrap gap-4 text-xs text-mut">
-              <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-b4" />Published</span>
-              <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-acc" />Not published</span>
-              <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-b0" />Absent</span>
-            </p>
+            </ul>
             {!st ? (
-              <p className="card mt-4 p-6 text-center text-sm text-mut">Select a student above to see their report.</p>
+              <p className="card mt-4 p-6 text-center text-sm text-mut">Click a student in the list to see their report.</p>
             ) : (
               <>
                 {!isAbsent(st.id) && (who === "teacher" ? (
@@ -117,13 +109,13 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
     const ids = exam.sections.map((s) => s.id);
     body = (
       <>
-        <GroupReport data={data} sectionIds={ids} label={`All sections (${exam.sections.map((s) => s.name).join(" + ")})`} studentHref={studentHref} publish={bulk(ids)} pub={pub} pubHref={(v) => href("all", undefined, v)} />
+        <GroupReport data={data} sectionIds={ids} label={`All sections (${exam.sections.map((s) => s.name).join(" + ")})`} studentHref={studentHref} />
         <CompareSections data={data} />
       </>
     );
   } else {
     const sec = exam.sections.find((s) => `sec-${s.id}` === cur)!;
-    body = <GroupReport data={data} sectionIds={[sec.id]} label={`Section ${sec.name}`} studentHref={studentHref} publish={bulk([sec.id])} pub={pub} pubHref={(v) => href(cur, undefined, v)} />;
+    body = <GroupReport data={data} sectionIds={[sec.id]} label={`Section ${sec.name}`} studentHref={studentHref} />;
   }
 
   return (

@@ -127,42 +127,26 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
 
 // ───────── A section, or the whole class ─────────
 
-export function GroupReport({ data, sectionIds, label, studentHref, publish, pub = "", pubHref }: {
+export function GroupReport({ data, sectionIds, label, studentHref }: {
   data: ReportData;
   sectionIds: string[];
   label: string;
   studentHref: (id: string) => string;
-  publish?: React.ReactNode;
-  /** "", "published" or "unpublished": filters the students table. */
-  pub?: string;
-  pubHref?: (v: string) => string;
 }) {
   const { exam, questions, marks } = data;
   const inGroup = data.students.filter((s) => sectionIds.includes(s.sectionId));
   const absent = inGroup.filter((s) => data.absent.includes(s.id));
-  const sat = inGroup.filter((s) => !data.absent.includes(s.id));
-  // The report-status filter narrows the whole report, not just the table.
-  const present = sat.filter((s) => !pub || (pub === "published") === !!data.publications[s.id]);
-  const pubNav = pubHref && (
-    <nav className="mt-4 flex w-fit gap-1 rounded-lg border border-line bg-card p-1 text-sm" aria-label="Filter by report status">
-      {[["", `All students (${sat.length})`], ["published", `Published (${sat.filter((s) => data.publications[s.id]).length})`], ["unpublished", `Not published (${sat.filter((s) => !data.publications[s.id]).length})`]].map(([v, l]) => (
-        <Link key={v} href={pubHref(v)} scroll={false} aria-current={pub === v ? "page" : undefined}
-          className={`rounded-md px-3 py-1.5 font-semibold ${pub === v ? "bg-bg text-pri shadow-sm" : "text-mut hover:text-ink"}`}>{l}</Link>
-      ))}
-    </nav>
-  );
-  if (!sat.length) return <p className="card mt-4 p-5 text-sm">Every student here is marked absent, or no marks are entered yet.</p>;
-  if (!present.length) return <>{pubNav}{publish}<p className="card mt-4 p-6 text-center text-sm text-mut">No data to show. {pub === "published" ? "No report here has been published yet." : "Every report here is published."}</p></>;
+  const present = inGroup.filter((s) => !data.absent.includes(s.id));
+  if (!present.length) return <p className="card mt-4 p-5 text-sm">Every student here is marked absent, or no marks are entered yet.</p>;
   const ids = present.map((s) => s.id);
   const avg = agg(marks, ids, questions);
   const rows = present.map((s) => ({ s, a: agg(marks, [s.id], questions) })).sort((x, y) => y.a.p - x.a.p);
 
   return (
     <div>
-      {pubNav}
       <ReportHead
         b={avg.band}
-        title={`${exam.grade} · ${label}${pub ? (pub === "published" ? " · published reports" : " · not published") : ""}`}
+        title={`${exam.grade} · ${label}`}
         lines={<>{exam.school && <><b className="text-ink">{exam.school}</b><br /></>}{exam.subject} · {exam.title} · Teacher: {exam.teacher}<br />{present.length} students{absent.length > 0 && ` · ${absent.length} absent (${absent.map((s) => s.name).join(", ")})`}</>}
         score={pct(avg.p)}
         sub={`avg ${fmt(avg.o)} / ${fmt(avg.f)}`}
@@ -170,7 +154,6 @@ export function GroupReport({ data, sectionIds, label, studentHref, publish, pub
         <small className="text-mut">Students in each band, Advanced to Unattempted</small>
         <BandStrip bands={rows.map((r) => r.a.band).sort((a, b) => b.k - a.k)} />
       </ReportHead>
-      {publish}
 
       <H3>Students</H3>
       <div className="overflow-x-auto">

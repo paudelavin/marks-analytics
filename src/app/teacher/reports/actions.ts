@@ -41,19 +41,6 @@ export async function publishReports(examId: string, studentIds: string[], note:
   return { ok: true, count: ready.length };
 }
 
-/** Publishes every report that is ready (all marks in, not absent) for this exam. */
-export async function publishAll(examId: string): Promise<Result> {
-  const own = await ownReport(examId);
-  if (!own) return { ok: false, error: "Exam not found." };
-  return publishReports(examId, own.data.students.map((s) => s.id), null);
-}
-
-export async function unpublishAll(examId: string): Promise<Result> {
-  const own = await ownReport(examId);
-  if (!own) return { ok: false, error: "Exam not found." };
-  return unpublishReports(examId, own.data.students.map((s) => s.id));
-}
-
 export async function updateNote(examId: string, studentId: string, note: string): Promise<Result> {
   const own = await ownReport(examId);
   if (!own) return { ok: false, error: "Exam not found." };
