@@ -39,7 +39,7 @@ export function BandStrip({ bands }: { bands: Band[] }) {
 
 export function BandGuide() {
   return (
-    <section>
+    <section data-pdf-block>
       <h3 className="mb-2 mt-8 text-lg font-bold">Performance level guide <span className="text-sm font-normal text-mut">कार्यसम्पादन स्तर</span></h3>
       <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
         {BANDS.map((b) => (
@@ -81,5 +81,31 @@ export function ReportHead({ b, title, lines, score, sub, children }: {
       </div>
       {children && <div className="sm:col-span-2">{children}</div>}
     </div>
+  );
+}
+
+/** The header of a printed report: who issued it and which exam it is for. */
+export function LetterHead({ issuer, kind, np, exam, date }: { issuer: string; kind: string; np: string; exam: string; date: string }) {
+  return (
+    <section data-pdf-block className="flex items-start gap-4 border-b-2 border-pri pb-3">
+      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-pri text-lg font-bold text-white">MA</span>
+      <div className="min-w-0 flex-1">
+        <p className="text-xl font-extrabold leading-tight text-pri">{issuer}</p>
+        <p className="text-sm font-semibold">{kind} <span className="font-normal text-mut">{np}</span></p>
+      </div>
+      <div className="text-right text-xs text-mut">
+        <p className="font-semibold text-ink">{exam}</p>
+        <p>{date}</p>
+      </div>
+    </section>
+  );
+}
+
+export function PaperFooter({ generated }: { generated: string }) {
+  return (
+    <section data-pdf-block className="mt-6 flex justify-between border-t border-line pt-2 text-[11px] text-mut">
+      <span>Marks Based Analytics · CDC Nepal aligned bands</span>
+      <span>Generated {generated}</span>
+    </section>
   );
 }

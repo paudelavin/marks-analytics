@@ -62,3 +62,17 @@ body {
 @utility card {
   @apply rounded-xl border border-line bg-card;
 }
+
+/* A report sheet always prints in light colours, even in dark mode. */
+.report-paper {
+  color-scheme: light;
+  color: var(--ink);
+  --card: #f4f6fb;
+}
+/* Keep each block's own margins inside it, so a PDF snapshot of the block is complete. */
+.report-paper [data-pdf-block]:not(.flex):not(.grid) {
+  display: flow-root;
+}
+.report-paper [data-pdf-block] {
+  padding-bottom: 2px;
+}

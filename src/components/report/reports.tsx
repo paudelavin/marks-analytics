@@ -28,9 +28,11 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
 
   if (data.absent.includes(st.id)) {
     return (
+      <section data-pdf-block>
       <ReportHead b={BANDS[4]} title={st.name} lines={lines} score="Absent" sub="">
         <p className="text-sm">Marked absent (*) for this exam, so there is no report. Absent students are left out of the section averages.</p>
       </ReportHead>
+      </section>
     );
   }
 
@@ -51,6 +53,7 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
 
   return (
     <div>
+      <section data-pdf-block>
       <ReportHead b={all.band} title={st.name} lines={lines} score={pct(all.p)} sub={`${fmt(all.o)} / ${fmt(all.f)} marks`}>
         <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
           {[["Obtained marks", fmt(all.o)], ["Full marks", fmt(all.f)], ["Questions attempted", `${attempted} of ${questions.length}`], ["Attempt rate", pct((attempted / (questions.length || 1)) * 100)]].map(([l, v]) => (
@@ -63,15 +66,19 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
         </p>
         {incomplete && who !== "student" && <p className="mt-2 text-sm font-semibold text-b2">Some marks for this student are still blank; blanks count as 0.</p>}
       </ReportHead>
+      </section>
 
       {pub?.note && (
+        <section data-pdf-block>
         <div className="mt-4 rounded-2xl bg-pri/5 p-4">
           <h3 className="font-bold">{who === "teacher" ? `Your note to ${first(st.name)}` : who === "student" ? "Note from your teacher" : `Teacher note to ${first(st.name)}`} <span className="text-sm font-normal text-mut">शिक्षकको सुझाव</span></h3>
           <p className="mt-1 whitespace-pre-wrap">{pub.note}</p>
           <small className="text-mut">{exam.subject} teacher · {formatDate(pub.noteUpdatedAt ?? pub.publishedAt)}</small>
         </div>
+        </section>
       )}
 
+      <section data-pdf-block>
       <H3>Question by question</H3>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(78px,1fr))] gap-2">
         {questions.map((q) => {
@@ -86,15 +93,21 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
         })}
       </div>
 
+      </section>
+      <section data-pdf-block>
       <H3 np="संज्ञानात्मक क्षेत्र">1. Cognitive performance (Bloom level)</H3>
       {bl.map(({ b, qs, a }) => <BarRow key={b.key} label={<>{b.en} <span className="font-normal text-mut">{b.np}</span></>} sub={`${b.hint} · ${qs.length} Q · ${fmt(a.o)}/${fmt(a.f)}`} p={a.p} b={a.band} />)}
 
+      </section>
+      <section data-pdf-block>
       <H3 np="पाठगत">2. Chapter-wise performance</H3>
       {chapters.map(({ k, qs, a }) => {
         const subs = [...new Set(qs.map((q) => q.subchapter).filter(Boolean))];
         return <BarRow key={k} label={k} sub={`${qs.length} Q${subs.length ? ` · ${subs.join(", ")}` : ""} · ${fmt(a.o)}/${fmt(a.f)}`} p={a.p} b={a.band} />;
       })}
 
+      </section>
+      <section data-pdf-block>
       <H3 np="प्रश्नको माग">3. Question demand performance</H3>
       <div className="grid gap-3 sm:grid-cols-3">
         {([["well", "Answered well", "राम्रो", 4], ["partial", "Partially answered", "आंशिक", 2], ["missed", "Missed most", "छुटेको", 1]] as const).map(([lv, t, np, k]) => {
@@ -108,6 +121,8 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
         })}
       </div>
 
+      </section>
+      <section data-pdf-block>
       <H3 np="प्रश्नको प्रकार">4. Question type performance</H3>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] text-sm">
@@ -121,6 +136,7 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
           </tbody>
         </table>
       </div>
+      </section>
     </div>
   );
 }
@@ -144,6 +160,7 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
 
   return (
     <div>
+      <section data-pdf-block>
       <ReportHead
         b={avg.band}
         title={`${exam.grade} · ${label}`}
@@ -154,7 +171,9 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
         <small className="text-mut">Students in each band, Advanced to Unattempted</small>
         <BandStrip bands={rows.map((r) => r.a.band).sort((a, b) => b.k - a.k)} />
       </ReportHead>
+      </section>
 
+      <section data-pdf-block>
       <H3>Students</H3>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[600px] text-sm">
@@ -175,6 +194,8 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
         </table>
       </div>
 
+      </section>
+      <section data-pdf-block>
       <H3>Each question: how many students reached each band</H3>
       <div className="space-y-1.5">
         {questions.map((q) => {
@@ -189,7 +210,8 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
         })}
       </div>
 
-      <div className="grid gap-x-8 lg:grid-cols-2">
+      </section>
+      <section data-pdf-block className="grid gap-x-8 lg:grid-cols-2">
         <div>
           <H3>Bloom level, average</H3>
           {groupBy(questions, (q) => q.bloom, data.order.bloom).map(([k, qs]) => {
@@ -204,8 +226,8 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
             return <BarRow key={k} label={k} sub={`${qs.length} Q`} p={a.p} b={a.band} />;
           })}
         </div>
-      </div>
-      <div className="grid gap-x-8 lg:grid-cols-2">
+      </section>
+      <section data-pdf-block className="grid gap-x-8 lg:grid-cols-2">
         <div>
           <H3>Question demands, average</H3>
           {groupBy(questions, (q) => q.demands, data.order.demands).map(([k, qs]) => {
@@ -220,7 +242,7 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
             return <BarRow key={k} label={k} sub={`${qs.length} Q`} p={a.p} b={a.band} />;
           })}
         </div>
-      </div>
+      </section>
     </div>
   );
 }
@@ -237,7 +259,7 @@ export function CompareSections({ data }: { data: ReportData }) {
     return <td className="py-1.5 text-right"><span className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${BAND_SOFT[a.band.k]} ${BAND_TEXT[a.band.k]}`}>{pct(a.p)}</span></td>;
   };
   return (
-    <div>
+    <section data-pdf-block>
       <H3 np="शाखागत तुलना">Sections side by side</H3>
       {by.map(({ sec, ids }) => { const a = agg(marks, ids, questions); return <BarRow key={sec.id} label={`Section ${sec.name}`} sub={`${ids.length} students present`} p={a.p} b={a.band} />; })}
       <div className="mt-4 overflow-x-auto">
@@ -253,6 +275,6 @@ export function CompareSections({ data }: { data: ReportData }) {
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   );
 }

@@ -2,7 +2,9 @@ import Link from "next/link";
 import { formatDate } from "@/lib/licences";
 import type { ReportData } from "@/lib/report";
 import { StudentPublishBar, StatusTabAction } from "@/app/teacher/reports/publish-controls";
-import { BandGuide } from "./parts";
+import { BandGuide, LetterHead, PaperFooter } from "./parts";
+import { ReportPaper } from "./report-paper";
+import { formatDateTime } from "@/lib/licences";
 import { CompareSections, GroupReport, StudentReport } from "./reports";
 
 /**
@@ -33,6 +35,17 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
   const studentHref = (id: string) => href("student", id);
   const title = cur === "student" ? ["Student report", "विद्यार्थी प्रतिवेदन"] : cur === "all" ? ["Whole class report", "समग्र कक्षा प्रतिवेदन"] : [`${tabs.find((t) => t.key === cur)!.label} report`, "शाखागत प्रतिवेदन"];
 
+  const issuer = exam.school ?? exam.teacher;
+  const examLine = `${exam.title} · ${exam.subject} · ${exam.grade}`;
+  const examDate = exam.examDate ? formatDate(exam.examDate) : "";
+  const paper = (name: string, kind: string, np: string, inner: React.ReactNode) => (
+    <ReportPaper fileName={`${name} - ${exam.title} - ${exam.subject}`}>
+      <LetterHead issuer={issuer} kind={kind} np={np} exam={examLine} date={examDate} />
+      {inner}
+      <BandGuide />
+      <PaperFooter generated={formatDateTime(new Date())} />
+    </ReportPaper>
+  );
   let body: React.ReactNode;
   if (cur === "student") {
     const isPub = (id: string) => !!data.publications[id];
@@ -98,7 +111,7 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
                     {rec ? <><b>Published</b> to the student on {formatDate(rec.publishedAt)}{rec.note ? ", with a teacher note" : ""}.</> : <><b>Not published yet.</b> Only the teacher and school admin can see this report.</>}
                   </p>
                 ))}
-                <StudentReport data={data} studentId={st.id} who={who} />
+                {paper(st.name, "Student report card", "विद्यार्थी प्रतिवेदन", <StudentReport data={data} studentId={st.id} who={who} />)}
               </>
             )}
           </>
@@ -109,13 +122,15 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
     const ids = exam.sections.map((s) => s.id);
     body = (
       <>
-        <GroupReport data={data} sectionIds={ids} label={`All sections (${exam.sections.map((s) => s.name).join(" + ")})`} studentHref={studentHref} />
-        <CompareSections data={data} />
+        {paper("Whole class", "Whole class report", "समग्र कक्षा प्रतिवेदन", <>
+          <GroupReport data={data} sectionIds={ids} label={`All sections (${exam.sections.map((s) => s.name).join(" + ")})`} studentHref={studentHref} />
+          <CompareSections data={data} />
+        </>)}
       </>
     );
   } else {
     const sec = exam.sections.find((s) => `sec-${s.id}` === cur)!;
-    body = <GroupReport data={data} sectionIds={[sec.id]} label={`Section ${sec.name}`} studentHref={studentHref} />;
+    body = paper(`Section ${sec.name}`, `Section ${sec.name} report`, "शाखागत प्रतिवेदन", <GroupReport data={data} sectionIds={[sec.id]} label={`Section ${sec.name}`} studentHref={studentHref} />);
   }
 
   return (
@@ -130,7 +145,6 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
         </nav>
       </div>
       {body}
-      <BandGuide />
     </div>
   );
 }

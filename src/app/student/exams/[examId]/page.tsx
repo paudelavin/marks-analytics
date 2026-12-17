@@ -2,10 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
-import { formatDate } from "@/lib/licences";
+import { formatDate, formatDateTime } from "@/lib/licences";
 import { loadReport } from "@/lib/report";
 import { StudentReport } from "@/components/report/reports";
-import { BandGuide } from "@/components/report/parts";
+import { BandGuide, LetterHead, PaperFooter } from "@/components/report/parts";
+import { ReportPaper } from "@/components/report/report-paper";
 import { PaperDropdown } from "@/components/paper-view";
 
 export default async function Page({ params }: PageProps<"/student/exams/[examId]">) {
@@ -31,8 +32,12 @@ export default async function Page({ params }: PageProps<"/student/exams/[examId
       {pub ? (
         <>
           <p className="rounded-xl border border-b4/40 bg-b4/10 px-4 py-3 text-sm"><b>Report published</b> on {formatDate(pub.publishedAt)}.</p>
-          <StudentReport data={data} studentId={student.id} who="student" />
-          <BandGuide />
+          <ReportPaper fileName={`${user.name} - ${exam.title} - ${exam.subject}`}>
+            <LetterHead issuer={exam.school ?? exam.teacher} kind="Student report card" np="विद्यार्थी प्रतिवेदन" exam={`${exam.title} · ${exam.subject} · ${exam.grade}`} date={exam.examDate ? formatDate(exam.examDate) : ""} />
+            <StudentReport data={data} studentId={student.id} who="student" />
+            <BandGuide />
+            <PaperFooter generated={formatDateTime(new Date())} />
+          </ReportPaper>
         </>
       ) : absent ? (
         <p className="card p-5 text-sm">You were marked absent for this exam, so there is no report.</p>
