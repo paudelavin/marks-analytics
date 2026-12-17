@@ -1,12 +1,13 @@
 // Exam helpers that run on both the server and the browser (no database access here).
 
-export type ExamStep = "details" | "numbering" | "questions" | "preview" | "marks";
+export type ExamStep = "details" | "numbering" | "questions" | "preview" | "marks" | "report";
 export const STEPS: { key: ExamStep; label: string; np: string }[] = [
   { key: "details", label: "Upload and assign", np: "प्रश्नपत्र" },
   { key: "numbering", label: "Numbering", np: "प्रश्न क्रम" },
   { key: "questions", label: "Set up questions", np: "प्रश्न विवरण" },
   { key: "preview", label: "Preview", np: "पूर्वावलोकन" },
   { key: "marks", label: "Enter marks", np: "प्राप्ताङ्क" },
+  { key: "report", label: "Reports", np: "प्रतिवेदन" },
 ];
 
 export const BLOOM = [

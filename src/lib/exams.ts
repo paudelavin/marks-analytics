@@ -78,6 +78,7 @@ export function stepsOpen(exam: OwnExam): ExamStep[] {
   const steps: ExamStep[] = ["details", "numbering"];
   if (exam.questions.length) steps.push("questions", "preview");
   if (exam.status !== "DRAFT") steps.push("marks");
+  if (exam._count.marks) steps.push("report");
   return steps;
 }
 

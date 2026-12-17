@@ -174,7 +174,10 @@ export function MarksEditor({ examId, students, questions, initial, disabled }: 
           {filled < cellsTotal ? <span className="text-b2"> · {cellsTotal - filled} blank</span> : <span className="text-b4"> · ready for reports</span>}
           {dirty && <span className="text-mut"> · unsaved changes</span>}
         </p>
-        <button className="btn-primary" disabled={disabled || pending || errors > 0} onClick={save}>{pending ? "Saving…" : "Save marks"}</button>
+        <span className="flex gap-2">
+          {!dirty && Object.keys(initial).length > 0 && <a className="btn-ghost" href={`/teacher/exams/${examId}/report`}>View reports</a>}
+          <button className="btn-primary" disabled={disabled || pending || errors > 0} onClick={save}>{pending ? "Saving…" : "Save marks"}</button>
+        </span>
       </div>
     </div>
   );

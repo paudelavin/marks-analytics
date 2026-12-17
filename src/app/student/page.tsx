@@ -1,6 +1,8 @@
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
+import Link from "next/link";
 import { formatDate } from "@/lib/licences";
+import { BAND_SOFT, BAND_TEXT, band, pct } from "@/lib/report-math";
 
 export default async function Page() {
   const user = await requireRole("STUDENT");
@@ -15,7 +17,12 @@ export default async function Page() {
     // Exams appear once the teacher has finished setting them up.
     db.exam.findMany({
       where: { students: { some: { studentId: student.id } }, status: { not: "DRAFT" } },
-      include: { subject: true, publications: { where: { studentId: student.id }, select: { publishedAt: true } } },
+      include: {
+        subject: true,
+        publications: { where: { studentId: student.id }, select: { publishedAt: true } },
+        questions: { select: { fullMarks: true } },
+        marks: { where: { studentId: student.id }, select: { status: true, value: true } },
+      },
       orderBy: [{ examDate: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
     }),
   ]);
@@ -41,19 +48,29 @@ export default async function Page() {
           </div>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {exams.map((e) => (
-              <li key={e.id} className="card flex flex-col gap-2 p-4">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="rounded-full bg-pri/10 px-2 py-0.5 font-semibold text-pri">{e.subject.name}</span>
-                  <span className="text-mut">{e.publications.length ? "Report published" : "Report not published yet"}</span>
-                </div>
-                <h3 className="font-bold">{e.title}</h3>
-                <p className="text-sm text-mut">{e.examDate ? formatDate(e.examDate) : "No date set"}</p>
-                {e.paperFileName && (
-                  <a href={`/api/exams/${e.id}/paper`} target="_blank" rel="noopener" className="btn-ghost mt-auto">Open question paper</a>
-                )}
-              </li>
-            ))}
+            {exams.map((e) => {
+              // The score is shown only once the teacher publishes the report.
+              const full = e.questions.reduce((a, q) => a + Number(q.fullMarks ?? 0), 0);
+              const got = e.marks.reduce((a, m) => a + (m.status === "SCORED" ? Number(m.value) : 0), 0);
+              const absent = e.marks.some((m) => m.status === "ABSENT");
+              const p = full ? (got / full) * 100 : 0;
+              const b = band(p);
+              return (
+                <li key={e.id}>
+                  <Link href={`/student/exams/${e.id}`} className="card flex h-full flex-col gap-2 p-4 hover:border-pri">
+                    <span className="flex items-center justify-between gap-2 text-xs">
+                      <span className="rounded-full bg-pri/10 px-2 py-0.5 font-semibold text-pri">{e.subject.name}</span>
+                      {e.publications.length && absent ? <span className="text-mut">Marked absent</span>
+                        : e.publications.length ? <span className={`rounded-full px-2 py-0.5 font-bold ${BAND_SOFT[b.k]} ${BAND_TEXT[b.k]}`}>{pct(p)} {b.en}</span>
+                        : <span className="text-mut">Report not published yet</span>}
+                    </span>
+                    <b>{e.title}</b>
+                    <small className="text-mut">{e.examDate ? formatDate(e.examDate) : "No date set"}</small>
+                    <span className="mt-auto text-sm font-semibold text-pri">{e.publications.length ? "View report →" : "Open question paper →"}</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

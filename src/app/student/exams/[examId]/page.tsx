@@ -1,0 +1,47 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { db } from "@/lib/db";
+import { requireRole } from "@/lib/auth/guards";
+import { formatDate } from "@/lib/licences";
+import { loadReport } from "@/lib/report";
+import { StudentReport } from "@/components/report/reports";
+import { BandGuide } from "@/components/report/parts";
+import { PaperDropdown } from "@/components/paper-view";
+
+export default async function Page({ params }: PageProps<"/student/exams/[examId]">) {
+  const { examId } = await params;
+  const user = await requireRole("STUDENT");
+  const student = await db.student.findUnique({ where: { userId: user.id }, select: { id: true } });
+  if (!student) notFound();
+  const sits = await db.examStudent.findUnique({ where: { examId_studentId: { examId, studentId: student.id } } });
+  const data = sits ? await loadReport(examId) : null;
+  if (!data || data.exam.status === "DRAFT") notFound();
+  const { exam } = data;
+  const pub = data.publications[student.id];
+  const absent = data.absent.includes(student.id);
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <Link href="/student" className="text-sm text-pri">← My exams</Link>
+        <h1 className="text-2xl font-bold">{exam.subject} · {exam.title}</h1>
+        <p className="text-sm text-mut">{exam.grade}{exam.examDate && ` · ${formatDate(exam.examDate)}`} · set by {exam.teacher}</p>
+      </div>
+      <PaperDropdown examId={examId} mime={exam.paperMimeType} name={exam.paperFileName} />
+      {pub ? (
+        <>
+          <p className="rounded-xl border border-b4/40 bg-b4/10 px-4 py-3 text-sm"><b>Report published</b> on {formatDate(pub.publishedAt)}.</p>
+          <StudentReport data={data} studentId={student.id} who="student" />
+          <BandGuide />
+        </>
+      ) : absent ? (
+        <p className="card p-5 text-sm">You were marked absent for this exam, so there is no report.</p>
+      ) : (
+        <div className="card p-6">
+          <p className="font-semibold">Your report isn&apos;t ready yet.</p>
+          <p className="mt-1 text-sm text-mut">Your teacher will publish it after checking everyone&apos;s marks. Until then you can open the question paper above.</p>
+        </div>
+      )}
+    </div>
+  );
+}
