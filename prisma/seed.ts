@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { directDatabaseUrl } from "../src/lib/db-url";
+import { importCurriculum } from "./curriculum";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: directDatabaseUrl() }) });
 
@@ -167,6 +168,7 @@ async function seedDemoAccounts() {
 
 async function main() {
   await seedMasterData();
+  await importCurriculum(db);
   await seedSuperadmin();
   // Demo school, teacher and student: only when asked for (never on the live site).
   if (process.env.SEED_DEMO_ACCOUNTS === "true") await seedDemoAccounts();

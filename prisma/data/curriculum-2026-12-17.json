@@ -1,0 +1,2650 @@
+[
+ {
+  "grade": 8,
+  "subject": "Compulsory English",
+  "chapters": [
+   {
+    "name": "A Tour to Central Zoo: Timetable",
+    "subs": []
+   },
+   {
+    "name": "A Father's Letter to his Son",
+    "subs": []
+   },
+   {
+    "name": "Public Announcement",
+    "subs": []
+   },
+   {
+    "name": "A Memoir: A Visit to Mustang",
+    "subs": []
+   },
+   {
+    "name": "The Old Woman and the Lime Tree",
+    "subs": []
+   },
+   {
+    "name": "Traditional Wedding Customs around the World",
+    "subs": []
+   },
+   {
+    "name": "Weather Forecast",
+    "subs": []
+   },
+   {
+    "name": "Having Fun",
+    "subs": []
+   },
+   {
+    "name": "The Leap between High School and College",
+    "subs": []
+   },
+   {
+    "name": "Vacancy Announcement",
+    "subs": []
+   },
+   {
+    "name": "Sir Issac Newton",
+    "subs": []
+   },
+   {
+    "name": "Nepal's Bird Man",
+    "subs": []
+   },
+   {
+    "name": "Nepal is the First Country to Double its Tiger Population",
+    "subs": []
+   },
+   {
+    "name": "The Magic Mirror",
+    "subs": []
+   },
+   {
+    "name": "Conservation of Earth",
+    "subs": []
+   },
+   {
+    "name": "An Anecdote: Why I Became a Vegan",
+    "subs": []
+   },
+   {
+    "name": "Naresh and the Stranger",
+    "subs": []
+   },
+   {
+    "name": "Road Accidents in Nepal: Are Poor Roads Solely to Blame?",
+    "subs": [
+     "Road Accidents in Nepal: Are Poor Solely to Blame?"
+    ]
+   },
+   {
+    "name": "A Tale of Two Birds",
+    "subs": []
+   }
+  ],
+  "demands": [
+   "Add a question tag",
+   "Analyze Theme",
+   "Answer the questions",
+   "Arrange sentences logically",
+   "Change into indirect speech",
+   "Change the sentence type",
+   "Change the tense",
+   "Change the voice",
+   "Choose the correcct option",
+   "Choose the correct answer",
+   "Clarify",
+   "Compare difference forms",
+   "Complete Sentences",
+   "Complete the text",
+   "Derive",
+   "Design",
+   "Edit/Correct the sentence",
+   "Evaluate character",
+   "Extract information",
+   "Fill in the blanks",
+   "Find word meanings",
+   "Give reasons",
+   "Give your opinion",
+   "Identify",
+   "Infer",
+   "Infer meaning",
+   "Infer the Doer",
+   "Instructions writing",
+   "Interpret",
+   "Interpret Facts",
+   "Justify",
+   "List",
+   "Match",
+   "Match/word meanings",
+   "Newspaper article",
+   "Recall",
+   "Reproduce the sentences",
+   "Rewrite as directed",
+   "State",
+   "Summarize",
+   "Transform sentences",
+   "True/False with correction",
+   "Use appropriate connectors",
+   "Use the correct form of the word",
+   "Write a Book Review",
+   "Write a bioWrite a set of rules and regulationsgraphy",
+   "Write a biography",
+   "Write a condolence message/notice",
+   "Write a dialogue",
+   "Write a film Review",
+   "Write a formal letter",
+   "Write a formal letter( without clue)",
+   "Write a message",
+   "Write a newspaper article",
+   "Write a notice",
+   "Write a paragraph",
+   "Write a personal letter",
+   "Write a speech",
+   "Write a story",
+   "Write an Advertisement",
+   "Write an Experience",
+   "Write an email",
+   "Write an essay",
+   "Write an informal letter",
+   "Writing Paragraph",
+   "Writing Sentence",
+   "explanation",
+   "find",
+   "Compose",
+   "similarities/differences",
+   "Transform",
+   "Develop dialogue",
+   "Formulate",
+   "Write an invitation",
+   "Write a thank-you note",
+   "Formulate rules and regulations",
+   "True or False"
+  ]
+ },
+ {
+  "grade": 8,
+  "subject": "अनिवार्य नेपाली",
+  "chapters": [
+   {
+    "name": "सहिदहरुको सम्झनामा",
+    "subs": []
+   },
+   {
+    "name": "साकार सपना",
+    "subs": []
+   },
+   {
+    "name": "स्वामी प्रपन्नाचार्य",
+    "subs": []
+   },
+   {
+    "name": "व्यावसायिक चिठी",
+    "subs": []
+   },
+   {
+    "name": "मानव अधिकार",
+    "subs": []
+   },
+   {
+    "name": "अमर पुत्र",
+    "subs": []
+   },
+   {
+    "name": "पदमार्ग",
+    "subs": []
+   },
+   {
+    "name": "फर्क आफ्नै देश",
+    "subs": []
+   },
+   {
+    "name": "नेपालको वैदेशिक व्यापार",
+    "subs": []
+   },
+   {
+    "name": "हजुरआमाको जन्मोत्सव",
+    "subs": []
+   },
+   {
+    "name": "एकजोर जुत्ता",
+    "subs": []
+   },
+   {
+    "name": "जुन्को ताबेई",
+    "subs": []
+   },
+   {
+    "name": "प्यारो प्रकृति",
+    "subs": []
+   },
+   {
+    "name": "शैक्षिक भ्रमण",
+    "subs": []
+   },
+   {
+    "name": "से गुम्बाको सुन्दरता",
+    "subs": []
+   },
+   {
+    "name": "सम्पादकलाई चिठी",
+    "subs": []
+   },
+   {
+    "name": "डल्ले खोला",
+    "subs": []
+   }
+  ],
+  "demands": [
+   "जीवनीपरक रचना",
+   "भावविस्तार",
+   "वर्गीकरण गर्न",
+   "व्याख्या",
+   "संवाद रचना",
+   "निमन्त्रणापत्र तयार गर्न",
+   "भाषण (वक्तृत्व) तयार गर्न",
+   "कारण दिन",
+   "विश्लेषण गर्न",
+   "उत्तर दिन",
+   "अर्थ लेख्नु",
+   "पर्यायवाची लेख्नु",
+   "विपरीतार्थी शब्द लेख्नु",
+   "अनेकार्थी शब्द लेख्नु",
+   "जोडा मिलाउन",
+   "छनोट गर्नु",
+   "कथा लेख्न",
+   "वाक्यमा प्रयोग गर्नु",
+   "वाक्य निर्माण गर्नु",
+   "शुद्ध लेख्नु",
+   "शुद्धसंग लेख्न",
+   "रूपान्तरण गर्नु",
+   "परिवर्तन गर्नु",
+   "विग्रह गर्नु",
+   "निर्माण गर्नु",
+   "समीक्षा गर्नु",
+   "समालोचना गर्नु",
+   "उत्तर दिनु",
+   "शीर्षक दिनु",
+   "बुँदा टिप्न",
+   "सारांश लेख्न",
+   "छनोट गर्न",
+   "पहिचान गर्न",
+   "निबन्ध लेख्न",
+   "खाली ठाउँ भर्न",
+   "पुनर्लेखन",
+   "पत्र लेखन",
+   "रूपान्तरण गर्न",
+   "विज्ञापन तयार गर्नु",
+   "निमन्त्रणापत्र तयार गर्नु",
+   "शुभकामना सन्देश लेख्नु",
+   "भाषण (वक्तृत्व) तयार गर्नु",
+   "तर्क लेख",
+   "समाचार लेख्नु",
+   "प्रतिवेदन लेख्नु",
+   "आत्मकथा लेख्न",
+   "समीक्षा लेख्नु (पुस्तक/चलचित्र आदि)",
+   "टिप्पणी लेख्नु"
+  ]
+ },
+ {
+  "grade": 8,
+  "subject": "Compulsory Maths",
+  "chapters": [
+   {
+    "name": "Set",
+    "subs": []
+   },
+   {
+    "name": "Whole Numbers",
+    "subs": []
+   },
+   {
+    "name": "Rational and Irrational Numbers",
+    "subs": []
+   },
+   {
+    "name": "Ratio and Proportion",
+    "subs": []
+   },
+   {
+    "name": "Profit and Loss",
+    "subs": []
+   },
+   {
+    "name": "Unitary Method",
+    "subs": []
+   },
+   {
+    "name": "Simple Interest",
+    "subs": []
+   },
+   {
+    "name": "Area and Volume",
+    "subs": [
+     "Area of Triangle and Quadrilateral",
+     "Area of Circle"
+    ]
+   },
+   {
+    "name": "Indices",
+    "subs": []
+   },
+   {
+    "name": "Algebraic Expression",
+    "subs": []
+   },
+   {
+    "name": "Algebraic Fraction",
+    "subs": []
+   },
+   {
+    "name": "Equation and Graph",
+    "subs": []
+   },
+   {
+    "name": "Lines and Angles",
+    "subs": []
+   },
+   {
+    "name": "Plane Figures",
+    "subs": []
+   },
+   {
+    "name": "Congruency and Similarity",
+    "subs": []
+   },
+   {
+    "name": "Solid Objects",
+    "subs": []
+   },
+   {
+    "name": "Coordinates",
+    "subs": []
+   },
+   {
+    "name": "Tessellation",
+    "subs": []
+   },
+   {
+    "name": "Transformation",
+    "subs": []
+   },
+   {
+    "name": "Bearing and Scale Drawing",
+    "subs": []
+   },
+   {
+    "name": "Statistics",
+    "subs": []
+   }
+  ],
+  "demands": [
+   "Analyze the given data",
+   "Apply",
+   "Apply the appropriate formula",
+   "Apply the appropriate theorem or property",
+   "Arrange in order",
+   "Calculate",
+   "Classify",
+   "Compare the given quantities",
+   "Complete the given figure or table",
+   "Construct the required geometric figure",
+   "Derive the required relation",
+   "Determine",
+   "Draw the required figure",
+   "Evaluate the value",
+   "Express in the required form",
+   "Formulate the mathematical equation",
+   "Infer from the given information",
+   "Interpret the given table, graph, or figure",
+   "Judge/justify",
+   "Label the given figure",
+   "Prove the given statement",
+   "Represent the given information using a diagram",
+   "Select the correct answer",
+   "Simplify the expression",
+   "Solve the problem",
+   "State the characteristics",
+   "Verify",
+   "Write the formula",
+   "Write the mathematical notation or expression",
+   "recall",
+   "Define",
+   "Identify",
+   "State",
+   "Interpret",
+   "Derive",
+   "find",
+   "Construct",
+   "solve"
+  ]
+ },
+ {
+  "grade": 8,
+  "subject": "Compulsory Science",
+  "chapters": [
+   {
+    "name": "Scientific Learning",
+    "subs": []
+   },
+   {
+    "name": "Information and Communication Technology",
+    "subs": []
+   },
+   {
+    "name": "Living Beings and Their Structure",
+    "subs": []
+   },
+   {
+    "name": "Biodiversity and Environment",
+    "subs": []
+   },
+   {
+    "name": "Life Process",
+    "subs": []
+   },
+   {
+    "name": "Force and Motion",
+    "subs": []
+   },
+   {
+    "name": "Energy in Daily Life",
+    "subs": []
+   },
+   {
+    "name": "Electricity and Magnetism",
+    "subs": []
+   },
+   {
+    "name": "Matter",
+    "subs": []
+   },
+   {
+    "name": "Materials used in Daily Life",
+    "subs": []
+   },
+   {
+    "name": "The Earth and Universe",
+    "subs": []
+   }
+  ],
+  "demands": [
+   "Apply",
+   "Classify",
+   "Compare & judge among options",
+   "Compare magnitudes",
+   "Construct a neat and labelled diagram",
+   "Construct original questions",
+   "Construct the atomic structure",
+   "Convert & justify",
+   "Define and State",
+   "Explain using concept",
+   "Identify from diagram",
+   "List",
+   "Numerical",
+   "Predict",
+   "Prove the given statements",
+   "Reasoning",
+   "Recommendation",
+   "Select the correct answer",
+   "State function",
+   "State the functions",
+   "Write the SI unit",
+   "Write the balanced chemical equation",
+   "Write the electronic configuration",
+   "Write the molecular formula",
+   "Writing electronic configuration",
+   "define",
+   "describe",
+   "explain ( reasoning )",
+   "recall facts",
+   "state",
+   "Compose",
+   "similarities/differences",
+   "Recommend",
+   "Give reasons",
+   "Justify",
+   "Prove",
+   "Derive",
+   "Label the given diagram",
+   "Explain the process"
+  ]
+ },
+ {
+  "grade": 8,
+  "subject": "Social Studies",
+  "chapters": [
+   {
+    "name": "हामी र हाम्राे समाज",
+    "subs": [
+     "विकास र नेपाल",
+     "विकासका पूर्वाधार",
+     "सङ्घिय राज्यको अवधारणा",
+     "स्थानीय, प्रादेशिक र सङ्घीय सरकार",
+     "मेरो प्रदेश"
+    ]
+   },
+   {
+    "name": "हाम्राे मानव मूल्य मान्यता",
+    "subs": [
+     "हाम्रा आदर्श व्यवहार",
+     "नेपालमा प्रचलित सामाजिक परम्परा र प्रचलन",
+     "नेपालमा जातिगत परम्परा र संस्कार",
+     "हाम्रा धार्मिक एवम् सांस्कृतिक क्रियाकलाप",
+     "विविधतामा एकता",
+     "नेपालमा सामाजिक सद्भाव, सहिष्णुता र एकता",
+     "नेपालका राष्ट्रिय सम्पदा",
+     "अन्तराष्ट्रिय व्यक्तित्त्वहरु",
+     "स्काउट र अनुशासन"
+    ]
+   },
+   {
+    "name": "नागरिक चेतना, कर्तव्य र अधिकार",
+    "subs": [
+     "संविधानको परिचय",
+     "सङ्घीय संसद",
+     "सङ्घीय सरकार",
+     "न्यायपालिका",
+     "समावेशीकरण",
+     "लोकतान्त्रिक गणतन्त्र",
+     "सुशासन"
+    ]
+   },
+   {
+    "name": "सामाजिक समस्या र विकृतिहरु",
+    "subs": [
+     "सामाजिक विकृति अन्त्य गराैँ",
+     "सामाजिक समस्या",
+     "सामाजिक विकृति र समस्या समाधानका उपाय",
+     "सामाजिक समस्या र अन्तराष्ट्रिय सङ्घसंस्थाको भूमिका",
+     "द्वन्द्व व्यवस्थापन"
+    ]
+   },
+   {
+    "name": "हाम्रो विगत",
+    "subs": [
+     "नेपाल शब्दको अर्थ र उत्पति",
+     "प्राचीन नेपाल : आर्थिक सामाजिक अवस्था",
+     "काठमाडाैँ उपत्यकाको सभ्यता",
+     "हाम्रा वीर शहिद",
+     "लोकतान्त्रिक गणतन्त्र र यसका उपलब्धिहरु",
+     "ग्रिस र रोमको सभ्यता",
+     "सिन्धु उपत्यकाको सभ्यता",
+     "पुनर्जागरण र यसको प्रभाव"
+    ]
+   },
+   {
+    "name": "हाम्रो आर्थिक क्रियाकलाप",
+    "subs": [
+     "माैद्रिक कारोवार",
+     "नेपालका वित्तीय संस्थाहरु",
+     "नेपालमा पर्यटन",
+     "वैदेशिक व्यापार",
+     "वैदेशिक रोजगारी"
+    ]
+   },
+   {
+    "name": "हाम्रो पृथ्वी",
+    "subs": [
+     "पृथ्वीको दैनिक र वार्षिक गति",
+     "माैसम र हावापानी",
+     "जलवायु परिवर्तन",
+     "नेपालका छिमेकी देशहरु",
+     "सार्क राष्ट्रहरु र नेपाल",
+     "विपत् व्यवस्थापन",
+     "नक्सा तथा प्रयोगात्मक कार्य"
+    ]
+   },
+   {
+    "name": "जनसड्ख्या र यसको व्यवस्थापन",
+    "subs": [
+     "जनसङ्ख्या परिवर्तनका निर्धारक तत्त्वहरु",
+     "नेपालको जनसङ्ख्या",
+     "नेपालको जनसङ्ख्याको वितरण र जनघनत्व",
+     "नेपालमा बसाइँसराइ"
+    ]
+   },
+   {
+    "name": "अन्तराष्ट्रिय सम्बन्ध. समसामयिक घटना र सूचना प्रविधि",
+    "subs": [
+     "कूटनीतिक नियोग",
+     "बिमस्टेक र नेपाल",
+     "संयुक्त राष्ट्रसङ्घ",
+     "साइबर अपराध",
+     "समसामयिक घटना"
+    ]
+   }
+  ],
+  "demands": [
+   "उदाहरण प्रस्तुत गर्न",
+   "उपाय प्रस्तुत गर्न",
+   "चित्रसहित परिभाषा दिन",
+   "नक्सा बनाई देखाउन",
+   "परिभाषा दिन",
+   "मिति लेख्न",
+   "वर्गीकरण गर्न",
+   "वर्णन गर्न",
+   "उल्लेख गर्न",
+   "परिचय दिन",
+   "निमन्त्रणापत्र तयार गर्न",
+   "भाषण (वक्तृत्व) तयार गर्न",
+   "निवेदन लेख्न",
+   "उदाहरणसहित स्पष्ट पार्न",
+   "कारण दिन",
+   "पुष्टि गर्न",
+   "विश्लेषण गर्न",
+   "मूल्याङ्कन गर्न",
+   "उत्तर दिन",
+   "छलफल गर्न",
+   "सम्बन्ध देखाउन",
+   "महत्त्व देखाउन",
+   "उपाय सुझाव दिन",
+   "प्रक्रिया वर्णन गर्न",
+   "नक्सा/चित्र बनाई आवश्यक नामाङ्कन गर्न",
+   "पहिचान गर्न",
+   "तर्क लेख",
+   "टिप्पणी लेख्नु",
+   "बहु-चरण समस्या"
+  ]
+ },
+ {
+  "grade": 9,
+  "subject": "Compulsory English",
+  "chapters": [
+   {
+    "name": "Travel and Holidays",
+    "subs": []
+   },
+   {
+    "name": "Health and Hygiene",
+    "subs": []
+   },
+   {
+    "name": "Family, Market and Public Places",
+    "subs": []
+   },
+   {
+    "name": "Life and Death",
+    "subs": []
+   },
+   {
+    "name": "Ethics, Norms and Values",
+    "subs": []
+   },
+   {
+    "name": "Custom and Culture",
+    "subs": []
+   },
+   {
+    "name": "Ecology and Environment",
+    "subs": []
+   },
+   {
+    "name": "Science and Technology",
+    "subs": []
+   },
+   {
+    "name": "Work and Leisure",
+    "subs": []
+   },
+   {
+    "name": "The Earth and Space",
+    "subs": []
+   },
+   {
+    "name": "Gadgets and Instruments",
+    "subs": []
+   },
+   {
+    "name": "People and Places",
+    "subs": []
+   },
+   {
+    "name": "Organization Profile and Authority",
+    "subs": []
+   },
+   {
+    "name": "History and Civilization",
+    "subs": []
+   },
+   {
+    "name": "People and Lifestyle",
+    "subs": []
+   },
+   {
+    "name": "Games and Sports",
+    "subs": []
+   },
+   {
+    "name": "Global Warming and Climate Change",
+    "subs": []
+   },
+   {
+    "name": "Transportation and Communication",
+    "subs": []
+   }
+  ],
+  "demands": [
+   "Add a question tag",
+   "Answer the questions",
+   "Arrange sentences logically",
+   "Change into indirect speech",
+   "Change the sentence type",
+   "Change the tense",
+   "Change the voice",
+   "Choose the correct answer",
+   "Clarify",
+   "Complete the text",
+   "Design",
+   "Edit/Correct the sentence",
+   "Extract information",
+   "Fill in the blanks",
+   "Give reasons",
+   "Identify",
+   "Infer",
+   "Instructions writing",
+   "Interpret",
+   "Justify",
+   "Match",
+   "Match/word meanings",
+   "Newspaper article",
+   "Reproduce the sentences",
+   "Rewrite as directed",
+   "State",
+   "Transform sentences",
+   "Use appropriate connectors",
+   "Use the correct form of the word",
+   "Write a Review",
+   "Write a bioWrite a set of rules and regulationsgraphy",
+   "Write a biography",
+   "Write a condolence message/notice",
+   "Write a dialogue",
+   "Write a formal letter",
+   "Write a message",
+   "Write a newspaper article",
+   "Write a notice",
+   "Write a paragraph",
+   "Write a personal letter",
+   "Write a speech",
+   "Write a story",
+   "Write an email",
+   "Write an essay",
+   "Write an informal letter",
+   "Writing Paragraph",
+   "Writing Sentence",
+   "explanation",
+   "find",
+   "Compose",
+   "similarities/differences",
+   "Transform",
+   "True or False"
+  ]
+ },
+ {
+  "grade": 9,
+  "subject": "अनिवार्य नेपाली",
+  "chapters": [
+   {
+    "name": "मेघ बिजुली विवाह",
+    "subs": []
+   },
+   {
+    "name": "स्वाद",
+    "subs": []
+   },
+   {
+    "name": "करेसाबारी",
+    "subs": []
+   },
+   {
+    "name": "निवेदन",
+    "subs": []
+   },
+   {
+    "name": "सत्यमोहन जोशी",
+    "subs": []
+   },
+   {
+    "name": "पर्यावरण सन्तुलन",
+    "subs": []
+   },
+   {
+    "name": "कालजित र अजङ्गको राक्षसको कथा",
+    "subs": []
+   },
+   {
+    "name": "सारङ्गीमा देश",
+    "subs": []
+   },
+   {
+    "name": "कञ्चनजङ्घालाई नियाल्दा",
+    "subs": []
+   },
+   {
+    "name": "व्यक्तित्व विकासमा विद्यालयको भूमिका",
+    "subs": []
+   },
+   {
+    "name": "समय पीडा",
+    "subs": []
+   },
+   {
+    "name": "माइकल फेराडे",
+    "subs": []
+   },
+   {
+    "name": "कार्यालयीय चिठी",
+    "subs": []
+   },
+   {
+    "name": "नेपाली लोकबाजा",
+    "subs": []
+   },
+   {
+    "name": "आमाको तस्बिर",
+    "subs": []
+   },
+   {
+    "name": "भविष्य निर्माण",
+    "subs": []
+   }
+  ],
+  "demands": [
+   "उदाहरण प्रस्तुत गर्न",
+   "उपाय प्रस्तुत गर्न",
+   "कविता रचना गर्नु",
+   "चित्रसहित परिभाषा दिन",
+   "नक्सा बनाई देखाउन",
+   "निवेदन लेख्न",
+   "परिभाषा दिन",
+   "पहिचान गर्न",
+   "प्रयोग गर्न",
+   "फरक छुट्याउन",
+   "वर्गीकरण गर्न",
+   "वर्णन गर्नु",
+   "व्याख्या गर्नु",
+   "शुद्ध शब्द छान्न",
+   "संवाद लेख्न",
+   "समालोचना गर्नु",
+   "उल्लेख गर्न",
+   "परिचय दिन",
+   "निमन्त्रणापत्र तयार गर्न",
+   "भाषण (वक्तृत्व) तयार गर्न",
+   "उदाहरणसहित स्पष्ट पार्न",
+   "कारण दिन",
+   "पुष्टि गर्न",
+   "विश्लेषण गर्न",
+   "मूल्याङ्कन गर्न",
+   "उत्तर दिन",
+   "छलफल गर्न",
+   "सम्बन्ध देखाउन",
+   "महत्त्व देखाउन",
+   "उपाय सुझाव दिन",
+   "प्रक्रिया वर्णन गर्न",
+   "नक्सा/चित्र बनाई आवश्यक नामाङ्कन गर्न",
+   "पर्यायवाची लेख्नु",
+   "विपरीतार्थी शब्द लेख्नु",
+   "अनेकार्थी शब्द लेख्नु",
+   "जोडा मिलाउन",
+   "छनोट गर्नु",
+   "कथा लेख्न",
+   "वाक्यमा प्रयोग गर्नु",
+   "वाक्य निर्माण गर्नु",
+   "शुद्ध लेख्नु",
+   "शुद्धसंग लेख्न",
+   "रूपान्तरण गर्नु",
+   "परिवर्तन गर्नु",
+   "विग्रह गर्नु",
+   "निर्माण गर्नु",
+   "समीक्षा गर्नु",
+   "उत्तर दिनु",
+   "शीर्षक दिनु",
+   "बुँदा टिप्न",
+   "सारांश लेख्न",
+   "छनोट गर्न",
+   "निबन्ध लेख्न",
+   "खाली ठाउँ भर्न",
+   "पुनर्लेखन",
+   "रूपान्तरण गर्न",
+   "विज्ञापन तयार गर्नु",
+   "निमन्त्रणापत्र तयार गर्नु",
+   "श्रद्धाञ्जली लेख्नु",
+   "शुभकामना सन्देश लेख्नु",
+   "भाषण (वक्तृत्व) तयार गर्नु",
+   "तर्क लेख",
+   "समाचार लेख्नु",
+   "प्रतिवेदन लेख्नु",
+   "आत्मकथा लेख्न",
+   "समीक्षा लेख्नु (पुस्तक/चलचित्र आदि)",
+   "टिप्पणी लेख्न",
+   "बहु-चरण समस्या"
+  ]
+ },
+ {
+  "grade": 9,
+  "subject": "Compulsory Maths",
+  "chapters": [
+   {
+    "name": "Sets",
+    "subs": [
+     "SET"
+    ]
+   },
+   {
+    "name": "Tax",
+    "subs": []
+   },
+   {
+    "name": "Commission and Dividend",
+    "subs": []
+   },
+   {
+    "name": "Household Arithmetic",
+    "subs": []
+   },
+   {
+    "name": "Area and Volume",
+    "subs": [
+     "Area",
+     "Prism",
+     "Cylinder and Sphere"
+    ]
+   },
+   {
+    "name": "Sequence and Series",
+    "subs": []
+   },
+   {
+    "name": "Linear Equation",
+    "subs": []
+   },
+   {
+    "name": "Algebraic Fraction",
+    "subs": [
+     "Factorization",
+     "Highest Common Factor and Lowest Common Multiple"
+    ]
+   },
+   {
+    "name": "Indices",
+    "subs": []
+   },
+   {
+    "name": "Triangle and Quadrilaterals",
+    "subs": [
+     "Triangle",
+     "Quadrilateral"
+    ]
+   },
+   {
+    "name": "Construction",
+    "subs": []
+   },
+   {
+    "name": "Circle",
+    "subs": []
+   },
+   {
+    "name": "Statistics",
+    "subs": [
+     "Classification and Presentation of Data",
+     "Measures of Central Tendency"
+    ]
+   },
+   {
+    "name": "Probability",
+    "subs": []
+   },
+   {
+    "name": "Trigonometry",
+    "subs": []
+   }
+  ],
+  "demands": [
+   "Analyze the given data",
+   "Apply the appropriate formula",
+   "Apply the appropriate theorem or property",
+   "Arrange in order",
+   "Calculate",
+   "Classify",
+   "Compare the given quantities",
+   "Complete the given figure or table",
+   "Construct the required geometric figure",
+   "Derive the required relation",
+   "Determine",
+   "Draw the required figure",
+   "Evaluate the value",
+   "Express in the required form",
+   "Formulate the mathematical equation",
+   "Infer from the given information",
+   "Interpret the given table, graph, or figure",
+   "Judge/justify",
+   "Label the given figure",
+   "List",
+   "Prove the given statement",
+   "Represent the given information using a diagram",
+   "Select the correct answer",
+   "Simplify the expression",
+   "Solve the problem",
+   "State the characteristics",
+   "Verify",
+   "Write the formula",
+   "Write the mathematical notation or expression",
+   "recall",
+   "Define",
+   "Identify",
+   "State",
+   "Interpret",
+   "Derive",
+   "find",
+   "Construct",
+   "solve"
+  ]
+ },
+ {
+  "grade": 9,
+  "subject": "Compulsory Science",
+  "chapters": [
+   {
+    "name": "Scientific Study",
+    "subs": []
+   },
+   {
+    "name": "Classification of Living Beings",
+    "subs": []
+   },
+   {
+    "name": "Mushroom",
+    "subs": []
+   },
+   {
+    "name": "Evolution",
+    "subs": []
+   },
+   {
+    "name": "Body Structure and Life Process",
+    "subs": []
+   },
+   {
+    "name": "Nature and Environment",
+    "subs": []
+   },
+   {
+    "name": "Force and Motion",
+    "subs": []
+   },
+   {
+    "name": "Simple Machine",
+    "subs": []
+   },
+   {
+    "name": "Energy",
+    "subs": []
+   },
+   {
+    "name": "Wave",
+    "subs": []
+   },
+   {
+    "name": "Electricity",
+    "subs": []
+   },
+   {
+    "name": "The Universe",
+    "subs": []
+   },
+   {
+    "name": "Information and Communication Technology",
+    "subs": []
+   },
+   {
+    "name": "Atomic Structure and Chemical Bond",
+    "subs": []
+   },
+   {
+    "name": "Chemical Reaction",
+    "subs": []
+   },
+   {
+    "name": "Gases",
+    "subs": []
+   },
+   {
+    "name": "Metals and Non Metals",
+    "subs": [
+     "Metal and Not Metals"
+    ]
+   },
+   {
+    "name": "Carbon and its compounds",
+    "subs": []
+   },
+   {
+    "name": "Materials used in Agriculture",
+    "subs": []
+   }
+  ],
+  "demands": [
+   "Apply",
+   "Compare & judge among options",
+   "Compare magnitudes",
+   "Construct a neat and labelled diagram",
+   "Construct the atomic structure",
+   "Convert & justify",
+   "Define and State",
+   "Determine",
+   "Explain using concept",
+   "Identify",
+   "List",
+   "Numerical",
+   "Prove the given statements",
+   "Reasoning",
+   "Recall",
+   "Recommendation",
+   "Select the correct answer",
+   "State the functions",
+   "Write",
+   "Write the SI unit",
+   "Write the balanced chemical equation",
+   "Write the electronic configuration",
+   "Write the molecular formula",
+   "Writing electronic configuration",
+   "describe",
+   "explain ( reasoning )",
+   "Compose",
+   "similarities/differences",
+   "Recommend",
+   "Give reasons",
+   "Justify",
+   "Prove",
+   "Derive",
+   "Label the given diagram",
+   "Explain the process"
+  ]
+ },
+ {
+  "grade": 9,
+  "subject": "सामाजिक अध्ययन",
+  "chapters": [
+   {
+    "name": "हामी र हाम्राे समाज",
+    "subs": [
+     "१.१) समाज विकास",
+     "१.२) समाज विकासका चरण",
+     "१.३) समाज वर्गीकरणका आधार",
+     "१.४) जीवन पद्धतिकाे आधारमा समाजकाे वर्गीकरण",
+     "१.५) समाजका आधारभूत तत्त्व"
+    ]
+   },
+   {
+    "name": "विकासका पूर्वाधार",
+    "subs": [
+     "२.१) विकासकाे अवधारणा र पूर्वसर्त",
+     "२.२) विकासकाे पूर्वाधार : शिक्षा, स्वास्थ्य र सञ्चार",
+     "२.३) विकासकाे पूर्वाधार : विद्युत, खानेपानी, यातायात र जनशक्ति",
+     "२.४) परम्परागत ज्ञान, सिप र प्रविधि",
+     "२.५) स्थानीय स्तरमा विकास प्रस्ताव तर्जुमा"
+    ]
+   },
+   {
+    "name": "हाम्रा सामाजिक मूल्य मान्यता",
+    "subs": [
+     "३.१) नेपालमा प्रचलित धर्म",
+     "३.२) मानव मूल्य र यसको महत्त्व",
+     "३.३) नेपाली चित्रकला",
+     "३.४) नेपाली मूर्तिकला",
+     "३.५) नेपाली वास्तुकला",
+     "३.६) धार्मिक सहिष्णुता र धर्म निरपेक्षता",
+     "३.७) समानुभूति र सहयोग",
+     "३.८) शान्ति संस्कृति",
+     "३.९) हाम्रा राष्ट्रिय विभूति",
+     "३.१०) राष्ट्रिय व्यक्तित्व"
+    ]
+   },
+   {
+    "name": "सामाजिक समस्या र समाधान",
+    "subs": [
+     "४.१) सामाजिक समस्याको पहिचान",
+     "४.२) सामाजिक सुधारमा स्थानीय संघसंस्था",
+     "४.३) सामाजिक सुधारमा राष्ट्रिय संघसंस्थाको भूमिका",
+     "४.४) सामाजिक समस्या समाधानका मौलिक अभ्यास"
+    ]
+   },
+   {
+    "name": "नागरिक चेतना",
+    "subs": [
+     "५.१) संविधानकाे परिचय",
+     "५.२) संवैधानिक विकासक्रम",
+     "५.३) संविधान सभा र वर्तमान संविधान",
+     "५.४) माैलिक हक",
+     "५.५) नागरिक पहिचान",
+     "५.६) नागरिक कर्तव्य",
+     "५.७) सुशासन",
+     "५.८) लाेकतान्त्रिक आचरण",
+     "५.९) नागरिक समाज",
+     "५.१०) राष्ट्र र राष्ट्रियता"
+    ]
+   },
+   {
+    "name": "हाम्राे पृथ्वी",
+    "subs": [
+     "६.१) अक्षांश र देशान्तर",
+     "६.२) नेपालकाे धरातलीय स्वरुप",
+     "६.३) नेपालकाे हावापानी",
+     "६.४) प्राकृतिक वनस्पति",
+     "६.५) नेपालमा खनिज र जलस्राेत",
+     "६.६) नक्सा कार्य",
+     "६.७) एसिया : भाैगाेलिक र प्राकृतिक वातावरण",
+     "६.८) एसिया : आर्थिक क्रियाकलाप र सामाजिक जीवन",
+     "६.९) युराेप : भाैगाेलिक तथा प्राकृतिक वातावरण",
+     "६.१०) युराेप : आर्थिक र सामाजिक जनजीवन",
+     "६.११) अस्ट्रेलिया : भाैगाेलिक र प्राकृतिक वातावरण",
+     "६.१२) अस्ट्रेलिया : आर्थिक क्रियाकलाप र सामाजिक जीवन",
+     "६.१३) विपत्"
+    ]
+   },
+   {
+    "name": "हाम्राे विगत",
+    "subs": [
+     "७.१) ऐतिहासिक स्राेत",
+     "७.२) शाक्यवंशीय इतिहास",
+     "७.३) नेपालकाे एकीकरण : कारण र प्रभाव",
+     "७.४) नेपाल अङ्ग्रेज युद्ध : कारण र प्रभाव",
+     "७.५) नेपाल अङ्ग्रेज युद्धमा वीरवीरङ्गानाहरुकाे याेगदान",
+     "७.६) राणा शासनकाे उदय र अन्त्यका कारण",
+     "७.७) राणा शासनकाे आर्थिक सामाजिक प्रभाव"
+    ]
+   },
+   {
+    "name": "हाम्रा आर्थिक क्रियाकलाप",
+    "subs": [
+     "८.१) कृषि",
+     "८.२) परम्परागत र आधुनिक कृषि प्रणाली",
+     "८.३) उद्याेग",
+     "८.४) व्यापार",
+     "८.५) नेपालमा व्यापार विविधीकरण र बजारीकरण",
+     "८.६) श्रम, राेजगार र उद्यमशीलता"
+    ]
+   },
+   {
+    "name": "अन्तराष्ट्रिय सम्बन्ध, शान्ति र सहयाेग",
+    "subs": [
+     "९.१) नेपालका मित्र राष्ट्र र संस्था",
+     "९.२) संयुक्त राष्ट्र सङ्घ र नेपाल",
+     "९.३) क्षेत्रीय सङ्गठन र नेपाल",
+     "९.४) सूचना तथा सञ्चार प्रविधि",
+     "९.५) समसामयिक घटना र यसकाे प्रभाव"
+    ]
+   },
+   {
+    "name": "जनसङ्ख्या र यसकाे व्यवस्थापन",
+    "subs": [
+     "१०.१) जनसाङ्ख्यिक तत्त्व",
+     "१०.२) नेपालमा जनसङ्ख्या परिवर्तनमा प्रभाव पार्ने तत्त्व",
+     "१०.३) नेपालमा बसाइँसराइका कारण र असर",
+     "१०.४) जनसङ्ख्या वृद्धिका कारण र असर",
+     "१०.५) जनसङ्ख्या व्यवस्थान",
+     "१०.६) पारिवारिक स्वास्थ्य र हेरचाह"
+    ]
+   }
+  ],
+  "demands": [
+   "उदाहरण प्रस्तुत गर्न",
+   "उपाय प्रस्तुत गर्न",
+   "चित्रसहित परिभाषा दिन",
+   "तुलना गर्न",
+   "नक्सा बनाई देखाउन",
+   "परिभाषा दिन",
+   "पहिचान गर्न",
+   "फरक छुट्याउन",
+   "मूल्याङ्कन गर्न",
+   "वर्गीकरण गर्न",
+   "वर्णन गर्न",
+   "व्याख्या गर्न",
+   "सिफारिस गर्न",
+   "सूची तयार गर्न",
+   "स्पष्ट पार्न",
+   "उल्लेख गर्न",
+   "परिचय दिन",
+   "निमन्त्रणापत्र तयार गर्न",
+   "भाषण (वक्तृत्व) तयार गर्न",
+   "निवेदन लेख्न",
+   "उदाहरणसहित स्पष्ट पार्न",
+   "कारण दिन",
+   "पुष्टि गर्न",
+   "विश्लेषण गर्न",
+   "उत्तर दिन",
+   "छलफल गर्न",
+   "सम्बन्ध देखाउन",
+   "महत्त्व देखाउन",
+   "उपाय सुझाव दिन",
+   "प्रक्रिया वर्णन गर्न",
+   "नक्सा/चित्र बनाई आवश्यक नामाङ्कन गर्न",
+   "तर्क लेख",
+   "टिप्पणी लेख्न",
+   "बहु-चरण समस्या"
+  ]
+ },
+ {
+  "grade": 10,
+  "subject": "Compulsory English",
+  "chapters": [
+   {
+    "name": "Current Affairs and Issues",
+    "subs": []
+   },
+   {
+    "name": "Festivals and Celebrations",
+    "subs": []
+   },
+   {
+    "name": "Health and Wellness",
+    "subs": []
+   },
+   {
+    "name": "Work and Leisure",
+    "subs": []
+   },
+   {
+    "name": "Science and Experiment",
+    "subs": []
+   },
+   {
+    "name": "Food and Cuisine",
+    "subs": []
+   },
+   {
+    "name": "Cyber Security",
+    "subs": []
+   },
+   {
+    "name": "Hobbies and Interest",
+    "subs": []
+   },
+   {
+    "name": "History and Culture",
+    "subs": []
+   },
+   {
+    "name": "Games and Sports",
+    "subs": []
+   },
+   {
+    "name": "Ethics and Morality",
+    "subs": []
+   },
+   {
+    "name": "Nature and Development",
+    "subs": []
+   },
+   {
+    "name": "Population and Migration",
+    "subs": []
+   },
+   {
+    "name": "Travel and Adventure",
+    "subs": []
+   },
+   {
+    "name": "People and Places",
+    "subs": []
+   },
+   {
+    "name": "Success and Celebration",
+    "subs": []
+   },
+   {
+    "name": "Countries and Towns",
+    "subs": []
+   },
+   {
+    "name": "Media and Entertainment",
+    "subs": []
+   }
+  ],
+  "demands": [
+   "Add a question tag",
+   "Analyze Theme",
+   "Answer the questions",
+   "Arrange sentences logically",
+   "Change into indirect speech",
+   "Change the sentence type",
+   "Change the tense",
+   "Change the voice",
+   "Choose the correct answer",
+   "Clarify",
+   "Compare difference forms",
+   "Complete Sentences",
+   "Complete the text",
+   "Derive",
+   "Design",
+   "Edit/Correct the sentence",
+   "Evaluate character",
+   "Explanation",
+   "Extract information",
+   "Fill in the blanks",
+   "Find",
+   "Find word meanings",
+   "Give reasons",
+   "Give your opinion",
+   "Identify",
+   "Infer",
+   "Infer meaning",
+   "Infer the Doer",
+   "Instructions writing",
+   "Interpret",
+   "Interpret Facts",
+   "Justify",
+   "List",
+   "Match",
+   "Match/word meanings",
+   "Newspaper article",
+   "Recall",
+   "Reproduce the sentences",
+   "Rewrite as directed",
+   "State",
+   "Summarize",
+   "Transform sentences",
+   "True/False with correction",
+   "Use appropriate connectors",
+   "Use the correct form of the word",
+   "Write a Book Review",
+   "Write a bioWrite a set of rules and regulationsgraphy",
+   "Write a biography",
+   "Write a condolence message/notice",
+   "Write a dialogue",
+   "Write a film Review",
+   "Write a formal letter",
+   "Write a formal letter( without clue)",
+   "Write a message",
+   "Write a newspaper article",
+   "Write a notice",
+   "Write a paragraph",
+   "Write a personal letter",
+   "Write a speech",
+   "Write a story",
+   "Write an Advertisement",
+   "Write an Experience",
+   "Write an email",
+   "Write an essay",
+   "Write an informal letter",
+   "Writing Paragraph",
+   "Writing Sentence",
+   "Compose",
+   "similarities/differences",
+   "Transform",
+   "Develop dialogue",
+   "Formulate",
+   "Write an invitation",
+   "Write a thank-you note",
+   "Formulate rules and regulations"
+  ]
+ },
+ {
+  "grade": 10,
+  "subject": "अनिवार्य नेपाली",
+  "chapters": [
+   {
+    "name": "उज्यालो यात्रा",
+    "subs": []
+   },
+   {
+    "name": "घरझगडा",
+    "subs": [
+     "घरझगडा कथा"
+    ]
+   },
+   {
+    "name": "चिकित्सा विज्ञान र आयुर्वेद चिकित्सा",
+    "subs": []
+   },
+   {
+    "name": "यस्तो कहिल्यै नहोस्",
+    "subs": [
+     "यस्तो कहिल्यै नहोस् :मनोवाद"
+    ]
+   },
+   {
+    "name": "लक्ष्मीप्रसाद देवकोटा",
+    "subs": [
+     "लक्ष्मीप्रसाद देवकोटा :जीवनी"
+    ]
+   },
+   {
+    "name": "अधिकार ठुलो कि कर्तव्य ठुलो ?",
+    "subs": [
+     "अधिकार ठुलो कि कर्तव्य ठुलो ? : वादविवाद"
+    ]
+   },
+   {
+    "name": "शत्रु",
+    "subs": [
+     "शत्रु: कथा"
+    ]
+   },
+   {
+    "name": "नेपाली हाम्रो श्रम र सिप",
+    "subs": [
+     "नेपाली हाम्रो श्रम र सिप : कविता"
+    ]
+   },
+   {
+    "name": "मेरो देशको शिक्षा",
+    "subs": [
+     "मेरो देशको शिक्षा : निबन्ध"
+    ]
+   },
+   {
+    "name": "व्यावसायिक चिठी",
+    "subs": [
+     "व्यावसायिक चिठी : चिठी"
+    ]
+   },
+   {
+    "name": "कर्तव्य",
+    "subs": [
+     "कर्तव्य :कथा"
+    ]
+   },
+   {
+    "name": "पाब्लो पिकासो",
+    "subs": [
+     "पाब्लो पिकासो : जीवनी"
+    ]
+   },
+   {
+    "name": "पख्‍नोस्",
+    "subs": [
+     "पख्‍नोस्: निबन्ध"
+    ]
+   },
+   {
+    "name": "घरको माया",
+    "subs": [
+     "घरको माया : एकाङ्की"
+    ]
+   },
+   {
+    "name": "गाउँमाथि एउटा कविता",
+    "subs": [
+     "गाउँ माथि एउटा कविता : कविता"
+    ]
+   },
+   {
+    "name": "आयाम",
+    "subs": [
+     "आयाम : कथा"
+    ]
+   },
+   {
+    "name": "सन्दुक रुइत",
+    "subs": [
+     "सन्दुक रुइत : जीवनी"
+    ]
+   }
+  ],
+  "demands": [
+   "उपसर्ग र प्रत्ययबाट शब्दनिर्माण",
+   "कविता रचना गर्नु",
+   "छुट्याउनु",
+   "जीवनि लेख्न",
+   "निवेदन लेख्न",
+   "पत्र लेख्न",
+   "पत्रको नमुना तयार गर्नु",
+   "पदवर्ग पहिचान",
+   "भाव विस्तार",
+   "लघुतावाची शब्द लेख्नु",
+   "वर्णन गर्न",
+   "वाक्य परिवर्तन",
+   "वाक्य विश्लेषण",
+   "वाच्य परिवर्तन",
+   "व्याख्या गर्नु",
+   "समालोचना गर्नु",
+   "समास, विग्रह र द्वित्व प्रक्रिया",
+   "सुचना तयार पार्न",
+   "निमन्त्रणापत्र तयार गर्न",
+   "भाषण (वक्तृत्व) तयार गर्न",
+   "कारण दिन",
+   "विश्लेषण गर्न",
+   "पर्यायवाची लेख्नु",
+   "विपरीतार्थी शब्द लेख्नु",
+   "अनेकार्थी शब्द लेख्नु",
+   "जोडा मिलाउन",
+   "छनोट गर्नु",
+   "कथा लेख्न",
+   "वाक्यमा प्रयोग गर्नु",
+   "वाक्य निर्माण गर्नु",
+   "शुद्ध लेख्नु",
+   "शुद्धसंग लेख्न",
+   "रूपान्तरण गर्नु",
+   "परिवर्तन गर्नु",
+   "विग्रह गर्नु",
+   "निर्माण गर्नु",
+   "समीक्षा गर्नु",
+   "उत्तर दिनु",
+   "शीर्षक दिनु",
+   "बुँदा टिप्न",
+   "सारांश लेख्न",
+   "छनोट गर्न",
+   "पहिचान गर्न",
+   "निबन्ध लेख्न",
+   "खाली ठाउँ भर्न",
+   "पुनर्लेखन",
+   "रूपान्तरण गर्न",
+   "विज्ञापन तयार गर्नु",
+   "निमन्त्रणापत्र तयार गर्नु",
+   "श्रद्धाञ्जली लेख्नु",
+   "शुभकामना सन्देश लेख्नु",
+   "भाषण (वक्तृत्व) तयार गर्नु",
+   "तर्क लेख",
+   "समाचार लेख्नु",
+   "प्रतिवेदन लेख्नु",
+   "आत्मकथा लेख्न",
+   "समीक्षा लेख्नु (पुस्तक/चलचित्र आदि)"
+  ]
+ },
+ {
+  "grade": 10,
+  "subject": "Compulsory Maths",
+  "chapters": [
+   {
+    "name": "Sets",
+    "subs": [
+     "Types of sets",
+     "Set-operations",
+     "Number of elements in a set",
+     "Venn-diagram",
+     "Phrases used in set"
+    ]
+   },
+   {
+    "name": "Compound Interest",
+    "subs": [
+     "Increase and decrease in terms of percentage",
+     "Difference between simple interest and compound interest",
+     "Commission and discount",
+     "Tax"
+    ]
+   },
+   {
+    "name": "Growth and Depreciation",
+    "subs": []
+   },
+   {
+    "name": "Currency and Exchange Rate",
+    "subs": [
+     "Profit and loss in money exchange"
+    ]
+   },
+   {
+    "name": "Area and Volume",
+    "subs": [
+     "Perimeter of plane figures",
+     "Area of plane figures",
+     "Volume of solids",
+     "Area and volume of combined figures",
+     "Conversion of units of perimeter, area and volume",
+     "Cost estimation"
+    ]
+   },
+   {
+    "name": "Sequence and Series",
+    "subs": []
+   },
+   {
+    "name": "Quadratic Equation",
+    "subs": [
+     "Solution of quadratic equation"
+    ]
+   },
+   {
+    "name": "Algebraic Fraction",
+    "subs": [
+     "Factorization of Algebraic Fractions",
+     "HCF and LCM of Algebraic Fractions"
+    ]
+   },
+   {
+    "name": "Indices",
+    "subs": []
+   },
+   {
+    "name": "Triangle and Quadrilaterals",
+    "subs": [
+     "Congruence of Triangles",
+     "Similarity of Triangles",
+     "Area Facts"
+    ]
+   },
+   {
+    "name": "Construction",
+    "subs": [
+     "Construction of a Triangle and a Quadrilateral"
+    ]
+   },
+   {
+    "name": "Circle",
+    "subs": [
+     "Terminologies in a Circle",
+     "Facts on Circle and Parallelogram"
+    ]
+   },
+   {
+    "name": "Statistics",
+    "subs": [
+     "Frequency Distribution and Cumulative Frequency Distribution",
+     "Measures of Central Tendency (Averages) and Quartiles"
+    ]
+   },
+   {
+    "name": "Probability",
+    "subs": [
+     "Basics on Probability"
+    ]
+   },
+   {
+    "name": "Trigonometry",
+    "subs": [
+     "Right-angled Triangle"
+    ]
+   }
+  ],
+  "demands": [
+   "Analyze the given data",
+   "Apply",
+   "Apply the appropriate formula",
+   "Apply the appropriate theorem or property",
+   "Arrange in order",
+   "Calculate",
+   "Calculate and judge sufficiency",
+   "Calculate area-based cost",
+   "Calculate by combining geometric relations",
+   "Calculate by combining procedures",
+   "Calculate by conversion",
+   "Calculate by direct substitution",
+   "Calculate by interpreting a condition",
+   "Calculate by rearranging a formula",
+   "Calculate by relating dimensions",
+   "Calculate by subtraction",
+   "Calculate component volumes",
+   "Calculate from a contextual model",
+   "Calculate from grouped data",
+   "Calculate from grouped dataIdentify a measure by definition",
+   "Calculate percentage",
+   "Calculate using a new sightline",
+   "Calculate using a selected ratio",
+   "Calculate using a series model",
+   "Calculate using an adjusted rate",
+   "Calculate using an angle relation",
+   "Calculate using dependent probabilities",
+   "Calculate using set relations",
+   "Calculate using the nth-term formula",
+   "Classify",
+   "Compare and evaluate outcomes",
+   "Compare and interpret statistical measures",
+   "Compare calculated outcomes",
+   "Compare changed probability models",
+   "Compare the given quantities",
+   "Compare using volume formulas",
+   "Complete the given figure or table",
+   "Construct the required geometric figure",
+   "Construct using a standard method",
+   "Derive the required relation",
+   "Determine",
+   "Determine changes and compare numbers",
+   "Draw the required figure",
+   "Evaluate a claim using data",
+   "Evaluate and justify",
+   "Evaluate the value",
+   "Express in the required form",
+   "Formulate the mathematical equation",
+   "Identify a surface by its properties",
+   "Identify an angle from a sketch",
+   "Infer from the given information",
+   "Interpret the given table, graph, or figure",
+   "Judge + justify",
+   "Label the given figure",
+   "Prove by connecting relationships",
+   "Prove the given statement",
+   "Prove the given statements",
+   "Prove using a known theorem",
+   "Recall",
+   "Represent dependent outcomes",
+   "Represent the given information using a diagram",
+   "Represent/Show",
+   "Select the correct answer",
+   "Simplify the expression",
+   "Simplify using algebraic identities",
+   "Solve by algebraic substitution",
+   "Solve the problem",
+   "State Relation",
+   "State the characteristics",
+   "Verify",
+   "Verify by substitution",
+   "Verify experimentally",
+   "Write",
+   "Write the formula",
+   "Write the mathematical notation or expression",
+   "Define",
+   "Identify",
+   "State",
+   "Interpret",
+   "Derive",
+   "Find",
+   "Construct",
+   "Solve"
+  ]
+ },
+ {
+  "grade": 10,
+  "subject": "अनिवार्य गणित",
+  "chapters": [
+   {
+    "name": "समूह (Sets)",
+    "subs": [
+     "Types of sets",
+     "Set-operations",
+     "Number of elements in a set",
+     "Venn-diagram",
+     "Phrases used in set"
+    ]
+   },
+   {
+    "name": "चक्रीय ब्याज (Compound Interest)",
+    "subs": [
+     "Increase and decrease in terms of percentage",
+     "Difference between simple interest and compound interest",
+     "Commission and discount",
+     "Tax"
+    ]
+   },
+   {
+    "name": "वृद्धि र ह्रास (Growth and Depreciation)",
+    "subs": []
+   },
+   {
+    "name": "मुद्रा र विनिमय दर (Currency and Exchange Rate)",
+    "subs": [
+     "Profit and loss in money exchange"
+    ]
+   },
+   {
+    "name": "क्षेत्रफल र आयतन (Area and Volume)",
+    "subs": [
+     "Perimeter of plane figures",
+     "Area of plane figures",
+     "Volume of solids",
+     "Area and volume of combined figures",
+     "Conversion of units of perimeter, area and volume",
+     "Cost estimation"
+    ]
+   },
+   {
+    "name": "अनुक्रम र श्रेणी (Sequence and Series)",
+    "subs": [
+     "Sequence and Series"
+    ]
+   },
+   {
+    "name": "वर्ग समीकरण (Quadratic Equation)",
+    "subs": [
+     "Solution of quadratic equation"
+    ]
+   },
+   {
+    "name": "बीजीय भिन्न (Algebraic Fraction)",
+    "subs": [
+     "Factorization of Algebraic Fractions",
+     "HCF and LCM of Algebraic Fractions"
+    ]
+   },
+   {
+    "name": "घाताङ्क (Indices)",
+    "subs": [
+     "Indices"
+    ]
+   },
+   {
+    "name": "त्रिभुज र चतुर्भुजहरू (Triangle and Quadrilaterals)",
+    "subs": [
+     "Congruence of Triangles",
+     "Similarity of Triangles",
+     "Area Facts"
+    ]
+   },
+   {
+    "name": "रचना (Construction)",
+    "subs": [
+     "Construction of a Triangle and a Quadrilateral"
+    ]
+   },
+   {
+    "name": "वृत्त (Circle)",
+    "subs": [
+     "Terminologies in a Circle",
+     "Facts on Circle and Parallelogram"
+    ]
+   },
+   {
+    "name": "तथ्याङ्क शास्त्र (Statistics)",
+    "subs": [
+     "Frequency Distribution and Cumulative Frequency Distribution",
+     "Measures of Central Tendency (Averages) and Quartiles"
+    ]
+   },
+   {
+    "name": "सम्भाव्यता (Probability)",
+    "subs": [
+     "Basics on Probability"
+    ]
+   },
+   {
+    "name": "त्रिकोणमिति (Trigonometry)",
+    "subs": [
+     "Right-angled Triangle"
+    ]
+   }
+  ],
+  "demands": [
+   "Identify",
+   "State",
+   "Interpret",
+   "Calculate",
+   "Determine",
+   "Write the formula",
+   "Write the mathematical notation or expression",
+   "Represent the given information using a diagram",
+   "Solve the problem",
+   "Compare the given quantities",
+   "find",
+   "Prove the given statement",
+   "Construct",
+   "solve"
+  ]
+ },
+ {
+  "grade": 10,
+  "subject": "Compulsory Science",
+  "chapters": [
+   {
+    "name": "Scientific Study",
+    "subs": [
+     "Variable, types and characteristics",
+     "Units, types and their interrelation",
+     "Unit analysis in equation"
+    ]
+   },
+   {
+    "name": "Classification of Living Beings",
+    "subs": [
+     "Classification of plants",
+     "Classification of animals ( phylum porifera to phylum Annelida)",
+     "Classification of animals ( phylum Arthropoda to phylum Chordata)",
+     "Classification of animals ( sub-phylum vertebrata and interrelation between classification and evolution"
+    ]
+   },
+   {
+    "name": "Honey bee",
+    "subs": [
+     "Life cycle of honey bee"
+    ]
+   },
+   {
+    "name": "Heredity",
+    "subs": [
+     "Cell division and its types",
+     "Nucleic acid, chromosomes",
+     "Gene and sex determination",
+     "Mendel's law",
+     "Genetic engineering",
+     "Selective breeding",
+     "AI and IVF"
+    ]
+   },
+   {
+    "name": "Physiological Structure and Life Process",
+    "subs": [
+     "Blood and its types",
+     "Blood group",
+     "Heart structure and function",
+     "Blood vessels, pulse rate and heart rate",
+     "Blood circulation",
+     "Heart attack",
+     "Blood pressure",
+     "Diabetes, and uric acid"
+    ]
+   },
+   {
+    "name": "Nature and Environment",
+    "subs": [
+     "Climate Change",
+     "Impact of climate change and its mitigation",
+     "Endangered plants and animals in Nepal and their conservation",
+     "Medicinal herbs (Holy basil, Neem, heart leaved moonseed and Asiatic pennywort)",
+     "Medicinal herbs (Turmeric, Malabar nut, Calamus, Caterpillar fungus, Mug wort and aloe vera)"
+    ]
+   },
+   {
+    "name": "Motion and Force",
+    "subs": [
+     "Gravitation and law of gravitation",
+     "Gravity and acceleration due to gravity",
+     "Mass and weight, Variation in weight due to change of acceleration due to gravity",
+     "Freefall and equations of motion for free fall"
+    ]
+   },
+   {
+    "name": "Pressure",
+    "subs": [
+     "Transmission of pressure, Pascal's law",
+     "Hydraulic machine",
+     "Upthrust, cause, Factors affecting upthrust",
+     "Archimedes' principle and floatation"
+    ]
+   },
+   {
+    "name": "Heat",
+    "subs": [
+     "Thermal energy and heat",
+     "Impact of molecular motion and volume of a body, Anomalous expansion of water",
+     "Specific heat capacity with numerical problems",
+     "Temperature and its measurement"
+    ]
+   },
+   {
+    "name": "Wave",
+    "subs": [
+     "Refraction of wave and laws of refraction",
+     "Laws of Refraction",
+     "Total internal reflection",
+     "Application of TIR",
+     "Dispersion of light",
+     "Terms related with lens",
+     "Image formed by lenses and ray diagrams",
+     "Human eye-Structure and image formation",
+     "Defects of vision",
+     "Some ophthalmic problems other than defects of vision"
+    ]
+   },
+   {
+    "name": "Electricity and Magnetism",
+    "subs": [
+     "DC and AC",
+     "Magnetic effect of current and magnetic field around a current flowing conductor",
+     "Electric Motor",
+     "Electro-magnetic induction",
+     "Transformer with numerical problems"
+    ]
+   },
+   {
+    "name": "Universe",
+    "subs": [
+     "Importance of gravitational force in the universe",
+     "Big bang theory and Hubble's study",
+     "Future of the universe"
+    ]
+   },
+   {
+    "name": "Information and Communication Technology",
+    "subs": [
+     "Digital signal and analogue signal and signal transmission",
+     "Components of digital communication system",
+     "Baseband and broadband transmission",
+     "Influence of digital technology on the development of information and technology",
+     "Digital citizenship Netizen and digital wellbeing",
+     "Making video and audio-video materials"
+    ]
+   },
+   {
+    "name": "Classification of Elements",
+    "subs": [
+     "Classification of element",
+     "Aufbau principle and electronic configuration",
+     "Classification of elements in periodic table",
+     "Properties of the group and periods of modern periodic table"
+    ]
+   },
+   {
+    "name": "Chemical Reaction",
+    "subs": [
+     "Types of chemical reaction",
+     "The factors affecting on chemical reaction"
+    ]
+   },
+   {
+    "name": "Gases",
+    "subs": [
+     "Preparation and test of Carbon dioxide gas",
+     "Properties and uses of carbon dioxide gas",
+     "Preparation and test of ammonia gas",
+     "Properties and uses of ammonia gas",
+     "Greenhouse effect"
+    ]
+   },
+   {
+    "name": "Metals and Non Metals",
+    "subs": [
+     "Minerals and ores",
+     "Extraction of ores"
+    ]
+   },
+   {
+    "name": "Hydrocarbon and its compounds",
+    "subs": [
+     "Hydrocarbons and their types",
+     "Homologous series, Alkyl radical, functional group",
+     "Compounds of hydrocarbon",
+     "Alcohol"
+    ]
+   },
+   {
+    "name": "Chemicals used in daily life",
+    "subs": [
+     "Food preservatives",
+     "Chemicals used in cleansing",
+     "Pesticides",
+     "Chemical Pesticides and their classification"
+    ]
+   }
+  ],
+  "demands": [
+   "Analysis and Conclusion",
+   "Analysis and Graph Construction",
+   "Analysis and Inference",
+   "Application and Explanation",
+   "Apply",
+   "Apply Rules",
+   "Apply principles",
+   "Balance Equations",
+   "Calculate Quantities",
+   "Calculate relationship",
+   "Calculation",
+   "Calculation and Diagram Construction",
+   "Classify",
+   "Classify the elements",
+   "Classify the organisms",
+   "Compare Processes",
+   "Compare and evaluate among options",
+   "Compare magnitudes",
+   "Comparison",
+   "Construct",
+   "Construct Diagrams",
+   "Construct a neat and labelled diagram",
+   "Construct the atomic structure",
+   "Convert & justify",
+   "Define and State",
+   "Definition",
+   "Derive Units",
+   "Describe",
+   "Determine",
+   "Determine Formulae",
+   "Diagnose Errors",
+   "Diagram Construction",
+   "Diagram Construction and Determination",
+   "Diagram Drawing",
+   "Differentiation",
+   "Discuss",
+   "Draw",
+   "Equation Writing",
+   "Evaluate",
+   "Evaluate Access",
+   "Evaluation and Correction",
+   "Explain ( reasoning )",
+   "Explain Causes",
+   "Explain Concepts",
+   "Explain Importance",
+   "Explain Processes",
+   "Explain and Clarify",
+   "Explain using concept",
+   "Explanation",
+   "Flowchart Construction",
+   "Formula Derivation",
+   "Graph Drawing",
+   "Graph Interpretation",
+   "Identification",
+   "Identify",
+   "Identify elements",
+   "Identify reason",
+   "Interpret",
+   "Interpret Diagrams",
+   "Interpret Purpose",
+   "Interpret Relationships",
+   "Interpretation and Identification",
+   "Interpretation and Prediction",
+   "Justification",
+   "Match Features",
+   "Naming",
+   "Numerical",
+   "Organisms",
+   "Prediction and Equation Writing",
+   "Procedural Application",
+   "Prove the given statements",
+   "Reasoning",
+   "Recall",
+   "Recall Facts",
+   "Recognition",
+   "Recognition and Classification",
+   "Recommendation",
+   "Represent",
+   "Select the correct answer",
+   "Selection and Justification",
+   "Sequence Processes",
+   "Sequencing",
+   "State Function",
+   "State the functions",
+   "Structural Modification",
+   "Write the SI unit",
+   "Write the balanced chemical equation",
+   "Write the molecular formula",
+   "Writing electronic configuration",
+   "Compose",
+   "Similarities/Differences",
+   "Recommend",
+   "Give reasons",
+   "Justify",
+   "Arrange in correct order",
+   "True or False",
+   "One word answer",
+   "Arrange in order",
+   "Prove",
+   "Derive",
+   "Solve the numerical problem",
+   "Apply the appropriate formula",
+   "Apply the appropriate scientific law or principle",
+   "Predict",
+   "Recommend appropriate measures or solutions",
+   "Label the given diagram",
+   "Complete the given diagram",
+   "Write the electronic configuration",
+   "Analyze the given information",
+   "Interpret the given data",
+   "Infer from the given information",
+   "Explain the process",
+   "State the characteristics",
+   "Draw the required figure",
+   "Construct the required geometric figure",
+   "Label the given figure",
+   "Complete the given figure or table",
+   "Simplify the expression",
+   "Evaluate the value",
+   "Formulate the mathematical equation",
+   "Express in the required form",
+   "Apply the appropriate theorem or property",
+   "Derive the required relation",
+   "Analyze the given data",
+   "Interpret the given table, graph, or figure"
+  ]
+ },
+ {
+  "grade": 10,
+  "subject": "अनिवार्य विज्ञान",
+  "chapters": [
+   {
+    "name": "Scientific Study",
+    "subs": [
+     "Variable, types and characteristics",
+     "Units, types and their interrelation",
+     "Unit analysis in equation"
+    ]
+   },
+   {
+    "name": "Classification of Living Beings",
+    "subs": [
+     "Classification of plants",
+     "Classification of animals ( phylum porifera to phylum Annelida)",
+     "Classification of animals ( phylum Arthropoda to phylum Chordata)",
+     "Classification of animals ( sub-phylum vertebrata and interrelation between classification and evolution"
+    ]
+   },
+   {
+    "name": "Honey bee",
+    "subs": [
+     "Life cycle of honey bee"
+    ]
+   },
+   {
+    "name": "Heredity",
+    "subs": [
+     "Cell division and its types",
+     "Nucleic acid, chromosomes",
+     "Gene and sex determination",
+     "Mendel's law",
+     "Genetic engineering",
+     "Selective breeding",
+     "AI and IVF"
+    ]
+   },
+   {
+    "name": "Physiological Structure and Life Process",
+    "subs": [
+     "Blood and its types",
+     "Blood group",
+     "Heart structure and function",
+     "Blood vessels, pulse rate and heart rate",
+     "Blood circulation",
+     "Heart attack",
+     "Blood pressure",
+     "Diabetes, and uric acid"
+    ]
+   },
+   {
+    "name": "Nature and Environment",
+    "subs": [
+     "Climate Change",
+     "Impact of climate change and its mitigation",
+     "Endangered plants and animals in Nepal and their conservation",
+     "Medicinal herbs (Holy basil, Neem, heart leaved moonseed and Asiatic pennywort)",
+     "Medicinal herbs (Turmeric, Malabar nut, Calamus, Caterpillar fungus, Mug wort and aloe vera)"
+    ]
+   },
+   {
+    "name": "Motion and Force",
+    "subs": [
+     "Gravitation and law of gravitation",
+     "Gravity and acceleration due to gravity",
+     "Mass and weight, Variation in weight due to change of acceleration due to gravity",
+     "Freefall and equations of motion for free fall"
+    ]
+   },
+   {
+    "name": "Pressure",
+    "subs": [
+     "Transmission of pressure, Pascal's law",
+     "Hydraulic machine",
+     "Upthrust, cause, Factors affecting upthrust",
+     "Archimedes' principle and floatation"
+    ]
+   },
+   {
+    "name": "Heat",
+    "subs": [
+     "Thermal energy and heat",
+     "Impact of molecular motion and volume of a body, Anomalous expansion of water",
+     "Specific heat capacity with numerical problems",
+     "Temperature and its measurement"
+    ]
+   },
+   {
+    "name": "Wave",
+    "subs": [
+     "Refraction of wave and laws of refraction",
+     "Laws of Refraction",
+     "Total internal reflection",
+     "Application of TIR",
+     "Dispersion of light",
+     "Terms related with lens",
+     "Image formed by lenses and ray diagrams",
+     "Human eye-Structure and image formation",
+     "Defects of vision",
+     "Some ophthalmic problems other than defects of vision"
+    ]
+   },
+   {
+    "name": "Electricity and Magnetism",
+    "subs": [
+     "DC and AC",
+     "Magnetic effect of current and magnetic field around a current flowing conductor",
+     "Electric Motor",
+     "Electro-magnetic induction",
+     "Transformer with numerical problems"
+    ]
+   },
+   {
+    "name": "Universe",
+    "subs": [
+     "Importance of gravitational force in the universe",
+     "Big bang theory and Hubble's study",
+     "Future of the universe"
+    ]
+   },
+   {
+    "name": "Information and Communication Technology",
+    "subs": [
+     "Digital signal and analogue signal and signal transmission",
+     "Components of digital communication system",
+     "Baseband and broadband transmission",
+     "Influence of digital technology on the development of information and technology",
+     "Digital citizenship Netizen and digital wellbeing",
+     "Making video and audio-video materials"
+    ]
+   },
+   {
+    "name": "Classification of Elements",
+    "subs": [
+     "Classification of element",
+     "Aufbau principle and electronic configuration",
+     "Classification of elements in periodic table",
+     "Properties of the group and periods of modern periodic table"
+    ]
+   },
+   {
+    "name": "Chemical Reaction",
+    "subs": [
+     "Types of chemical reaction",
+     "The factors affecting on chemical reaction"
+    ]
+   },
+   {
+    "name": "Gases",
+    "subs": [
+     "Preparation and test of Carbon dioxide gas",
+     "Properties and uses of carbon dioxide gas",
+     "Preparation and test of ammonia gas",
+     "Properties and uses of ammonia gas",
+     "Greenhouse effect"
+    ]
+   },
+   {
+    "name": "Metals and Non Metals",
+    "subs": [
+     "Minerals and ores",
+     "Extraction of ores"
+    ]
+   },
+   {
+    "name": "Hydrocarbon and its compounds",
+    "subs": [
+     "Hydrocarbons and their types",
+     "Homologous series, Alkyl radical, functional group",
+     "Compounds of hydrocarbon",
+     "Alcohol"
+    ]
+   },
+   {
+    "name": "Chemicals used in daily life",
+    "subs": [
+     "Food preservatives",
+     "Chemicals used in cleansing",
+     "Pesticides",
+     "Chemical Pesticides and their classification"
+    ]
+   }
+  ],
+  "demands": [
+   "draw"
+  ]
+ },
+ {
+  "grade": 10,
+  "subject": "सामाजिक अध्ययन",
+  "chapters": [
+   {
+    "name": "हामी र हाम्रो समाज",
+    "subs": [
+     "सामाजिकीकरण",
+     "हाम्रा पहिचान",
+     "विविधतामा एकता",
+     "हाम्रा राष्ट्रिय गौरव"
+    ]
+   },
+   {
+    "name": "विकास र विकासका पूर्वाधार",
+    "subs": [
+     "मानव विकास सूचकाङ्क",
+     "दिगो विकास",
+     "नेपालमा सङ्घीयता",
+     "राष्ट्रिय गौरवका आयोजनाहरू"
+    ]
+   },
+   {
+    "name": "हाम्रा सामाजिक मूल्य र मान्यता",
+    "subs": [
+     "हाम्रा राष्ट्रिय सम्पदा",
+     "हाम्रा लोकगीत",
+     "नेपाली लोकबाजा",
+     "हाम्रा लोक तथा शास्त्रीय नृत्य",
+     "हाम्रा राष्ट्रिय दिवसहरू",
+     "अन्तर्राष्ट्रिय व्यक्तित्वहरु",
+     "विश्वविष्णुत्व र मानवता",
+     "हाम्रा सामाजिक दायित्व"
+    ]
+   },
+   {
+    "name": "सामाजिक समस्या र समाधान",
+    "subs": [
+     "मानव बेचबिखन : एक गम्भीर सामाजिक समस्या",
+     "यौन विकृति र विसङ्गति",
+     "घरेलु हिंसा",
+     "भ्रष्टाचार",
+     "अन्धविश्वास हटाऔं",
+     "सामाजिक समस्याको पहिचान र समस्या समाधान सीप",
+     "सामाजिक समस्या समाधानमा अन्तर्राष्ट्रिय सङ्घसंस्थाको भूमिका"
+    ]
+   },
+   {
+    "name": "नागरिक चेतना",
+    "subs": [
+     "व्यवस्थापिका",
+     "कार्यपालिका",
+     "न्यायपालिका",
+     "राजनीतिक दल",
+     "निर्वाचन प्रक्रिया र नागरिकको भूमिका",
+     "मानव अधिकार",
+     "मानव अधिकार संरक्षणमा सङ्घसंस्थाको भूमिका",
+     "उपभोक्ता अधिकार"
+    ]
+   },
+   {
+    "name": "हाम्रो पृथ्वी",
+    "subs": [
+     "हावापानीमा प्रभाव पार्ने तत्त्वहरू",
+     "विश्वका हावापानीका प्रकारहरु",
+     "उष्ण मण्डल",
+     "समशीतोष्ण मण्डल",
+     "शीत प्रदेश",
+     "विश्वको हावापानी : धरातलीय विविधता र प्रभाव",
+     "उत्तर अमेरिका महादेश",
+     "दक्षिण अमेरिका महादेश",
+     "अफ्रिका महादेश",
+     "प्राकृतिक प्रकोप : भूकम्प",
+     "नक्सा कार्य",
+     "नक्सासम्बन्धी आधुनिक प्रविधि"
+    ]
+   },
+   {
+    "name": "हाम्रो विगत",
+    "subs": [
+     "वि.सं. २००७ सालको क्रान्ति र दिल्ली सम्झौता",
+     "प्रजातान्त्रिक व्यवस्थाको एक दशक (वि.सं २००७ देखि २०१७)",
+     "वि.सं. २०१७ देखि २०४६ सम्मका राजनीतिक घटनाहरू",
+     "वि.सं. २०४६ देखि वि.सं.२०६३ सम्मका प्रमुख राजनीतिक घटनाहरू",
+     "वि.सं. २०६३ देखि २०७९ सम्मका राजनीतिक घटनाक्रम",
+     "प्रथम विश्वयुद्ध : कारण र घटनाक्रम",
+     "प्रथम विश्वयुद्धका परिणाम",
+     "दोस्रो विश्वयुद्ध र यसका कारण",
+     "दोस्रो विश्वयुद्धका परिणाम र नेपालको भूमिका",
+     "स्थानीय क्षेत्रका ऐतिहासिक स्थलको पहिचान र संरक्षण"
+    ]
+   },
+   {
+    "name": "हाम्रो आर्थिक क्रियाकलाप",
+    "subs": [
+     "उर्जा र विकास",
+     "पर्यटन प्रवर्धन",
+     "रोजगारी",
+     "वित्तीय शिक्षा",
+     "वित्तीय उपकरण",
+     "सहकारी",
+     "बचत र विमा",
+     "राजस्व",
+     "आवधिक योजना"
+    ]
+   },
+   {
+    "name": "हाम्रो अन्तर्राष्ट्रिय सम्बन्ध र सहयोग",
+    "subs": [
+     "नेपालको परराष्ट्र नीति",
+     "संयुक्त राष्ट्र सङ्घ",
+     "संयुक्त राष्ट्रसङ्घका विशिष्टीकृत संस्थाहरू",
+     "विश्वव्यापीकरण र स्थानीयकरण",
+     "सूचना तथा सञ्चार प्रविधि",
+     "समसामयिक घटना"
+    ]
+   },
+   {
+    "name": "जनसङ्ख्या र यसको व्यवस्थापन",
+    "subs": [
+     "नेपालको जनसङ्ख्याको आकार र वृद्धिदर",
+     "नेपालको जनसङ्ख्याको बनोट",
+     "जनसङ्ख्याको वितरण",
+     "पारिवारिक योजना र गुणस्तरीय जीवन",
+     "जनसङ्ख्या र वातावरणविचको अन्तरसम्बन्ध",
+     "सामुदायिक स्वास्थ्य"
+    ]
+   }
+  ],
+  "demands": [
+   "अनुकरण गर्नु",
+   "अनुकूलन गर्नु,",
+   "अनुसरण गर्नु",
+   "अपनाउनु",
+   "उदाहरण प्रस्तुत गर्न",
+   "उपाय प्रस्तुत गर्न",
+   "कार्यान्वयन गर्नु",
+   "चिठी लेख्न",
+   "चित्रसहित परिभाषा दिन",
+   "तुलना गर्न",
+   "धारणा व्यक्त गर्न",
+   "नक्सा बनाई देखाउन",
+   "नमुना तयार पार्न",
+   "नारा तयार पार्न",
+   "परिभाषा दिन",
+   "प्रयोग गर्नु",
+   "प्लेकार्ड तयार पर्ने",
+   "फरक छुट्याउन",
+   "मूल्याङ्कन गर्न",
+   "रुपरेखा तयर पर्ने",
+   "लागु गर्नु",
+   "वर्गीकरण गर्न",
+   "वर्णन गर्न",
+   "व्याख्या गर्न",
+   "संवाद तयार पार्न",
+   "समाचार लेख्न",
+   "समीक्षा गर्ने",
+   "सम्पादकीय तयार पार्न",
+   "सिफारिस गर्न",
+   "सुझाव प्रस्तुत गर्ने",
+   "सूची तयार गर्न",
+   "स्थानान्तरण गर्नु",
+   "स्पष्ट पार्न",
+   "उल्लेख गर्न",
+   "परिचय दिन",
+   "निमन्त्रणापत्र तयार गर्न",
+   "भाषण (वक्तृत्व) तयार गर्न",
+   "निवेदन लेख्न",
+   "उदाहरणसहित स्पष्ट पार्न",
+   "कारण दिन",
+   "पुष्टि गर्न",
+   "विश्लेषण गर्न",
+   "छलफल गर्न",
+   "सम्बन्ध देखाउन",
+   "महत्त्व देखाउन",
+   "उपाय सुझाव दिन",
+   "प्रक्रिया वर्णन गर्न",
+   "नक्सा/चित्र बनाई आवश्यक नामाङ्कन गर्न",
+   "पहिचान गर्न",
+   "तर्क लेख",
+   "टिप्पणी लेख्नु"
+  ]
+ }
+]
