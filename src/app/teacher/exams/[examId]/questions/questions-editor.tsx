@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { BLOOM, fmt, isQuestionComplete } from "@/lib/exam-format";
 import { saveQuestion, type QuestionDraft } from "../../actions";
+import { SearchSelect } from "@/components/search-select";
 
 type Q = QuestionDraft & { id: string; label: string };
 type Item = { id: string; name: string };
@@ -118,23 +119,23 @@ export function QuestionsEditor({ examId, questions, chapters, demands, types, s
             </div>}
             <div>
               <p className="label">Question demand * <span className="font-normal text-mut">choose one or more</span></p>
-              <div className="flex flex-wrap gap-1.5">
-                {demands.map((d) => {
-                  const on = q.demandIds.includes(d.id);
-                  return <button key={d.id} type="button" aria-pressed={on} onClick={() => set({ demandIds: on ? q.demandIds.filter((x) => x !== d.id) : [...q.demandIds, d.id] })}
-                    className={`rounded-full border px-3 py-1 text-sm ${on ? "border-pri bg-pri text-white" : "border-line bg-bg"}`}>{d.name}</button>;
-                })}
-                {!demands.length && <p className="text-sm text-mut">The superadmin hasn&apos;t added demands for this subject yet.</p>}
-              </div>
+              {demands.length ? (
+                <SearchSelect multiple options={demands} value={q.demandIds} onChange={(ids) => set({ demandIds: ids })} placeholder="Choose demands" noun={["demand", "demands"]} disabled={disabled} />
+              ) : <p className="text-sm text-mut">The superadmin hasn&apos;t added demands for this subject yet.</p>}
             </div>
             <div>
               <p className="label">Question type *</p>
-              <div className="flex flex-wrap gap-1.5">
-                {types.map((t) => (
-                  <button key={t.id} type="button" aria-pressed={q.questionTypeId === t.id} onClick={() => set({ questionTypeId: t.id })}
-                    className={`rounded-full border px-3 py-1 text-sm ${q.questionTypeId === t.id ? "border-pri bg-pri text-white" : "border-line bg-bg"}`}>{t.name}</button>
-                ))}
-              </div>
+              {types.length > 20 ? (
+                <SearchSelect options={types} value={q.questionTypeId ? [q.questionTypeId] : []} onChange={(ids) => set({ questionTypeId: ids[0] ?? null })} placeholder="Choose question type" disabled={disabled} />
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {types.map((t) => (
+                    <button key={t.id} type="button" aria-pressed={q.questionTypeId === t.id} onClick={() => set({ questionTypeId: t.id })}
+                      className={`rounded-full border px-3 py-1 text-sm ${q.questionTypeId === t.id ? "border-pri bg-pri text-white" : "border-line bg-bg"}`}>{t.name}</button>
+                  ))}
+                  {!types.length && <p className="text-sm text-mut">The superadmin hasn&apos;t added question types for this subject yet.</p>}
+                </div>
+              )}
             </div>
             <div>
               <p className="label">Bloom level *</p>
