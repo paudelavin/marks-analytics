@@ -186,8 +186,11 @@ export async function saveQuestion(examId: string, questionId: string, input: Qu
 
   // Every tag must come from this subject's master lists.
   const subjectId = exam.subjectId;
-  const usesChapters = exam.subject.usesChapters;
-  if (!usesChapters) { q.chapterId = null; q.subchapterId = null; }
+  // Tags the subject doesn't use are cleared.
+  const flags = exam.subject;
+  if (!flags.usesChapters) { q.chapterId = null; q.subchapterId = null; }
+  if (!flags.usesTypes) q.questionTypeId = null;
+  if (!flags.usesDemands) q.demandIds = [];
   const [chapter, subchapter, demands, type] = await Promise.all([
     q.chapterId ? db.chapter.findFirst({ where: { id: q.chapterId, subjectId } }) : null,
     q.subchapterId ? db.subchapter.findFirst({ where: { id: q.subchapterId, chapterId: q.chapterId ?? "" } }) : null,
@@ -205,7 +208,7 @@ export async function saveQuestion(examId: string, questionId: string, input: Qu
     questionTypeId: type?.id ?? null,
     bloom: q.bloom,
   };
-  if (exam.status !== "DRAFT" && !isQuestionComplete({ ...data, demands }, usesChapters)) {
+  if (exam.status !== "DRAFT" && !isQuestionComplete({ ...data, demands }, flags)) {
     return fail("Marks entry has started, so every detail of this question must stay filled in.");
   }
   await db.$transaction([
@@ -222,7 +225,7 @@ export async function saveQuestion(examId: string, questionId: string, input: Qu
 export async function confirmQuestions(examId: string): Promise<Result> {
   const { user, exam, active } = await requireOwnExam(examId);
   if (!active) return fail(LICENCE_ENDED_MESSAGE);
-  const open = exam.questions.filter((q) => !isQuestionComplete(q, exam.subject.usesChapters));
+  const open = exam.questions.filter((q) => !isQuestionComplete(q, exam.subject));
   if (!exam.questions.length) return fail("Add the questions first.");
   if (open.length) return fail(`Finish setting up question${open.length > 1 ? "s" : ""} ${open.map((q) => q.label).join(", ")} first.`);
   if (exam.status === "DRAFT") {

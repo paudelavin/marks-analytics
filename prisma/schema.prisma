@@ -111,9 +111,12 @@ model Subject {
   grade     Grade    @relation(fields: [gradeId], references: [id], onDelete: Restrict)
   name      String
   sortOrder Int      @default(0)
-  // Off for skill-based subjects (English, Nepali): questions are tagged without a chapter,
-  // and reports leave chapters out. The superadmin can switch it per subject.
-  usesChapters Boolean @default(true)
+  // Which tags this subject uses (Avin, 2026-12-17). The superadmin switches each one per subject.
+  // A switched-off tag is hidden while setting up exams and left out of reports; its master
+  // data is kept.
+  usesChapters Boolean @default(true) // chapters and subchapters
+  usesDemands  Boolean @default(true)
+  usesTypes    Boolean @default(true)
   createdAt DateTime @default(now())
 
   chapters        Chapter[]

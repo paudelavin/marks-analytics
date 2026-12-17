@@ -97,13 +97,17 @@ function isUniqueError(e: unknown) {
   return typeof e === "object" && e !== null && "code" in e && (e as { code: string }).code === "P2002";
 }
 
-/** Turns chapter tagging on or off for a subject. Skill-based subjects (English, Nepali) have it off. */
-export async function setUsesChapters(subjectId: string, usesChapters: boolean): Promise<ActionResult> {
+const TAGS = ["usesChapters", "usesDemands", "usesTypes"] as const;
+export type SubjectTag = (typeof TAGS)[number];
+
+/** Switches one tag (chapters, demands or question types) on or off for a subject. Its master data is kept. */
+export async function setSubjectTag(subjectId: string, tag: SubjectTag, on: boolean): Promise<ActionResult> {
   const admin = await requireRole("SUPERADMIN");
+  if (!TAGS.includes(tag)) return { ok: false, error: "Unknown setting." };
   const subject = await db.subject.findUnique({ where: { id: subjectId } });
   if (!subject) return { ok: false, error: "Subject not found." };
-  await db.subject.update({ where: { id: subjectId }, data: { usesChapters } });
-  await audit(admin.id, "SUBJECT_USES_CHAPTERS", "Subject", subjectId, { usesChapters });
+  await db.subject.update({ where: { id: subjectId }, data: { [tag]: on } });
+  await audit(admin.id, "SUBJECT_TAG_SWITCH", "Subject", subjectId, { [tag]: on });
   revalidatePath("/", "layout");
   return { ok: true };
 }

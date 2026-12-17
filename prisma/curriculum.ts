@@ -150,3 +150,29 @@ export async function importQuestionTypes(db: PrismaClient) {
   await db.auditLog.create({ data: { action: "QTYPES_IMPORT", entityType: "MasterData", entityId: TYPES_IMPORT_ID, details: counts } });
   console.log("Question types imported:", counts);
 }
+
+const RESTORE_ID = "restore-english-nepali-chapters-2026-12-17";
+
+/**
+ * One-time (Avin, 2026-12-17): English and Nepali chapters were deleted, then Avin chose per-subject
+ * switches instead. This puts their chapters and subchapters back from the same sheet, only for
+ * English/Nepali subjects that now have no chapters at all.
+ */
+export async function restoreLanguageChapters(db: PrismaClient) {
+  if (await db.auditLog.findFirst({ where: { action: "CHAPTERS_RESTORE", entityId: RESTORE_ID } })) return;
+  const grades = await db.grade.findMany({ include: { subjects: { include: { _count: { select: { chapters: true } } } } } });
+  let restored = 0;
+  for (const e of data as Entry[]) {
+    if (!/english|nepali|नेपाली/i.test(e.subject)) continue;
+    const grade = grades.find((g) => Number(g.name.match(/\d+/)?.[0]) === e.grade);
+    const subject = grade?.subjects.find((s) => k(s.name) === k(e.subject));
+    if (!subject || subject._count.chapters > 0) continue;
+    for (const [i, c] of e.chapters.entries()) {
+      const ch = await db.chapter.create({ data: { subjectId: subject.id, name: c.name, sortOrder: i + 1 } });
+      if (c.subs.length) await db.subchapter.createMany({ data: c.subs.map((s, j) => ({ chapterId: ch.id, name: s, sortOrder: j + 1 })), skipDuplicates: true });
+      restored++;
+    }
+  }
+  await db.auditLog.create({ data: { action: "CHAPTERS_RESTORE", entityType: "MasterData", entityId: RESTORE_ID, details: { restored } } });
+  console.log("English/Nepali chapters restored:", restored);
+}

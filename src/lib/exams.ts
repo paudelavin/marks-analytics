@@ -84,7 +84,7 @@ export function stepsOpen(exam: OwnExam): ExamStep[] {
 }
 
 export function questionsComplete(exam: OwnExam) {
-  return exam.questions.length > 0 && exam.questions.every((q) => isQuestionComplete(q, exam.subject.usesChapters));
+  return exam.questions.length > 0 && exam.questions.every((q) => isQuestionComplete(q, exam.subject));
 }
 
 /** Students sitting the exam, in section then roll order. */

@@ -2,14 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { BLOOM, fmt, isQuestionComplete } from "@/lib/exam-format";
+import { BLOOM, fmt, isQuestionComplete, type TagFlags } from "@/lib/exam-format";
 import { saveQuestion, type QuestionDraft } from "../../actions";
 import { SearchSelect } from "@/components/search-select";
 
 type Q = QuestionDraft & { id: string; label: string };
 type Item = { id: string; name: string };
 
-export function QuestionsEditor({ examId, questions, chapters, demands, types, start, disabled, usesChapters }: {
+export function QuestionsEditor({ examId, questions, chapters, demands, types, start, disabled, flags }: {
   examId: string;
   questions: Q[];
   chapters: (Item & { subchapters: Item[] })[];
@@ -17,10 +17,11 @@ export function QuestionsEditor({ examId, questions, chapters, demands, types, s
   types: Item[];
   start: number;
   disabled: boolean;
-  /** False for skill-based subjects (English, Nepali): no chapter or subchapter fields. */
-  usesChapters: boolean;
+  /** Which tags this subject uses; switched-off ones aren't shown. */
+  flags: TagFlags;
 }) {
-  const complete = (q: Q) => isQuestionComplete({ ...q, fullMarks: q.fullMarks.trim() ? Number(q.fullMarks) : null, demands: q.demandIds }, usesChapters);
+  const { usesChapters, usesDemands, usesTypes } = flags;
+  const complete = (q: Q) => isQuestionComplete({ ...q, fullMarks: q.fullMarks.trim() ? Number(q.fullMarks) : null, demands: q.demandIds }, flags);
   const router = useRouter();
   const [qs, setQs] = useState(questions);
   const [cur, setCur] = useState(start);
@@ -34,8 +35,11 @@ export function QuestionsEditor({ examId, questions, chapters, demands, types, s
   const done = qs.filter(complete).length;
   const total = qs.reduce((a, x) => a + (Number(x.fullMarks) || 0), 0);
   const chapter = chapters.find((c) => c.id === q.chapterId);
-  // The question list shows each question's chapter, or its type for skill-based subjects.
-  const nameOf = (x: Q) => (usesChapters ? chapters.find((c) => c.id === x.chapterId)?.name : types.find((t) => t.id === x.questionTypeId)?.name);
+  // The question list shows each question's chapter, or else its type, or else its Bloom level.
+  const nameOf = (x: Q) =>
+    usesChapters ? chapters.find((c) => c.id === x.chapterId)?.name
+    : usesTypes ? types.find((t) => t.id === x.questionTypeId)?.name
+    : BLOOM.find((b) => b.key === x.bloom)?.en;
 
   const set = (patch: Partial<Q>) => {
     dirty.current.add(cur);
@@ -117,13 +121,13 @@ export function QuestionsEditor({ examId, questions, chapters, demands, types, s
                 </select>
               </div>
             </div>}
-            <div>
+            {usesDemands && <div>
               <p className="label">Question demand * <span className="font-normal text-mut">choose one or more</span></p>
               {demands.length ? (
                 <SearchSelect multiple options={demands} value={q.demandIds} onChange={(ids) => set({ demandIds: ids })} placeholder="Choose demands" noun={["demand", "demands"]} disabled={disabled} />
               ) : <p className="text-sm text-mut">The superadmin hasn&apos;t added demands for this subject yet.</p>}
-            </div>
-            <div>
+            </div>}
+            {usesTypes && <div>
               <p className="label">Question type *</p>
               {types.length > 20 ? (
                 <SearchSelect options={types} value={q.questionTypeId ? [q.questionTypeId] : []} onChange={(ids) => set({ questionTypeId: ids[0] ?? null })} placeholder="Choose question type" disabled={disabled} />
@@ -136,7 +140,7 @@ export function QuestionsEditor({ examId, questions, chapters, demands, types, s
                   {!types.length && <p className="text-sm text-mut">The superadmin hasn&apos;t added question types for this subject yet.</p>}
                 </div>
               )}
-            </div>
+            </div>}
             <div>
               <p className="label">Bloom level *</p>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">

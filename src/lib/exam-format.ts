@@ -53,15 +53,22 @@ export const STYLES: { key: Style; label: string }[] = [
   { key: "MANUAL", label: "Manual" },
 ];
 
+/** Which tags a subject uses; the superadmin switches each one per subject. */
+export type TagFlags = { usesChapters: boolean; usesDemands: boolean; usesTypes: boolean };
+export const ALL_TAGS: TagFlags = { usesChapters: true, usesDemands: true, usesTypes: true };
+
+/** A question is complete when it has a full mark, a Bloom level and every tag its subject uses. */
 export function isQuestionComplete(q: {
   fullMarks: unknown;
   chapterId: string | null;
   questionTypeId: string | null;
   bloom: string | null;
   demands: unknown[];
-}, usesChapters = true) {
-  // Skill-based subjects (English, Nepali) are tagged without a chapter.
-  return q.fullMarks != null && Number(q.fullMarks) > 0 && (!usesChapters || !!q.chapterId) && !!q.questionTypeId && !!q.bloom && q.demands.length > 0;
+}, f: TagFlags = ALL_TAGS) {
+  return q.fullMarks != null && Number(q.fullMarks) > 0 && !!q.bloom
+    && (!f.usesChapters || !!q.chapterId)
+    && (!f.usesTypes || !!q.questionTypeId)
+    && (!f.usesDemands || q.demands.length > 0);
 }
 
 export const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
