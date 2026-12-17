@@ -139,10 +139,15 @@ async function seedDemoAccounts() {
   });
   const teacher = await upsertUser("teacher@demo.np", "Sarita Koirala", "TEACHER", demoPassword, org.id);
   const science = await db.subject.findUniqueOrThrow({ where: { gradeId_name: { gradeId: grade10.id, name: "Compulsory Science" } } });
-  await db.teacherAssignment.upsert({
-    where: { teacherId_sectionId_subjectId: { teacherId: teacher.id, sectionId: section.id, subjectId: science.id } },
+  await db.teacherSection.upsert({
+    where: { teacherId_sectionId: { teacherId: teacher.id, sectionId: section.id } },
     update: {},
-    create: { teacherId: teacher.id, sectionId: section.id, subjectId: science.id },
+    create: { teacherId: teacher.id, sectionId: section.id },
+  });
+  await db.teacherSubject.upsert({
+    where: { teacherId_subjectId: { teacherId: teacher.id, subjectId: science.id } },
+    update: {},
+    create: { teacherId: teacher.id, subjectId: science.id },
   });
   const studentUser = await upsertUser("student@demo.np", "Ram Thapa", "STUDENT", demoPassword, org.id);
   await db.student.upsert({

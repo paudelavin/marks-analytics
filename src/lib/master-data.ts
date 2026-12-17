@@ -37,7 +37,7 @@ export async function deleteBlocker(kind: Kind, id: string): Promise<string | nu
         db.demand.count({ where: { subjectId: id } }),
         db.questionType.count({ where: { subjectId: id } }),
         db.exam.count({ where: { subjectId: id } }),
-        db.teacherAssignment.count({ where: { subjectId: id } }),
+        db.teacherSubject.count({ where: { subjectId: id } }),
       ]);
       add(chapters, "chapter");
       add(demands, "demand");

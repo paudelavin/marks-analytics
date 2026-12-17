@@ -43,7 +43,8 @@ model User {
   ownedOrganisation Organisation?       @relation("OrgOwner")
   sessions          Session[]
   student           Student?
-  assignments       TeacherAssignment[]
+  teacherSections   TeacherSection[]
+  teacherSubjects   TeacherSubject[]
   examsCreated      Exam[]              @relation("ExamCreator")
   notifications     Notification[]
   licenceRequests   LicenceRequest[]    @relation("RequestedBy")
@@ -111,11 +112,11 @@ model Subject {
   sortOrder Int      @default(0)
   createdAt DateTime @default(now())
 
-  chapters      Chapter[]
-  demands       Demand[]
-  questionTypes QuestionType[]
-  assignments   TeacherAssignment[]
-  exams         Exam[]
+  chapters        Chapter[]
+  demands         Demand[]
+  questionTypes   QuestionType[]
+  teacherSubjects TeacherSubject[]
+  exams           Exam[]
 
   @@unique([gradeId, name])
 }
@@ -250,7 +251,7 @@ model Section {
   createdAt      DateTime     @default(now())
 
   students     Student[]
-  assignments  TeacherAssignment[]
+  teachers     TeacherSection[]
   examSections ExamSection[]
 
   @@unique([organisationId, gradeId, name])
@@ -274,18 +275,27 @@ model Student {
   @@index([studentCode])
 }
 
-// A teacher teaches one subject in one section. Teachers see only these.
-model TeacherAssignment {
-  id        String   @id @default(cuid())
+// A school teacher's assignment, as the school sets it on the Teachers page:
+// the sections they teach and the subjects they teach. Within a grade, the teacher
+// teaches every chosen subject in every chosen section, and sees only those.
+model TeacherSection {
   teacherId String
   teacher   User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
   sectionId String
   section   Section  @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([teacherId, sectionId])
+}
+
+model TeacherSubject {
+  teacherId String
+  teacher   User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
   subjectId String
   subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Restrict)
   createdAt DateTime @default(now())
 
-  @@unique([teacherId, sectionId, subjectId])
+  @@id([teacherId, subjectId])
 }
 
 // ───────────────────────── Exams and marks ─────────────────────────

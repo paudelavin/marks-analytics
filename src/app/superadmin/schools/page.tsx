@@ -1,5 +1,6 @@
-import { ComingSoon } from "@/components/coming-soon";
+import { AccountsList } from "../accounts/accounts-list";
 
-export default function Page() {
-  return <ComingSoon title="Schools" phase={2} />;
+export default async function Page({ searchParams }: PageProps<"/superadmin/schools">) {
+  const { q } = await searchParams;
+  return <AccountsList type="SCHOOL" q={typeof q === "string" ? q.trim() : ""} />;
 }
