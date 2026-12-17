@@ -25,7 +25,7 @@ export default async function Page({ params }: PageProps<"/student/exams/[examId
       <div>
         <Link href="/student" className="text-sm text-pri">← My exams</Link>
         <h1 className="text-2xl font-bold">{exam.subject} · {exam.title}</h1>
-        <p className="text-sm text-mut">{exam.grade}{exam.examDate && ` · ${formatDate(exam.examDate)}`} · set by {exam.teacher}</p>
+        <p className="text-sm text-mut">{exam.grade}{exam.examDate && ` · ${formatDate(exam.examDate)}`} · Assigned by {exam.teacher}</p>
       </div>
       <PaperDropdown examId={examId} mime={exam.paperMimeType} name={exam.paperFileName} />
       {pub ? (

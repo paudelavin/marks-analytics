@@ -19,6 +19,7 @@ export default async function Page() {
       where: { students: { some: { studentId: student.id } }, status: { not: "DRAFT" } },
       include: {
         subject: true,
+        createdBy: { select: { name: true } },
         publications: { where: { studentId: student.id }, select: { publishedAt: true } },
         questions: { select: { fullMarks: true } },
         marks: { where: { studentId: student.id }, select: { status: true, value: true } },
@@ -30,7 +31,9 @@ export default async function Page() {
   return (
     <div className="space-y-6">
       <section className="rounded-xl bg-gradient-to-r from-hd to-pri p-6 text-white">
-        <p className="text-sm text-white/70">{section.organisation.name}</p>
+        <p className="text-sm text-white/70">
+          {section.organisation.type === "SCHOOL" ? section.organisation.name : `Teacher: ${section.organisation.name}`}
+        </p>
         <h1 className="text-2xl font-bold">Namaste, {user.name.split(" ")[0]}</h1>
         <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
           <span><b>{section.grade.name}</b></span>
@@ -65,6 +68,7 @@ export default async function Page() {
                         : <span className="text-mut">Report not published yet</span>}
                     </span>
                     <b>{e.title}</b>
+                    <small className="text-mut">Assigned by {e.createdBy.name}</small>
                     <small className="text-mut">{e.examDate ? formatDate(e.examDate) : "No date set"}</small>
                     <span className="mt-auto text-sm font-semibold text-pri">{e.publications.length ? "View report →" : "Open question paper →"}</span>
                   </Link>

@@ -20,7 +20,8 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
     <>
       ID: {st.code} | Roll: {st.rollNo}<br />
       {exam.grade} · Section {st.section} · {exam.subject}<br />
-      {exam.title}{exam.examDate && ` · ${formatDate(exam.examDate)}`}
+      {exam.title}{exam.examDate && ` · ${formatDate(exam.examDate)}`}<br />
+      Teacher: {exam.teacher}
     </>
   );
 
