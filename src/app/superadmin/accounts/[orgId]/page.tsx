@@ -5,6 +5,8 @@ import { formatDate } from "@/lib/licences";
 import { orgGrades } from "@/lib/org";
 import { MemberActions } from "@/app/account/classes-client";
 import { ExamsTable } from "@/components/exams-table";
+import { DateRangeFields } from "@/components/date-range-fields";
+import { readRange, rangeWhere } from "@/lib/date-range";
 
 export default async function Page({ params, searchParams }: PageProps<"/superadmin/accounts/[orgId]">) {
   const { orgId } = await params;
@@ -15,6 +17,8 @@ export default async function Page({ params, searchParams }: PageProps<"/superad
   const tab = sp.tab === "exams" ? "exams" : sp.tab === "teachers" && isSchool ? "teachers" : "students";
   const gradeId = typeof sp.grade === "string" ? sp.grade : "";
   const sectionId = typeof sp.section === "string" ? sp.section : "";
+  const range = readRange(sp);
+  const added = rangeWhere(range);
 
   const [grades, sections] = await Promise.all([
     orgGrades(org.id),
@@ -22,15 +26,15 @@ export default async function Page({ params, searchParams }: PageProps<"/superad
   ]);
   const students = tab === "students"
     ? await db.student.findMany({
-        where: { section: { organisationId: org.id, ...(gradeId ? { gradeId } : {}) }, ...(sectionId ? { sectionId } : {}) },
+        where: { section: { organisationId: org.id, ...(gradeId ? { gradeId } : {}) }, ...(sectionId ? { sectionId } : {}), createdAt: added },
         include: { user: true, section: { include: { grade: true } } },
+        orderBy: { createdAt: "desc" },
       })
     : [];
-  students.sort((a, b) => a.section.grade.sortOrder - b.section.grade.sortOrder || a.section.name.localeCompare(b.section.name) || a.rollNo.localeCompare(b.rollNo, undefined, { numeric: true }));
   const teachers = tab === "teachers"
     ? await db.user.findMany({
-        where: { organisationId: org.id, role: "TEACHER" },
-        orderBy: { name: "asc" },
+        where: { organisationId: org.id, role: "TEACHER", createdAt: added },
+        orderBy: { createdAt: "desc" },
         include: { teacherSections: { include: { section: { include: { grade: true } } } }, teacherSubjects: { include: { subject: true } } },
       })
     : [];
@@ -45,7 +49,7 @@ export default async function Page({ params, searchParams }: PageProps<"/superad
     include: { actor: true },
   });
   const names = new Map(members.map((m) => [m.id, m.name]));
-  const qs = (o: Record<string, string>) => "?" + new URLSearchParams(Object.fromEntries(Object.entries({ tab, grade: gradeId, section: sectionId, ...o }).filter(([, v]) => v))).toString();
+  const qs = (o: Record<string, string>) => "?" + new URLSearchParams(Object.fromEntries(Object.entries({ tab, grade: gradeId, section: sectionId, from: range.from, to: range.to, ...o }).filter(([, v]) => v))).toString();
 
   return (
     <div className="space-y-5">
@@ -75,7 +79,8 @@ export default async function Page({ params, searchParams }: PageProps<"/superad
             <option value="">All sections</option>
             {sections.map((s) => <option key={s.id} value={s.id}>{s.grade.name} · {s.name}</option>)}
           </select>
-          <button className="btn-ghost">Filter</button>
+          <DateRangeFields from={range.from} to={range.to} label="Added" />
+          <button className="btn-primary">Filter</button>
         </form>}
       </div>
 
@@ -86,16 +91,16 @@ export default async function Page({ params, searchParams }: PageProps<"/superad
         <table className="w-full text-sm">
           <thead className="bg-card text-left text-mut">
             {tab === "students" ? (
-              <tr><th className="p-3">Name</th><th className="p-3">Email</th><th className="p-3">Grade · Section</th><th className="p-3">Roll no</th><th className="p-3">Student ID</th><th className="p-3"></th></tr>
+              <tr><th className="p-3">Name</th><th className="p-3">Email</th><th className="p-3">Grade · Section</th><th className="p-3">Roll no</th><th className="p-3">Student ID</th><th className="p-3">Added</th><th className="p-3"></th></tr>
             ) : (
-              <tr><th className="p-3">Name</th><th className="p-3">Email</th><th className="p-3">Sections</th><th className="p-3">Subjects</th><th className="p-3"></th></tr>
+              <tr><th className="p-3">Name</th><th className="p-3">Email</th><th className="p-3">Sections</th><th className="p-3">Subjects</th><th className="p-3">Added</th><th className="p-3"></th></tr>
             )}
           </thead>
           <tbody>
             {tab === "students" && students.map((s) => (
               <tr key={s.id} className="border-t border-line">
                 <td className="p-3 font-semibold">{s.user.name}</td><td className="p-3">{s.user.email}</td>
-                <td className="p-3">{s.section.grade.name} · {s.section.name}</td><td className="p-3">{s.rollNo}</td><td className="p-3 text-mut">{s.studentCode}</td>
+                <td className="p-3">{s.section.grade.name} · {s.section.name}</td><td className="p-3">{s.rollNo}</td><td className="p-3 text-mut">{s.studentCode}</td><td className="p-3 text-mut">{formatDate(s.createdAt)}</td>
                 <td className="p-3"><MemberActions userId={s.userId} name={s.user.name} asSuperadmin /></td>
               </tr>
             ))}
@@ -104,11 +109,12 @@ export default async function Page({ params, searchParams }: PageProps<"/superad
                 <td className="p-3 font-semibold">{t.name}{t.id === org.ownerId && " (owner)"}</td><td className="p-3">{t.email}</td>
                 <td className="p-3">{t.teacherSections.map((s) => `${s.section.grade.name} ${s.section.name}`).join(", ") || "—"}</td>
                 <td className="p-3">{t.teacherSubjects.map((s) => s.subject.name).join(", ") || "—"}</td>
+                <td className="p-3 text-mut">{formatDate(t.createdAt)}</td>
                 <td className="p-3"><MemberActions userId={t.id} name={t.name} asSuperadmin /></td>
               </tr>
             ))}
             {((tab === "students" && students.length === 0) || (tab === "teachers" && filteredTeachers.length === 0)) && (
-              <tr><td colSpan={6} className="p-6 text-center text-mut">Nobody here yet.</td></tr>
+              <tr><td colSpan={7} className="p-6 text-center text-mut">Nobody here yet.</td></tr>
             )}
           </tbody>
         </table>

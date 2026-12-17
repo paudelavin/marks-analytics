@@ -2,6 +2,8 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { formatDate } from "@/lib/licences";
+import { readRange, rangeWhere } from "@/lib/date-range";
+import { DateRangeFields } from "@/components/date-range-fields";
 import { agg, BAND_SOFT, BAND_TEXT, pct } from "@/lib/report-math";
 
 const STATUS = {
@@ -25,8 +27,9 @@ export async function ExamsTable({ scope, sp, hrefFor, showAccount, keep = {} }:
   keep?: Record<string, string>;
 }) {
   const f = { q: str(sp.q).trim(), type: str(sp.type), org: str(sp.org), grade: str(sp.grade), subject: str(sp.subject), section: str(sp.section), teacher: str(sp.teacher), sort: str(sp.sort) || "new" };
+  const range = readRange(sp);
   const all = await db.exam.findMany({
-    where: scope,
+    where: { ...scope, createdAt: rangeWhere(range) },
     include: {
       organisation: { select: { id: true, name: true, type: true } },
       createdBy: { select: { id: true, name: true } },
@@ -67,7 +70,7 @@ export async function ExamsTable({ scope, sp, hrefFor, showAccount, keep = {} }:
       </select>
     </div>
   );
-  const active = f.q || f.type || f.org || f.grade || f.subject || f.section || f.teacher;
+  const active = range.from || range.to || f.q || f.type || f.org || f.grade || f.subject || f.section || f.teacher;
 
   return (
     <div className="space-y-4">
@@ -88,6 +91,7 @@ export async function ExamsTable({ scope, sp, hrefFor, showAccount, keep = {} }:
         {select("grade", "Grade", grades)}
         {select("subject", "Subject", subjects)}
         {select("section", "Section", sections)}
+        <DateRangeFields from={range.from} to={range.to} label="Created" />
         {select("sort", "Sort", [["new", "Newest created"], ["old", "Oldest created"], ["date", "Exam date"]], "")}
         <button className="btn-primary">Apply</button>
         {active && <Link href={`?${new URLSearchParams(keep)}`} className="btn-ghost">Clear</Link>}
@@ -117,7 +121,7 @@ export async function ExamsTable({ scope, sp, hrefFor, showAccount, keep = {} }:
                 </tr>
               );
             })}
-            {!list.length && <tr><td colSpan={7} className="p-6 text-center text-mut">{all.length ? "No exams match these filters." : "No exams yet."}</td></tr>}
+            {!list.length && <tr><td colSpan={7} className="p-6 text-center text-mut">{all.length || active ? "No exams match these filters." : "No exams yet."}</td></tr>}
           </tbody>
         </table>
       </div>

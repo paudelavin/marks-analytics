@@ -52,3 +52,8 @@ export async function gradeLicenceOverview(organisationId: string) {
 export function formatDate(d: Date) {
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kathmandu" });
 }
+
+/** Date and time in Nepal, e.g. "17 Dec 2026, 3:45 pm". */
+export function formatDateTime(d: Date) {
+  return d.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kathmandu" });
+}

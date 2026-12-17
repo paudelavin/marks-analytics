@@ -2,11 +2,14 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
 import { formatDate } from "@/lib/licences";
+import { readRange, inRange } from "@/lib/date-range";
+import { DateRangeFields } from "@/components/date-range-fields";
 import { agg, BAND_SOFT, BAND_TEXT, pct } from "@/lib/report-math";
 
 export default async function Page({ searchParams }: PageProps<"/teacher/reports">) {
   const user = await requireRole("TEACHER");
   const sp = await searchParams;
+  const range = readRange(sp);
   const f = { g: String(sp.g ?? ""), sec: String(sp.sec ?? ""), sub: String(sp.sub ?? "") };
   const exams = await db.exam.findMany({
     where: { createdById: user.id, status: { not: "DRAFT" } },
@@ -18,13 +21,13 @@ export default async function Page({ searchParams }: PageProps<"/teacher/reports
       marks: { select: { studentId: true, questionId: true, status: true, value: true } },
       _count: { select: { students: true, publications: true } },
     },
-    orderBy: [{ examDate: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
+    orderBy: { createdAt: "desc" },
   });
   const uniq = <T,>(xs: [string, T][]) => [...new Map(xs).entries()];
   const grades = uniq(exams.map((e) => [e.gradeId, e.grade.name]));
   const subjects = uniq(exams.filter((e) => !f.g || e.gradeId === f.g).map((e) => [e.subjectId, e.subject.name]));
   const sections = uniq(exams.filter((e) => !f.g || e.gradeId === f.g).flatMap((e) => e.sections.map((s) => [s.sectionId, `${e.grade.name} · ${s.section.name}`] as [string, string])));
-  const list = exams.filter((e) => (!f.g || e.gradeId === f.g) && (!f.sub || e.subjectId === f.sub) && (!f.sec || e.sections.some((s) => s.sectionId === f.sec)));
+  const list = exams.filter((e) => (!f.g || e.gradeId === f.g) && (!f.sub || e.subjectId === f.sub) && (!f.sec || e.sections.some((s) => s.sectionId === f.sec)) && inRange(e.examDate ?? e.createdAt, range));
 
   return (
     <div className="space-y-5">
@@ -42,8 +45,9 @@ export default async function Page({ searchParams }: PageProps<"/teacher/reports
             </select>
           </div>
         ))}
+        <DateRangeFields from={range.from} to={range.to} label="Exam date" />
         <button className="btn-primary">Apply</button>
-        {(f.g || f.sec || f.sub) && <Link href="/teacher/reports" className="btn-ghost">Clear</Link>}
+        {(f.g || f.sec || f.sub || range.from || range.to) && <Link href="/teacher/reports" className="btn-ghost">Clear</Link>}
       </form>
       {list.length === 0 ? (
         <div className="card p-8 text-center">

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { formatDate, licenceState, daysLeft, type LicenceState } from "@/lib/licences";
+import { formatDate, formatDateTime, licenceState, daysLeft, type LicenceState } from "@/lib/licences";
 import type { Prisma } from "@/generated/prisma/client";
+import { DateRangeFields } from "@/components/date-range-fields";
+import { readRange, rangeWhere } from "@/lib/date-range";
 import { CancelLicence, RequestDecision } from "./decision-buttons";
 
 const TABS = [
@@ -38,20 +40,24 @@ export default async function Page({ searchParams }: PageProps<"/superadmin/lice
   const tab: Tab = (TABS.find((t) => t.key === sp.tab)?.key ?? "waiting") as Tab;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
   const orgWhere = orgSearch(q);
+  const range = readRange(sp);
+  const created = rangeWhere(range);
   const now = new Date();
 
   const [requests, licences] = await Promise.all([
     tab === "waiting" || tab === "rejected" || tab === "all"
       ? db.licenceRequest.findMany({
-          where: { status: tab === "waiting" ? "PENDING" : tab === "rejected" ? "REJECTED" : undefined, organisation: orgWhere },
-          orderBy: { createdAt: tab === "waiting" ? "asc" : "desc" },
+          where: { status: tab === "waiting" ? "PENDING" : tab === "rejected" ? "REJECTED" : undefined, organisation: orgWhere, createdAt: created },
+          // Newest first everywhere.
+          orderBy: { createdAt: "desc" },
           include: { grades: { include: { grade: true } }, organisation: { include: { owner: true } } },
         })
       : Promise.resolve([]),
     tab !== "waiting" && tab !== "rejected"
       ? db.licence.findMany({
           where: { organisation: orgWhere },
-          orderBy: { endsAt: tab === "expiring" ? "asc" : "desc" },
+          // Expiring soon lists the soonest end first; every other tab shows the newest grant first.
+          orderBy: tab === "expiring" ? { endsAt: "asc" } : { createdAt: "desc" },
           include: { grade: true, organisation: { include: { owner: true } } },
         })
       : Promise.resolve([]),
@@ -59,6 +65,7 @@ export default async function Page({ searchParams }: PageProps<"/superadmin/lice
 
   const filteredLicences = licences.filter((l) => {
     const s = licenceState(l, now);
+    if (created && !((!range.gte || l.createdAt >= range.gte) && (!range.lt || l.createdAt < range.lt))) return false;
     if (tab === "active") return s === "ACTIVE" || s === "EXPIRING";
     if (tab === "expiring") return s === "EXPIRING";
     if (tab === "expired") return s === "EXPIRED";
@@ -78,15 +85,20 @@ export default async function Page({ searchParams }: PageProps<"/superadmin/lice
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <nav className="flex flex-wrap gap-1 rounded-lg bg-card p-1 text-sm font-semibold">
           {TABS.map((t) => (
-            <Link key={t.key} href={`?tab=${t.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className={`rounded-md px-3 py-1.5 ${tab === t.key ? "bg-bg shadow-sm" : "text-mut"}`}>
+            <Link key={t.key} href={`?${new URLSearchParams(Object.entries({ tab: t.key, q, from: range.from, to: range.to }).filter(([, v]) => v))}`} className={`rounded-md px-3 py-1.5 ${tab === t.key ? "bg-bg shadow-sm" : "text-mut"}`}>
               {t.label}
             </Link>
           ))}
         </nav>
-        <form className="ml-auto flex gap-2">
+        <form className="ml-auto flex flex-wrap items-end gap-2">
           <input type="hidden" name="tab" value={tab} />
-          <input name="q" defaultValue={q} className="input w-64" placeholder="Name, email or place" />
-          <button className="btn-ghost">Search</button>
+          <div>
+            <label className="label" htmlFor="f-q">Search</label>
+            <input id="f-q" name="q" defaultValue={q} className="input w-56" placeholder="Name, email or place" />
+          </div>
+          <DateRangeFields from={range.from} to={range.to} label={tab === "waiting" || tab === "rejected" ? "Requested" : "Requested or granted"} />
+          <button className="btn-primary">Apply</button>
+          {(q || range.from || range.to) && <Link href={`?tab=${tab}`} className="btn-ghost">Clear</Link>}
         </form>
       </div>
 
@@ -103,7 +115,7 @@ export default async function Page({ searchParams }: PageProps<"/superadmin/lice
               </div>
               <div className="text-sm">
                 <p><b>{r.grades.map((g) => g.grade.name).join(", ")}</b> for {r.durationMonths} month{r.durationMonths > 1 ? "s" : ""}</p>
-                <p className="text-mut">Requested {formatDate(r.createdAt)}</p>
+                <p className="text-mut">Requested {formatDateTime(r.createdAt)}</p>
               </div>
               <div className="ml-auto">
                 {r.status === "PENDING" ? (
@@ -123,7 +135,7 @@ export default async function Page({ searchParams }: PageProps<"/superadmin/lice
         <div className="overflow-x-auto rounded-xl border border-line">
           <table className="w-full text-sm">
             <thead className="bg-card text-left text-mut">
-              <tr><th className="p-3">Account</th><th className="p-3">Grade</th><th className="p-3">Status</th><th className="p-3">Starts</th><th className="p-3">Ends</th><th className="p-3"></th></tr>
+              <tr><th className="p-3">Account</th><th className="p-3">Grade</th><th className="p-3">Status</th><th className="p-3">Granted</th><th className="p-3">Starts</th><th className="p-3">Ends</th><th className="p-3"></th></tr>
             </thead>
             <tbody>
               {filteredLicences.map((l) => {
@@ -141,6 +153,7 @@ export default async function Page({ searchParams }: PageProps<"/superadmin/lice
                       </span>
                       {s === "CANCELLED" && l.cancelReason && <p className="mt-1 text-mut">{l.cancelReason}</p>}
                     </td>
+                    <td className="p-3">{formatDate(l.createdAt)}</td>
                     <td className="p-3">{formatDate(l.startsAt)}</td>
                     <td className="p-3">{formatDate(l.endsAt)}</td>
                     <td className="p-3">

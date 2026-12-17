@@ -18,7 +18,7 @@ export default async function Page() {
   const [teachers, sections, subjects] = await Promise.all([
     db.user.findMany({
       where: { organisationId: org.id, role: "TEACHER", NOT: { id: org.ownerId } },
-      orderBy: { name: "asc" },
+      orderBy: { createdAt: "desc" },
       include: {
         teacherSections: { include: { section: { include: { grade: true } } } },
         teacherSubjects: { include: { subject: { include: { grade: true } } } },

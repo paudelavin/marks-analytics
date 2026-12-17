@@ -24,7 +24,7 @@ export async function ClassesView({ organisationId, isSchool, gradeParam, sectio
   });
   const section = sections.find((s) => s.id === sectionParam) ?? sections[0];
   const students = section
-    ? await db.student.findMany({ where: { sectionId: section.id }, include: { user: true }, orderBy: { createdAt: "asc" } })
+    ? await db.student.findMany({ where: { sectionId: section.id }, include: { user: true }, orderBy: { createdAt: "desc" } })
     : [];
   students.sort((a, b) => a.rollNo.localeCompare(b.rollNo, undefined, { numeric: true }));
   const ro = !grade.active;

@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { formatDate, licenceState } from "@/lib/licences";
+import { rangeWhere, type DateRange } from "@/lib/date-range";
+import { DateRangeFields } from "@/components/date-range-fields";
 
 /** Schools or independent teachers, with search, licence summary and a View button. */
-export async function AccountsList({ type, q }: { type: "SCHOOL" | "INDEPENDENT"; q: string }) {
+export async function AccountsList({ type, q, range }: { type: "SCHOOL" | "INDEPENDENT"; q: string; range: DateRange }) {
   const orgs = await db.organisation.findMany({
     where: {
       type,
+      createdAt: rangeWhere(range),
       ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { place: { contains: q, mode: "insensitive" } }, { owner: { email: { contains: q, mode: "insensitive" } } }] } : {}),
     },
     orderBy: { createdAt: "desc" },
@@ -26,13 +29,18 @@ export async function AccountsList({ type, q }: { type: "SCHOOL" | "INDEPENDENT"
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-2xl font-bold">{type === "SCHOOL" ? "Schools" : "Independent teachers"} <span className="text-base font-normal text-mut">{orgs.length}</span></h1>
-        <form className="flex gap-2">
-          <input name="q" defaultValue={q} className="input w-64" placeholder="Name, email or place" />
-          <button className="btn-ghost">Search</button>
+        <form className="flex flex-wrap items-end gap-2">
+          <div>
+            <label className="label" htmlFor="f-q">Search</label>
+            <input id="f-q" name="q" defaultValue={q} className="input w-56" placeholder="Name, email or place" />
+          </div>
+          <DateRangeFields from={range.from} to={range.to} label="Joined" />
+          <button className="btn-primary">Apply</button>
+          {(q || range.from || range.to) && <Link href="?" className="btn-ghost">Clear</Link>}
         </form>
       </div>
       {orgs.length === 0 ? (
-        <p className="card p-8 text-center text-mut">No accounts{q ? ` for "${q}"` : ""} yet.</p>
+        <p className="card p-8 text-center text-mut">No accounts{q || range.from || range.to ? " match these filters" : " yet"}.</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-line">
           <table className="w-full text-sm">
