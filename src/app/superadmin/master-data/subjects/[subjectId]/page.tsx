@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { Breadcrumb } from "../../breadcrumb";
-import { ItemCards } from "../../item-cards";
+import { ItemList } from "../../item-list";
 import { TagSwitches } from "./tag-switches";
 
 const TABS = [
@@ -13,18 +13,19 @@ const TABS = [
 
 export default async function Page({ params, searchParams }: PageProps<"/superadmin/master-data/subjects/[subjectId]">) {
   const { subjectId } = await params;
-  const { tab: rawTab } = await searchParams;
+  const { tab: rawTab, ch } = await searchParams;
 
   const subject = await db.subject.findUnique({
     where: { id: subjectId },
     include: {
       grade: true,
-      chapters: { orderBy: { sortOrder: "asc" }, include: { _count: { select: { subchapters: true } } } },
+      chapters: { orderBy: { sortOrder: "asc" }, include: { subchapters: { orderBy: { sortOrder: "asc" } } } },
       demands: { orderBy: { sortOrder: "asc" } },
       questionTypes: { orderBy: { sortOrder: "asc" } },
     },
   });
   if (!subject) notFound();
+  const chapter = subject.chapters.find((c) => c.id === ch) ?? subject.chapters[0];
   const tab = TABS.find((t) => t.key === rawTab)?.key ?? "chapters";
 
   return (
@@ -54,36 +55,61 @@ export default async function Page({ params, searchParams }: PageProps<"/superad
       </div>
 
       {tab === "chapters" && (
-        <ItemCards
-          kind="chapter"
-          label="chapter"
-          parentId={subject.id}
-          emptyText="No chapters yet."
-          items={subject.chapters.map((c) => ({
-            id: c.id,
-            name: c.name,
-            href: `/superadmin/master-data/chapters/${c.id}`,
-            meta: `${c._count.subchapters} subchapters`,
-          }))}
-        />
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+          <ItemList
+            kind="chapter"
+            label="chapter"
+            plural="chapters"
+            parentId={subject.id}
+            emptyText="No chapters yet."
+            items={subject.chapters.map((c) => ({
+              id: c.id,
+              name: c.name,
+              meta: `${c.subchapters.length} subchapter${c.subchapters.length === 1 ? "" : "s"}`,
+              href: `?tab=chapters&ch=${c.id}`,
+              active: c.id === chapter?.id,
+            }))}
+          />
+          {chapter ? (
+            <ItemList
+              key={chapter.id}
+              kind="subchapter"
+              label="subchapter"
+              plural="subchapters"
+              parentId={chapter.id}
+              title={chapter.name}
+              subtitle="Subchapters (optional)"
+              emptyText="No subchapters in this chapter. They are optional."
+              items={chapter.subchapters.map((x) => ({ id: x.id, name: x.name }))}
+            />
+          ) : (
+            <div className="grid place-items-center rounded-xl border border-dashed border-line p-8 text-sm text-mut">Add a chapter, then pick it to manage its subchapters.</div>
+          )}
+        </div>
       )}
       {tab === "demands" && (
-        <ItemCards
-          kind="demand"
-          label="demand"
-          parentId={subject.id}
-          emptyText="No demands yet. Demands are the skills a question asks for, such as calculation or explanation."
-          items={subject.demands.map((d) => ({ id: d.id, name: d.name }))}
-        />
+        <div className="max-w-3xl">
+          <ItemList
+            kind="demand"
+            label="demand"
+            plural="demands"
+            parentId={subject.id}
+            emptyText="No demands yet. Demands are the skills a question asks for, such as calculation or explanation."
+            items={subject.demands.map((d) => ({ id: d.id, name: d.name }))}
+          />
+        </div>
       )}
       {tab === "types" && (
-        <ItemCards
-          kind="questionType"
-          label="question type"
-          parentId={subject.id}
-          emptyText="No question types yet, such as very short answer or long answer."
-          items={subject.questionTypes.map((t) => ({ id: t.id, name: t.name }))}
-        />
+        <div className="max-w-3xl">
+          <ItemList
+            kind="questionType"
+            label="question type"
+            plural="question types"
+            parentId={subject.id}
+            emptyText="No question types yet, such as very short answer or long answer."
+            items={subject.questionTypes.map((t) => ({ id: t.id, name: t.name }))}
+          />
+        </div>
       )}
     </div>
   );
