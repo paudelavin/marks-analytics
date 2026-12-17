@@ -4,7 +4,6 @@ import type { ReportData } from "@/lib/report";
 import { StudentPublishBar, BulkPublishBar } from "@/app/teacher/reports/publish-controls";
 import { BandGuide } from "./parts";
 import { CompareSections, GroupReport, StudentReport } from "./reports";
-import { StudentPicker } from "./student-picker";
 
 /**
  * The full report area of one exam: a Student tab, one tab per section and, when the exam
@@ -49,39 +48,69 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
 
   let body: React.ReactNode;
   if (cur === "student") {
-    const shown = data.students.filter((s) => !pub || (pub === "published" ? !!data.publications[s.id] : !data.publications[s.id] && !data.absent.includes(s.id)));
-    const st = data.students.find((s) => s.id === studentId) ?? shown[0] ?? data.students[0];
-    const rec = data.publications[st.id];
+    const isPub = (id: string) => !!data.publications[id];
+    const isAbsent = (id: string) => data.absent.includes(id);
+    const shown = data.students.filter((s) => !pub || (pub === "published" ? isPub(s.id) : !isPub(s.id) && !isAbsent(s.id)));
+    // A report shows only for a student picked from the list currently shown.
+    const st = shown.find((s) => s.id === studentId);
+    const rec = st ? data.publications[st.id] : undefined;
+    const counts = {
+      "": data.students.length,
+      published: data.students.filter((s) => isPub(s.id)).length,
+      unpublished: data.students.filter((s) => !isPub(s.id) && !isAbsent(s.id)).length,
+    };
     body = (
       <>
-        <div className="mt-4 flex flex-wrap gap-1 text-sm">
-          {[["", "All students"], ["published", "Published"], ["unpublished", "Not published"]].map(([v, l]) => (
-            <Link key={v} href={href("student", undefined, v)} scroll={false} className={`rounded-full border px-3 py-1 font-semibold ${pub === v ? "border-pri bg-pri text-white" : "border-line text-mut hover:text-ink"}`}>{l}</Link>
+        <div className="mt-4 flex flex-wrap gap-1 rounded-lg border border-line bg-card p-1 text-sm sm:w-fit" role="tablist" aria-label="Filter by report status">
+          {([["", "All students"], ["published", "Published"], ["unpublished", "Not published"]] as const).map(([v, l]) => (
+            <Link key={v} href={href("student", undefined, v)} scroll={false} role="tab" aria-selected={pub === v}
+              className={`rounded-md px-3 py-1.5 font-semibold ${pub === v ? "bg-bg text-pri shadow-sm" : "text-mut hover:text-ink"}`}>{l} ({counts[v]})</Link>
           ))}
         </div>
-        <StudentPicker
-          value={st.id}
-          options={(shown.some((s) => s.id === st.id) ? shown : [st, ...shown]).map((s) => ({
-            id: s.id,
-            label: `${s.name} · Section ${s.section}${data.absent.includes(s.id) ? " · absent" : data.publications[s.id] ? " · published" : ""}`,
-            href: studentHref(s.id),
-          }))}
-        />
-        {!data.absent.includes(st.id) && (who === "teacher" ? (
-          <StudentPublishBar
-            examId={exam.id}
-            studentId={st.id}
-            firstName={st.name.split(" ")[0]}
-            published={rec ? formatDate(rec.publishedAt) : null}
-            note={rec?.note ?? null}
-            ready={data.complete.includes(st.id)}
-          />
+        {shown.length === 0 ? (
+          <p className="card mt-4 p-6 text-center text-sm text-mut">No data to show. {pub === "published" ? "No report has been published yet." : pub === "unpublished" ? "Every report here is published." : "No students sit this exam."}</p>
         ) : (
-          <p className={`mt-4 rounded-xl border px-4 py-3 text-sm ${rec ? "border-b4/40 bg-b4/10" : "border-line bg-card"}`}>
-            {rec ? <><b>Published</b> to the student on {formatDate(rec.publishedAt)}{rec.note ? ", with a teacher note" : ""}.</> : <><b>Not published yet.</b> Only the teacher and school admin can see this report.</>}
-          </p>
-        ))}
-        <StudentReport data={data} studentId={st.id} who={who} />
+          <>
+            <div className="mt-3 flex flex-wrap gap-2" aria-label="Students">
+              {shown.map((s) => {
+                const tone = isAbsent(s.id) ? "border-b0/50 bg-b0/10 text-b0" : isPub(s.id) ? "border-b4/50 bg-b4/10 text-b4" : "border-acc/50 bg-acc/10 text-acc";
+                const on = st?.id === s.id;
+                return (
+                  <Link key={s.id} href={studentHref(s.id)} scroll={false} aria-current={on ? "true" : undefined}
+                    className={`rounded-lg border px-3 py-1.5 text-sm ${tone} ${on ? "ring-2 ring-pri ring-offset-1" : "hover:opacity-80"}`}>
+                    <b>{s.name}</b> <small>· Sec {s.section} · {isAbsent(s.id) ? "Absent" : isPub(s.id) ? "Published" : "Not published"}</small>
+                  </Link>
+                );
+              })}
+            </div>
+            <p className="mt-2 flex flex-wrap gap-4 text-xs text-mut">
+              <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-b4" />Published</span>
+              <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-acc" />Not published</span>
+              <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-b0" />Absent</span>
+            </p>
+            {!st ? (
+              <p className="card mt-4 p-6 text-center text-sm text-mut">Select a student above to see their report.</p>
+            ) : (
+              <>
+                {!isAbsent(st.id) && (who === "teacher" ? (
+                  <StudentPublishBar
+                    examId={exam.id}
+                    studentId={st.id}
+                    firstName={st.name.split(" ")[0]}
+                    published={rec ? formatDate(rec.publishedAt) : null}
+                    note={rec?.note ?? null}
+                    ready={data.complete.includes(st.id)}
+                  />
+                ) : (
+                  <p className={`mt-4 rounded-xl border px-4 py-3 text-sm ${rec ? "border-b4/40 bg-b4/10" : "border-acc/40 bg-acc/10"}`}>
+                    {rec ? <><b>Published</b> to the student on {formatDate(rec.publishedAt)}{rec.note ? ", with a teacher note" : ""}.</> : <><b>Not published yet.</b> Only the teacher and school admin can see this report.</>}
+                  </p>
+                ))}
+                <StudentReport data={data} studentId={st.id} who={who} />
+              </>
+            )}
+          </>
+        )}
       </>
     );
   } else if (cur === "all") {

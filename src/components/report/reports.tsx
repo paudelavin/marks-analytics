@@ -140,17 +140,29 @@ export function GroupReport({ data, sectionIds, label, studentHref, publish, pub
   const { exam, questions, marks } = data;
   const inGroup = data.students.filter((s) => sectionIds.includes(s.sectionId));
   const absent = inGroup.filter((s) => data.absent.includes(s.id));
-  const present = inGroup.filter((s) => !data.absent.includes(s.id));
-  if (!present.length) return <p className="card mt-4 p-5 text-sm">Every student here is marked absent, or no marks are entered yet.</p>;
+  const sat = inGroup.filter((s) => !data.absent.includes(s.id));
+  // The report-status filter narrows the whole report, not just the table.
+  const present = sat.filter((s) => !pub || (pub === "published") === !!data.publications[s.id]);
+  const pubNav = pubHref && (
+    <nav className="mt-4 flex w-fit gap-1 rounded-lg border border-line bg-card p-1 text-sm" aria-label="Filter by report status">
+      {[["", `All students (${sat.length})`], ["published", `Published (${sat.filter((s) => data.publications[s.id]).length})`], ["unpublished", `Not published (${sat.filter((s) => !data.publications[s.id]).length})`]].map(([v, l]) => (
+        <Link key={v} href={pubHref(v)} scroll={false} aria-current={pub === v ? "page" : undefined}
+          className={`rounded-md px-3 py-1.5 font-semibold ${pub === v ? "bg-bg text-pri shadow-sm" : "text-mut hover:text-ink"}`}>{l}</Link>
+      ))}
+    </nav>
+  );
+  if (!sat.length) return <p className="card mt-4 p-5 text-sm">Every student here is marked absent, or no marks are entered yet.</p>;
+  if (!present.length) return <>{pubNav}{publish}<p className="card mt-4 p-6 text-center text-sm text-mut">No data to show. {pub === "published" ? "No report here has been published yet." : "Every report here is published."}</p></>;
   const ids = present.map((s) => s.id);
   const avg = agg(marks, ids, questions);
   const rows = present.map((s) => ({ s, a: agg(marks, [s.id], questions) })).sort((x, y) => y.a.p - x.a.p);
 
   return (
     <div>
+      {pubNav}
       <ReportHead
         b={avg.band}
-        title={`${exam.grade} · ${label}`}
+        title={`${exam.grade} · ${label}${pub ? (pub === "published" ? " · published reports" : " · not published") : ""}`}
         lines={<>{exam.school && <><b className="text-ink">{exam.school}</b><br /></>}{exam.subject} · {exam.title} · Teacher: {exam.teacher}<br />{present.length} students{absent.length > 0 && ` · ${absent.length} absent (${absent.map((s) => s.name).join(", ")})`}</>}
         score={pct(avg.p)}
         sub={`avg ${fmt(avg.o)} / ${fmt(avg.f)}`}
@@ -160,30 +172,20 @@ export function GroupReport({ data, sectionIds, label, studentHref, publish, pub
       </ReportHead>
       {publish}
 
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <H3>Students</H3>
-        {pubHref && (
-          <nav className="mb-2 flex gap-1 rounded-lg border border-line bg-card p-1 text-sm" aria-label="Filter by report status">
-            {[["", `All (${rows.length})`], ["published", `Published (${rows.filter((r) => data.publications[r.s.id]).length})`], ["unpublished", `Not published (${rows.filter((r) => !data.publications[r.s.id]).length})`]].map(([v, l]) => (
-              <Link key={v} href={pubHref(v)} scroll={false} aria-current={pub === v ? "page" : undefined}
-                className={`rounded-md px-3 py-1 font-semibold ${pub === v ? "bg-bg text-pri shadow-sm" : "text-mut hover:text-ink"}`}>{l}</Link>
-            ))}
-          </nav>
-        )}
-      </div>
+      <H3>Students</H3>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[600px] text-sm">
           <thead className="text-left text-mut"><tr><th className="py-2">Rank</th><th>Student</th><th>Section</th><th className="text-right">Score</th><th className="text-right">%</th><th className="pl-4">Band</th><th>Report</th></tr></thead>
           <tbody>
-            {rows.map((r, i) => ({ r, i })).filter(({ r }) => !pub || (pub === "published") === !!data.publications[r.s.id]).map(({ r, i }) => (
+            {rows.map((r, i) => (
               <tr key={r.s.id} className="border-t border-line">
                 <td className="py-2">{i + 1}</td>
-                <td><Link href={studentHref(r.s.id)} className="font-semibold text-pri hover:underline">{r.s.name}</Link></td>
+                <td><Link href={studentHref(r.s.id)} className={`font-semibold hover:underline ${data.publications[r.s.id] ? "text-b4" : "text-acc"}`}>{r.s.name}</Link></td>
                 <td>{r.s.section}</td>
                 <td className="text-right">{fmt(r.a.o)} / {fmt(r.a.f)}</td>
                 <td className="text-right">{pct(r.a.p)}</td>
                 <td className="pl-4"><BandPill b={r.a.band} short /></td>
-                <td>{data.publications[r.s.id] ? <small className="font-bold text-b4">Published</small> : <small className="text-mut">Not published</small>}</td>
+                <td>{data.publications[r.s.id] ? <small className="font-bold text-b4">Published</small> : <small className="font-bold text-acc">Not published</small>}</td>
               </tr>
             ))}
           </tbody>
