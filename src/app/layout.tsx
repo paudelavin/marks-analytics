@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Marks Based Analytics",
+  title: "Marks Analytics",
   description: "Question-level marks analysis and diagnostic reports for schools in Nepal",
 };
 

@@ -1,4 +1,4 @@
-# Marks Based Analytics
+# Marks Analytics
 
 A role-based web app for schools in Nepal. Teachers enter marks per question, and the
 app turns them into diagnostic reports per student, section and class (CDC-aligned bands,

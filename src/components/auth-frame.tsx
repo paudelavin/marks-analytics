@@ -10,7 +10,7 @@ export function AuthFrame({ tab, children }: { tab: "login" | "signup"; children
         <img src="/logo-full.png" alt="Marks Analytics" className="mb-8 h-40 w-fit rounded-2xl bg-white object-contain p-4 shadow-lg" />
         <h1 className="text-3xl font-bold">Marks that explain themselves</h1>
         <p className="mt-3 max-w-md text-white/80">
-          Teachers enter marks question by question. Marks Based Analytics turns them into CDC-aligned reports for every student, section and class.
+          Teachers enter marks question by question. Marks Analytics turns them into CDC-aligned reports for every student, section and class.
         </p>
         <ul className="mt-6 space-y-2 text-white/90">
           <li>✓ Bloom-level, chapter and demand analysis</li>

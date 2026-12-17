@@ -89,7 +89,7 @@ export function LetterHead({ issuer, kind, np, exam, date }: { issuer: string; k
   return (
     <section data-pdf-block className="flex items-start gap-4 border-b-2 border-pri pb-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-mark.png" alt="Marks Based Analytics" className="h-12 w-14 shrink-0 object-contain" />
+      <img src="/logo-mark.png" alt="Marks Analytics" className="h-12 w-14 shrink-0 object-contain" />
       <div className="min-w-0 flex-1">
         <p className="text-xl font-extrabold leading-tight text-pri">{issuer}</p>
         <p className="text-sm font-semibold">{kind} <span className="font-normal text-mut">{np}</span></p>
@@ -105,7 +105,7 @@ export function LetterHead({ issuer, kind, np, exam, date }: { issuer: string; k
 export function PaperFooter({ generated }: { generated: string }) {
   return (
     <section data-pdf-block className="mt-6 flex justify-between border-t border-line pt-2 text-[11px] text-mut">
-      <span>Marks Based Analytics · CDC Nepal aligned bands</span>
+      <span>Marks Analytics · CDC Nepal aligned bands</span>
       <span>Generated {generated}</span>
     </section>
   );
