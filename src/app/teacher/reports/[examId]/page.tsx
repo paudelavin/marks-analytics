@@ -18,7 +18,7 @@ export default async function Page({ params, searchParams }: PageProps<"/teacher
       <div>
         <Link href="/teacher/reports" className="text-sm text-pri">← All reports</Link>
         <h1 className="text-2xl font-bold">{exam.title}</h1>
-        <p className="text-sm text-mut">{exam.grade} · {exam.subject} · Section {exam.sections.map((x) => x.name).join(", ")}{exam.examDate && ` · ${formatDate(exam.examDate)}`}</p>
+        <p className="text-sm text-mut">{exam.school && `${exam.school} · `}{exam.grade} · {exam.subject} · Section {exam.sections.map((x) => x.name).join(", ")}{exam.examDate && ` · ${formatDate(exam.examDate)}`}</p>
       </div>
       <PaperDropdown examId={examId} mime={exam.paperMimeType} name={exam.paperFileName} />
       <ExamReport data={data} tab={typeof tab === "string" ? tab : undefined} studentId={typeof s === "string" ? s : undefined} base={`/teacher/reports/${examId}`} who="teacher" pub={typeof pub === "string" ? pub : ""} />

@@ -60,6 +60,7 @@ export async function requireOwnExam(examId: string) {
     include: {
       grade: true,
       subject: true,
+      organisation: { select: { name: true, type: true } },
       sections: { include: { section: true } },
       questions: { include: { demands: true }, orderBy: { sortOrder: "asc" } },
       _count: { select: { students: true, marks: true } },

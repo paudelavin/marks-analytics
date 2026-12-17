@@ -11,6 +11,7 @@ export async function loadReport(examId: string) {
       grade: true,
       subject: true,
       createdBy: { select: { name: true } },
+      organisation: { select: { name: true, type: true } },
       sections: { include: { section: true } },
       questions: {
         include: { chapter: true, subchapter: true, questionType: true, demands: { include: { demand: true } } },
@@ -75,6 +76,8 @@ export async function loadReport(examId: string) {
       teacher: exam.createdBy.name,
       createdById: exam.createdById,
       organisationId: exam.organisationId,
+      /** The school's name, for exams of a school (null for an independent teacher). */
+      school: exam.organisation.type === "SCHOOL" ? exam.organisation.name : null,
       paperMimeType: exam.paperMimeType,
       paperFileName: exam.paperFileName,
       sections: exam.sections.map((s) => ({ id: s.section.id, name: s.section.name })).sort((a, b) => a.name.localeCompare(b.name)),

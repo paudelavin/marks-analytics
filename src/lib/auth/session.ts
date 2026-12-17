@@ -44,6 +44,8 @@ export type CurrentUser = {
   email: string;
   role: "SUPERADMIN" | "SCHOOL" | "TEACHER" | "STUDENT";
   organisationId: string | null;
+  /** The school this user belongs to (null for the superadmin and for independent teachers and their students). */
+  schoolName: string | null;
   mustChangePassword: boolean;
 };
 
@@ -63,11 +65,13 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
           organisationId: true,
           isActive: true,
           mustChangePassword: true,
+          organisation: { select: { name: true, type: true } },
         },
       },
     },
   });
   if (!session || session.expiresAt < new Date() || !session.user.isActive) return null;
-  const { id, name, email, role, organisationId, mustChangePassword } = session.user;
-  return { id, name, email, role, organisationId, mustChangePassword };
+  const { id, name, email, role, organisationId, mustChangePassword, organisation } = session.user;
+  const schoolName = organisation?.type === "SCHOOL" ? organisation.name : null;
+  return { id, name, email, role, organisationId, schoolName, mustChangePassword };
 });

@@ -18,6 +18,7 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
   const ids = [st.id];
   const lines = (
     <>
+      {exam.school && <><b className="text-ink">{exam.school}</b><br /></>}
       ID: {st.code} | Roll: {st.rollNo}<br />
       {exam.grade} · Section {st.section} · {exam.subject}<br />
       {exam.title}{exam.examDate && ` · ${formatDate(exam.examDate)}`}<br />
@@ -150,7 +151,7 @@ export function GroupReport({ data, sectionIds, label, studentHref, publish, pub
       <ReportHead
         b={avg.band}
         title={`${exam.grade} · ${label}`}
-        lines={<>{exam.subject} · {exam.title} · {present.length} students{absent.length > 0 && ` · ${absent.length} absent (${absent.map((s) => s.name).join(", ")})`}</>}
+        lines={<>{exam.school && <><b className="text-ink">{exam.school}</b><br /></>}{exam.subject} · {exam.title} · Teacher: {exam.teacher}<br />{present.length} students{absent.length > 0 && ` · ${absent.length} absent (${absent.map((s) => s.name).join(", ")})`}</>}
         score={pct(avg.p)}
         sub={`avg ${fmt(avg.o)} / ${fmt(avg.f)}`}
       >

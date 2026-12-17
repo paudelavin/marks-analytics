@@ -25,7 +25,7 @@ export function AppShell({ user, nav, children }: { user: CurrentUser; nav: NavI
             {user.role !== "STUDENT" && <NotificationBell userId={user.id} />}
             <span className="text-right leading-tight">
               <span className="block font-semibold">{user.name}</span>
-              <span className="block text-white/70">{ROLE_LABEL[user.role]}</span>
+              <span className="block text-white/70">{ROLE_LABEL[user.role]}{user.schoolName && user.role !== "SCHOOL" && ` · ${user.schoolName}`}</span>
             </span>
             <form action={logout}>
               <button className="rounded-lg border border-white/30 px-3 py-1.5 font-semibold hover:bg-white/10">Log out</button>
