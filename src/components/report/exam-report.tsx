@@ -39,11 +39,13 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
   const examLine = `${exam.title} · ${exam.subject} · ${exam.grade}`;
   const examDate = exam.examDate ? formatDate(exam.examDate) : "";
   const paper = (name: string, kind: string, np: string, inner: React.ReactNode) => (
-    <ReportPaper fileName={`${name} - ${exam.title} - ${exam.subject}`}>
-      <LetterHead issuer={issuer} kind={kind} np={np} exam={examLine} date={examDate} />
+    <ReportPaper
+      fileName={`${name} - ${exam.title} - ${exam.subject}`}
+      head={<LetterHead issuer={issuer} kind={kind} np={np} exam={examLine} date={examDate} />}
+      foot={<PaperFooter generated={formatDateTime(new Date())} />}
+    >
       {inner}
       <BandGuide />
-      <PaperFooter generated={formatDateTime(new Date())} />
     </ReportPaper>
   );
   let body: React.ReactNode;

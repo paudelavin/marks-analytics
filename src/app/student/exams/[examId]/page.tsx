@@ -32,11 +32,13 @@ export default async function Page({ params }: PageProps<"/student/exams/[examId
       {pub ? (
         <>
           <p className="rounded-xl border border-b4/40 bg-b4/10 px-4 py-3 text-sm"><b>Report published</b> on {formatDate(pub.publishedAt)}.</p>
-          <ReportPaper fileName={`${user.name} - ${exam.title} - ${exam.subject}`}>
-            <LetterHead issuer={exam.school ?? exam.teacher} kind="Student report card" np="विद्यार्थी प्रतिवेदन" exam={`${exam.title} · ${exam.subject} · ${exam.grade}`} date={exam.examDate ? formatDate(exam.examDate) : ""} />
+          <ReportPaper
+            fileName={`${user.name} - ${exam.title} - ${exam.subject}`}
+            head={<LetterHead issuer={exam.school ?? exam.teacher} kind="Student report card" np="विद्यार्थी प्रतिवेदन" exam={`${exam.title} · ${exam.subject} · ${exam.grade}`} date={exam.examDate ? formatDate(exam.examDate) : ""} />}
+            foot={<PaperFooter generated={formatDateTime(new Date())} />}
+          >
             <StudentReport data={data} studentId={student.id} who="student" />
             <BandGuide />
-            <PaperFooter generated={formatDateTime(new Date())} />
           </ReportPaper>
         </>
       ) : absent ? (

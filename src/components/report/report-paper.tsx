@@ -3,12 +3,12 @@
 import { useRef, useState } from "react";
 
 /**
- * A report laid out as an A4 sheet, with a "Download PDF" button.
+ * A report with a "Download PDF" button. The web view is unchanged; the PDF uses an A4 sheet.
  * The PDF is made in the browser: each block marked data-pdf-block is drawn as an
  * image and placed on A4 pages in order, starting a new page when a block won't fit
  * (a block taller than a page is split across pages).
  */
-export function ReportPaper({ fileName, children }: { fileName: string; children: React.ReactNode }) {
+export function ReportPaper({ fileName, head, foot, children }: { fileName: string; head: React.ReactNode; foot: React.ReactNode; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,9 +72,14 @@ export function ReportPaper({ fileName, children }: { fileName: string; children
           {busy ? "Making PDF…" : "Download PDF (A4)"}
         </button>
       </div>
-      <div className="overflow-x-auto rounded-2xl bg-card p-3 sm:p-6">
-        <div ref={ref} className="report-paper mx-auto w-full max-w-[210mm] space-y-1 bg-white px-[8mm] py-[10mm] text-[13px] shadow-lg ring-1 ring-black/5 sm:px-[12mm]">
+      {/* On screen: the normal web layout. */}
+      {children}
+      {/* For the PDF only: the same report on an A4 sheet with letterhead and footer, kept off screen. */}
+      <div aria-hidden="true" inert className="pointer-events-none fixed top-0 -left-[10000px]">
+        <div ref={ref} className="report-paper w-[210mm] space-y-1 bg-white px-[12mm] py-[10mm] text-[13px]">
+          {head}
           {children}
+          {foot}
         </div>
       </div>
     </div>
