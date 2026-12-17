@@ -1,5 +1,6 @@
 // Fills a fresh database with the prototype's master data and a few demo logins.
-// Run with: pnpm db:seed   (safe to run twice; existing rows are kept)
+// Run with: pnpm db:seed   (safe to run twice; existing rows are kept).
+// On Vercel it runs on every deploy, so it only ever adds what is missing.
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -109,9 +110,19 @@ async function upsertUser(email: string, name: string, role: "SUPERADMIN" | "SCH
   return db.user.create({ data: { email, name, role, organisationId, passwordHash: await bcrypt.hash(password, 12) } });
 }
 
+async function seedSuperadmin() {
+  const email = process.env.SEED_SUPERADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.SEED_SUPERADMIN_PASSWORD;
+  if (!email || !password) {
+    console.log("No SEED_SUPERADMIN_EMAIL / SEED_SUPERADMIN_PASSWORD set; skipping superadmin.");
+    return;
+  }
+  if (password.length < 10) throw new Error("SEED_SUPERADMIN_PASSWORD must be at least 10 characters.");
+  await upsertUser(email, "Platform Superadmin", "SUPERADMIN", password);
+}
+
 async function seedDemoAccounts() {
   const demoPassword = process.env.SEED_DEMO_PASSWORD ?? "demo1234";
-  await upsertUser(process.env.SEED_SUPERADMIN_EMAIL ?? "superadmin@demo.np", "Platform Superadmin", "SUPERADMIN", process.env.SEED_SUPERADMIN_PASSWORD ?? demoPassword);
 
   // One demo school with a section, a teacher and a student, to try each role's login.
   const owner = await upsertUser("school@demo.np", "Janajyoti Secondary School", "SCHOOL", demoPassword);
@@ -143,7 +154,9 @@ async function seedDemoAccounts() {
 
 async function main() {
   await seedMasterData();
-  await seedDemoAccounts();
+  await seedSuperadmin();
+  // Demo school, teacher and student: only when asked for (never on the live site).
+  if (process.env.SEED_DEMO_ACCOUNTS === "true") await seedDemoAccounts();
   console.log("Seed complete.");
 }
 

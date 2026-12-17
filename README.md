@@ -29,7 +29,7 @@ pnpm db:seed                  # master data + demo logins
 pnpm dev                      # http://localhost:3000
 ```
 
-Demo logins (password `demo1234` unless you changed `SEED_DEMO_PASSWORD`):
+Demo logins, created when `SEED_DEMO_ACCOUNTS="true"` (password `demo1234` unless you changed `SEED_DEMO_PASSWORD`; the superadmin uses `SEED_SUPERADMIN_PASSWORD`):
 
 | Role | Email |
 | --- | --- |
@@ -37,6 +37,14 @@ Demo logins (password `demo1234` unless you changed `SEED_DEMO_PASSWORD`):
 | School admin | school@demo.np |
 | Teacher | teacher@demo.np |
 | Student | student@demo.np |
+
+## Deploying on Vercel
+
+1. Import this repo as a new Vercel project (framework: Next.js; no settings to change).
+2. In the project's **Storage** tab, connect a **Neon** Postgres database. It adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
+3. In **Settings › Environment Variables**, add `SEED_SUPERADMIN_EMAIL` and `SEED_SUPERADMIN_PASSWORD` (10+ characters). Don't set `SEED_DEMO_ACCOUNTS` on the live site.
+4. Deploy. The `vercel-build` script runs the migrations and the seed, then builds.
+5. In **Settings › Domains**, add the subdomain (for example `marks.abeenpoudel.com.np`).
 
 ## Where things are
 
