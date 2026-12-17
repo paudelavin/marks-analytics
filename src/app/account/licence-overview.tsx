@@ -11,13 +11,15 @@ const STATE_LABEL: Record<LicenceState, { text: string; cls: string }> = {
 
 /** Overview of an organisation's grade licences, with the Request licence button. Used by schools and independent teachers. */
 export async function LicenceOverview({ organisationId, orgName, welcome }: { organisationId: string; orgName: string; welcome?: boolean }) {
-  const overview = await gradeLicenceOverview(organisationId);
-  const requests = await db.licenceRequest.findMany({
-    where: { organisationId },
-    orderBy: { createdAt: "desc" },
-    take: 10,
-    include: { grades: { include: { grade: true } } },
-  });
+  const [overview, requests] = await Promise.all([
+    gradeLicenceOverview(organisationId),
+    db.licenceRequest.findMany({
+      where: { organisationId },
+      orderBy: { createdAt: "desc" },
+      take: 10,
+      include: { grades: { include: { grade: true } } },
+    }),
+  ]);
   const anyActive = overview.some((o) => o.state === "ACTIVE" || o.state === "EXPIRING");
   const licensed = overview.filter((o) => o.latest);
 
