@@ -1,0 +1,458 @@
+// Marks Based Analytics: database schema.
+// One PostgreSQL database holds every school and independent teacher.
+// Every row that belongs to a customer carries organisationId (directly or via
+// its parent), and the server filters on it, so accounts never see each other.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────── Accounts ─────────────────────────
+
+enum Role {
+  SUPERADMIN // runs the platform
+  SCHOOL // school admin account (owner of a SCHOOL organisation)
+  TEACHER // school teacher, or the owner of an INDEPENDENT organisation
+  STUDENT
+}
+
+enum OrganisationType {
+  SCHOOL
+  INDEPENDENT // an independent teacher who buys licences on their own
+}
+
+model User {
+  id                 String        @id @default(cuid())
+  email              String        @unique
+  passwordHash       String
+  name               String
+  role               Role
+  organisationId     String?
+  organisation       Organisation? @relation("OrgMembers", fields: [organisationId], references: [id], onDelete: Restrict)
+  isActive           Boolean       @default(true)
+  mustChangePassword Boolean       @default(false)
+  passwordChangedAt  DateTime      @default(now())
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  ownedOrganisation Organisation?       @relation("OrgOwner")
+  sessions          Session[]
+  student           Student?
+  assignments       TeacherAssignment[]
+  examsCreated      Exam[]              @relation("ExamCreator")
+  notifications     Notification[]
+  licenceRequests   LicenceRequest[]    @relation("RequestedBy")
+  licenceDecisions  LicenceRequest[]    @relation("DecidedBy")
+  licencesCancelled Licence[]           @relation("CancelledBy")
+  marksEdited       Mark[]
+  publications      ReportPublication[]
+  auditEntries      AuditLog[]
+
+  @@index([organisationId, role])
+}
+
+model Session {
+  id        String   @id // SHA-256 of the cookie token; the raw token is never stored
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Organisation {
+  id        String           @id @default(cuid())
+  type      OrganisationType
+  name      String
+  place     String?
+  phone     String?
+  ownerId   String           @unique
+  owner     User             @relation("OrgOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  members         User[]           @relation("OrgMembers")
+  sections        Section[]
+  licences        Licence[]
+  licenceRequests LicenceRequest[]
+  exams           Exam[]
+
+  @@index([type])
+}
+
+// ───────────────────────── Master data (superadmin) ─────────────────────────
+// Grade > Subject > Chapter > Subchapter. Demands and question types belong to a subject.
+
+model Grade {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  subjects      Subject[]
+  licences      Licence[]
+  requestGrades LicenceRequestGrade[]
+  sections      Section[]
+  exams         Exam[]
+}
+
+model Subject {
+  id        String   @id @default(cuid())
+  gradeId   String
+  grade     Grade    @relation(fields: [gradeId], references: [id], onDelete: Restrict)
+  name      String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  chapters      Chapter[]
+  demands       Demand[]
+  questionTypes QuestionType[]
+  assignments   TeacherAssignment[]
+  exams         Exam[]
+
+  @@unique([gradeId, name])
+}
+
+model Chapter {
+  id        String   @id @default(cuid())
+  subjectId String
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  name      String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  subchapters Subchapter[]
+  questions   Question[]
+
+  @@unique([subjectId, name])
+}
+
+model Subchapter {
+  id        String   @id @default(cuid())
+  chapterId String
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Restrict)
+  name      String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  questions Question[]
+
+  @@unique([chapterId, name])
+}
+
+model Demand {
+  id        String   @id @default(cuid())
+  subjectId String
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  name      String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  questions QuestionDemand[]
+
+  @@unique([subjectId, name])
+}
+
+model QuestionType {
+  id        String   @id @default(cuid())
+  subjectId String
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  name      String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  questions Question[]
+
+  @@unique([subjectId, name])
+}
+
+// ───────────────────────── Licences ─────────────────────────
+
+enum LicenceRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum LicenceStatus {
+  ACTIVE // "expired" is worked out from endsAt, never stored
+  CANCELLED
+}
+
+model LicenceRequest {
+  id             String               @id @default(cuid())
+  organisationId String
+  organisation   Organisation         @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  requestedById  String
+  requestedBy    User                 @relation("RequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
+  durationMonths Int // 1, 3, 6 or 12
+  status         LicenceRequestStatus @default(PENDING)
+  reason         String? // rejection reason
+  decidedById    String?
+  decidedBy      User?                @relation("DecidedBy", fields: [decidedById], references: [id], onDelete: Restrict)
+  decidedAt      DateTime?
+  createdAt      DateTime             @default(now())
+
+  grades   LicenceRequestGrade[]
+  licences Licence[]
+
+  @@index([status, createdAt])
+}
+
+model LicenceRequestGrade {
+  requestId String
+  request   LicenceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  gradeId   String
+  grade     Grade          @relation(fields: [gradeId], references: [id], onDelete: Restrict)
+
+  @@id([requestId, gradeId])
+}
+
+// When a licence expires or is cancelled, nothing is deleted: users keep logging in
+// and past reports stay visible. Only new exam work in that grade is blocked.
+model Licence {
+  id             String          @id @default(cuid())
+  organisationId String
+  organisation   Organisation    @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  gradeId        String
+  grade          Grade           @relation(fields: [gradeId], references: [id], onDelete: Restrict)
+  requestId      String?
+  request        LicenceRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  startsAt       DateTime
+  endsAt         DateTime
+  status         LicenceStatus   @default(ACTIVE)
+  cancelledAt    DateTime?
+  cancelReason   String?
+  cancelledById  String?
+  cancelledBy    User?           @relation("CancelledBy", fields: [cancelledById], references: [id], onDelete: Restrict)
+  createdAt      DateTime        @default(now())
+
+  @@index([organisationId, gradeId])
+  @@index([status, endsAt])
+}
+
+// ───────────────────────── Classes ─────────────────────────
+
+model Section {
+  id             String       @id @default(cuid())
+  organisationId String
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  gradeId        String
+  grade          Grade        @relation(fields: [gradeId], references: [id], onDelete: Restrict)
+  name           String
+  createdAt      DateTime     @default(now())
+
+  students     Student[]
+  assignments  TeacherAssignment[]
+  examSections ExamSection[]
+
+  @@unique([organisationId, gradeId, name])
+}
+
+model Student {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  sectionId   String
+  section     Section  @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  rollNo      String
+  studentCode String // the ID shown on marks sheets
+  createdAt   DateTime @default(now())
+
+  examTargets  ExamStudent[]
+  marks        Mark[]
+  publications ReportPublication[]
+
+  @@unique([sectionId, rollNo])
+  @@index([studentCode])
+}
+
+// A teacher teaches one subject in one section. Teachers see only these.
+model TeacherAssignment {
+  id        String   @id @default(cuid())
+  teacherId String
+  teacher   User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  sectionId String
+  section   Section  @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  subjectId String
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+
+  @@unique([teacherId, sectionId, subjectId])
+}
+
+// ───────────────────────── Exams and marks ─────────────────────────
+
+enum NumberingStyle {
+  NUMERIC // 1, 2, 3
+  ALPHA // a, b, c
+  ROMAN // i, ii, iii
+  NEPALI // क, ख, ग
+  MANUAL
+}
+
+enum BloomLevel {
+  KNOWLEDGE
+  UNDERSTANDING
+  APPLICATION
+  HIGHER_ABILITY
+}
+
+enum ExamStatus {
+  DRAFT // questions being set up
+  MARKING // assigned; marks being entered
+  COMPLETE
+}
+
+model Exam {
+  id             String         @id @default(cuid())
+  organisationId String
+  organisation   Organisation   @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  gradeId        String
+  grade          Grade          @relation(fields: [gradeId], references: [id], onDelete: Restrict)
+  subjectId      String
+  subject        Subject        @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  createdById    String
+  createdBy      User           @relation("ExamCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  title          String
+  examDate       DateTime?
+  paperFileKey   String? // storage key of the uploaded question paper
+  paperFileName  String?
+  paperMimeType  String?
+  numberingStyle NumberingStyle @default(NUMERIC)
+  status         ExamStatus     @default(DRAFT)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  sections     ExamSection[]
+  students     ExamStudent[]
+  questions    Question[]
+  marks        Mark[]
+  publications ReportPublication[]
+
+  @@index([organisationId, gradeId, subjectId])
+  @@index([createdById])
+}
+
+model ExamSection {
+  examId    String
+  exam      Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  sectionId String
+  section   Section @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+
+  @@id([examId, sectionId])
+}
+
+// The students who sit the exam: a whole section, or chosen students.
+model ExamStudent {
+  examId    String
+  exam      Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Restrict)
+
+  @@id([examId, studentId])
+}
+
+model Question {
+  id             String        @id @default(cuid())
+  examId         String
+  exam           Exam          @relation(fields: [examId], references: [id], onDelete: Cascade)
+  label          String // "1", "a", "ii", "क" or a manual label
+  sortOrder      Int
+  fullMarks      Decimal       @db.Decimal(5, 1)
+  chapterId      String
+  chapter        Chapter       @relation(fields: [chapterId], references: [id], onDelete: Restrict)
+  subchapterId   String?
+  subchapter     Subchapter?   @relation(fields: [subchapterId], references: [id], onDelete: Restrict)
+  questionTypeId String?
+  questionType   QuestionType? @relation(fields: [questionTypeId], references: [id], onDelete: Restrict)
+  bloom          BloomLevel
+
+  demands QuestionDemand[]
+  marks   Mark[]
+
+  @@unique([examId, sortOrder])
+}
+
+model QuestionDemand {
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  demandId   String
+  demand     Demand   @relation(fields: [demandId], references: [id], onDelete: Restrict)
+
+  @@id([questionId, demandId])
+}
+
+enum MarkStatus {
+  SCORED // a number, 0 included (0 = attempted, scored zero)
+  NOT_ATTEMPTED // entered as N/A
+  ABSENT // entered as * on every question
+}
+
+model Mark {
+  examId      String
+  exam        Exam       @relation(fields: [examId], references: [id], onDelete: Cascade)
+  questionId  String
+  question    Question   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  studentId   String
+  student     Student    @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  status      MarkStatus
+  value       Decimal?   @db.Decimal(5, 1) // set only when status = SCORED, never above fullMarks
+  updatedById String
+  updatedBy   User       @relation(fields: [updatedById], references: [id], onDelete: Restrict)
+  updatedAt   DateTime   @updatedAt
+
+  @@id([questionId, studentId])
+  @@index([examId, studentId])
+}
+
+// A student sees their report only once the teacher publishes it.
+model ReportPublication {
+  examId        String
+  exam          Exam      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  studentId     String
+  student       Student   @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  publishedAt   DateTime  @default(now())
+  publishedById String
+  publishedBy   User      @relation(fields: [publishedById], references: [id], onDelete: Restrict)
+  note          String? // teacher's personal note, shown to both sides
+  noteUpdatedAt DateTime?
+
+  @@id([examId, studentId])
+}
+
+// ───────────────────────── System ─────────────────────────
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+// Who did what and when: licence decisions, password resets, publishing, mark edits.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+}

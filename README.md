@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Marks Based Analytics
 
-## Getting Started
+A role-based web app for schools in Nepal. Teachers enter marks per question, and the
+app turns them into diagnostic reports per student, section and class (CDC-aligned bands,
+Bloom levels, chapters, demands and question types).
 
-First, run the development server:
+Roles: **superadmin** (platform), **school** (admin), **teacher** (school or independent),
+**student**.
+
+## Stack
+
+| Part | Choice |
+| --- | --- |
+| App | Next.js 16 (App Router, server actions), React 19, TypeScript |
+| Database | PostgreSQL, Prisma 7 (`prisma/schema.prisma`, migrations in `prisma/migrations`) |
+| Login | Email + password (bcrypt hashes), database sessions in an httpOnly cookie |
+| UI | Tailwind CSS 4 |
+| Hosting | Vercel + Neon Postgres; Cloudflare DNS and R2 for files |
+
+## Run it locally
+
+Needs Node.js 22+, pnpm and PostgreSQL 16.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env          # then set DATABASE_URL
+pnpm install                  # also generates the Prisma client
+pnpm db:migrate               # creates the tables
+pnpm db:seed                  # master data + demo logins
+pnpm dev                      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Demo logins (password `demo1234` unless you changed `SEED_DEMO_PASSWORD`):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Role | Email |
+| --- | --- |
+| Superadmin | superadmin@demo.np |
+| School admin | school@demo.np |
+| Teacher | teacher@demo.np |
+| Student | student@demo.np |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Where things are
 
-## Learn More
+```
+prisma/schema.prisma          all tables, with comments
+prisma/seed.ts                master data from the prototype + demo accounts
+src/proxy.ts                  sends visitors without a session to /login
+src/lib/auth/                 sessions, password hashing, role guards
+src/lib/master-data.ts        what blocks deleting master data
+src/app/login/                login and logout
+src/app/superadmin/           superadmin area (master data is live)
+src/app/{school,teacher,student}/   role areas (placeholders until their phase)
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Rules the code enforces
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Every page and server action checks the user's role on the server.
+- Passwords are stored only as hashes; nobody can read one back, only reset it.
+- Master data in use (by subjects, sections, licences or exam questions) can't be deleted.
+- When a licence expires or is cancelled, no data is deleted; only new exam work stops.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Build phases
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Foundation: database, login, roles, superadmin master data **(done)**
+2. Accounts and licences: signup, licence requests, sections, students (form + Excel), teachers
+3. Exams and marks entry
+4. Reports and publishing
+5. Dashboards and admin
+6. Pilot and launch

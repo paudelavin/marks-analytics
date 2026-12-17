@@ -1,0 +1,42 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import type { CurrentUser } from "@/lib/auth/session";
+import { logout } from "@/app/login/actions";
+import { NavLinks, type NavItem } from "./nav-links";
+
+const ROLE_LABEL: Record<CurrentUser["role"], string> = {
+  SUPERADMIN: "Superadmin",
+  SCHOOL: "School admin",
+  TEACHER: "Teacher",
+  STUDENT: "Student",
+};
+
+export function AppShell({ user, nav, children }: { user: CurrentUser; nav: NavItem[]; children: ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="bg-hd text-white">
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
+          <Link href="/" className="flex items-center gap-2 font-bold">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/15 text-sm">MA</span>
+            <span className="hidden sm:inline">Marks Based Analytics</span>
+          </Link>
+          <div className="ml-auto flex items-center gap-3 text-sm">
+            <span className="text-right leading-tight">
+              <span className="block font-semibold">{user.name}</span>
+              <span className="block text-white/70">{ROLE_LABEL[user.role]}</span>
+            </span>
+            <form action={logout}>
+              <button className="rounded-lg border border-white/30 px-3 py-1.5 font-semibold hover:bg-white/10">Log out</button>
+            </form>
+          </div>
+        </div>
+        {nav.length > 0 && (
+          <div className="mx-auto max-w-7xl px-4">
+            <NavLinks items={nav} />
+          </div>
+        )}
+      </header>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">{children}</main>
+    </div>
+  );
+}

@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
+/* Colours follow the prototype: Nepal blue and crimson, plus one colour per band. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0c1220);
+  --ink: light-dark(#141a2b, #eef1f8);
+  --mut: light-dark(#5a6277, #a3abbf);
+  --line: light-dark(#dfe3ec, #263048);
+  --card: light-dark(#f4f6fb, #131b2e);
+  --hd: light-dark(#003893, #0a1f4d);
+  --pri: light-dark(#003893, #5b8dff);
+  --acc: light-dark(#c8102e, #ff6b7f);
+  --b4: light-dark(#0d7a3d, #41d07f);
+  --b3: light-dark(#1d5fc4, #79acff);
+  --b2: light-dark(#a86f00, #f2b632);
+  --b1: light-dark(#c42b2b, #ff7a7a);
+  --b0: light-dark(#6b7280, #8e97aa);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-mut: var(--mut);
+  --color-line: var(--line);
+  --color-card: var(--card);
+  --color-hd: var(--hd);
+  --color-pri: var(--pri);
+  --color-acc: var(--acc);
+  --color-b4: var(--b4);
+  --color-b3: var(--b3);
+  --color-b2: var(--b2);
+  --color-b1: var(--b1);
+  --color-b0: var(--b0);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Shared building blocks (Tailwind v4 custom utilities). */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-pri text-white hover:opacity-90;
+}
+@utility btn-ghost {
+  @apply btn border border-line hover:bg-card;
+}
+@utility btn-danger {
+  @apply btn bg-acc text-white hover:opacity-90;
+}
+@utility input {
+  @apply w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-pri focus:ring-2 focus:ring-pri/20;
+}
+@utility label {
+  @apply mb-1 block text-sm font-medium;
+}
+@utility card {
+  @apply rounded-xl border border-line bg-card;
 }
