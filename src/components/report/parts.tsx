@@ -88,7 +88,8 @@ export function ReportHead({ b, title, lines, score, sub, children }: {
 export function LetterHead({ issuer, kind, np, exam, date }: { issuer: string; kind: string; np: string; exam: string; date: string }) {
   return (
     <section data-pdf-block className="flex items-start gap-4 border-b-2 border-pri pb-3">
-      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-pri text-lg font-bold text-white">MA</span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logo-mark.png" alt="Marks Based Analytics" className="h-12 w-14 shrink-0 object-contain" />
       <div className="min-w-0 flex-1">
         <p className="text-xl font-extrabold leading-tight text-pri">{issuer}</p>
         <p className="text-sm font-semibold">{kind} <span className="font-normal text-mut">{np}</span></p>

@@ -18,7 +18,8 @@ export function AppShell({ user, nav, children }: { user: CurrentUser; nav: NavI
       <header className="bg-hd text-white">
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
           <Link href="/" className="flex items-center gap-2 font-bold">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/15 text-sm">MA</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <span className="grid h-9 w-9 place-items-center rounded-lg bg-white p-1"><img src="/logo-mark.png" alt="" className="h-full w-full object-contain" /></span>
             <span className="hidden sm:inline">Marks Based Analytics</span>
           </Link>
           <div className="ml-auto flex items-center gap-3 text-sm">

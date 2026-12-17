@@ -6,7 +6,8 @@ export function AuthFrame({ tab, children }: { tab: "login" | "signup"; children
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       <section className="hidden flex-col justify-center bg-hd p-12 text-white lg:flex">
-        <div className="mb-8 grid h-12 w-12 place-items-center rounded-xl bg-white/15 text-lg font-bold">MA</div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-full.png" alt="Marks Analytics" className="mb-8 h-40 w-fit rounded-2xl bg-white object-contain p-4 shadow-lg" />
         <h1 className="text-3xl font-bold">Marks that explain themselves</h1>
         <p className="mt-3 max-w-md text-white/80">
           Teachers enter marks question by question. Marks Based Analytics turns them into CDC-aligned reports for every student, section and class.
@@ -20,9 +21,10 @@ export function AuthFrame({ tab, children }: { tab: "login" | "signup"; children
       </section>
       <section className="grid place-items-center bg-card px-4 py-10">
         <div className="w-full max-w-md">
-          <div className="mb-6 text-center lg:hidden">
-            <h1 className="text-xl font-bold">Marks Based Analytics</h1>
-            <p className="text-sm text-mut">अङ्कमा आधारित विश्लेषण</p>
+          <div className="mb-6 flex flex-col items-center text-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-full.png" alt="Marks Analytics" className="h-28 w-auto object-contain lg:h-20" />
+            <p className="mt-1 text-sm text-mut">अङ्कमा आधारित विश्लेषण</p>
           </div>
           <div className="card bg-bg p-6 shadow-sm">
             <div className="mb-5 grid grid-cols-2 rounded-lg bg-card p-1 text-sm font-semibold">
