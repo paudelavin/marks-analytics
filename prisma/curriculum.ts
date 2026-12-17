@@ -109,3 +109,44 @@ export async function importCurriculum(db: PrismaClient) {
   await db.auditLog.create({ data: { action: "CURRICULUM_IMPORT", entityType: "MasterData", entityId: IMPORT_ID, details: counts } });
   console.log("Curriculum imported:", counts);
 }
+
+const TYPES_IMPORT_ID = "question-types-checklists-2026-12-17";
+type TypesEntry = { grade: number; subject: string; types: string[] };
+
+/**
+ * One-time import (Avin, 2026-12-17): the checklist names from the curriculum sheet become each
+ * subject's question types, once each. The four placeholder types are removed where nothing uses them.
+ * Subjects are matched by grade number and name; a subject that no longer exists is skipped.
+ */
+export async function importQuestionTypes(db: PrismaClient) {
+  if (await db.auditLog.findFirst({ where: { action: "QTYPES_IMPORT", entityId: TYPES_IMPORT_ID } })) {
+    console.log("Question types already imported; skipping.");
+    return;
+  }
+  const { default: list } = await import("./data/question-types-2026-12-17.json");
+  const grades = await db.grade.findMany({ include: { subjects: true } });
+  const counts = { added: 0, removedPlaceholders: 0, skippedSubjects: [] as string[] };
+  for (const e of list as TypesEntry[]) {
+    const grade = grades.find((g) => Number(g.name.match(/\d+/)?.[0]) === e.grade);
+    const subject = grade?.subjects.find((s) => k(s.name) === k(e.subject));
+    if (!subject) {
+      counts.skippedSubjects.push(`Grade ${e.grade} ${e.subject}`);
+      continue;
+    }
+    const wanted = new Set(e.types.map(k));
+    const have = await db.questionType.findMany({ where: { subjectId: subject.id }, include: { _count: { select: { questions: true } } } });
+    for (const t of have) {
+      if (DEFAULT_TYPES.includes(t.name) && !wanted.has(k(t.name)) && t._count.questions === 0) {
+        await db.questionType.delete({ where: { id: t.id } });
+        counts.removedPlaceholders++;
+      }
+    }
+    const add = e.types.filter((t) => !have.some((h) => k(h.name) === k(t)));
+    if (add.length) {
+      await db.questionType.createMany({ data: add.map((name) => ({ subjectId: subject.id, name, sortOrder: e.types.indexOf(name) + 1 })), skipDuplicates: true });
+      counts.added += add.length;
+    }
+  }
+  await db.auditLog.create({ data: { action: "QTYPES_IMPORT", entityType: "MasterData", entityId: TYPES_IMPORT_ID, details: counts } });
+  console.log("Question types imported:", counts);
+}

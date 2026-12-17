@@ -52,7 +52,7 @@ export function NameDialog({
         }}
       >
         <label className="label" htmlFor="name">{label}</label>
-        <input className="input" id="name" name="name" defaultValue={initial} autoFocus required maxLength={120} />
+        <input className="input" id="name" name="name" defaultValue={initial} autoFocus required maxLength={200} />
         {error && <p role="alert" className="mt-2 text-sm text-acc">{error}</p>}
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" className="btn-ghost" onClick={onClose}>Cancel</button>

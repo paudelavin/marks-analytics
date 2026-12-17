@@ -13,7 +13,7 @@ const SaveSchema = z.object({
   kind: z.enum(KINDS),
   id: z.string().optional(), // present = rename
   parentId: z.string().optional(), // required when creating anything but a grade
-  name: z.string().trim().min(1, "Enter a name.").max(120, "Keep the name under 120 characters."),
+  name: z.string().trim().min(1, "Enter a name.").max(200, "Keep the name under 200 characters."),
 });
 
 async function nextOrder(kind: Kind, parentId?: string) {

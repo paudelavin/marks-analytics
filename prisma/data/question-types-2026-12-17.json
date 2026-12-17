@@ -1,0 +1,337 @@
+[
+ {
+  "grade": 8,
+  "subject": "Compulsory English",
+  "types": [
+   "Reading",
+   "Reading (Short Answer Question)",
+   "Writing",
+   "Writing: Guided Writing",
+   "Writing : Free writing",
+   "Grammar : Reproduction",
+   "Grammar : Multiple Choice (Individual sentences or contextual passage)"
+  ]
+ },
+ {
+  "grade": 8,
+  "subject": "Compulsory Maths",
+  "types": [
+   "Set",
+   "Statistics",
+   "Whole Numbers",
+   "Rational and Irrational Numbers",
+   "Ratio and Proportion",
+   "Profit and Loss",
+   "Unitary Method",
+   "Simple Interest",
+   "Area and Volume",
+   "Circle",
+   "Indices",
+   "Algebraic Expression",
+   "Algebraic Fraction",
+   "Equation and Graph / Quadric Equation",
+   "Geometry",
+   "Congruency and Similarity",
+   "Solid Object",
+   "Coordinates",
+   "Tessellation/Transformation",
+   "Bearing and Scale Drawing"
+  ]
+ },
+ {
+  "grade": 8,
+  "subject": "Compulsory Science",
+  "types": [
+   "MCQ: Objective Type Questions",
+   "Very Short Answer Questions",
+   "Short Answer Questions",
+   "Long Answer Questions"
+  ]
+ },
+ {
+  "grade": 8,
+  "subject": "Social Studies",
+  "types": [
+   "अति छोटो प्रश्नोत्तर",
+   "छोटो प्रश्नोत्तर",
+   "लामो प्रश्नोत्तर"
+  ]
+ },
+ {
+  "grade": 8,
+  "subject": "अनिवार्य नेपाली",
+  "types": [
+   "शब्दार्थ",
+   "शब्द पहिचान",
+   "वाक्य रचना",
+   "शुद्ध शब्द पहिचान",
+   "वाक्य सम्पादन",
+   "शब्दवर्ग",
+   "काल, पक्ष र अर्थ",
+   "वाक्य परिवर्तन",
+   "व्याकरणिक बोध (भाषिक संरचना पहिचान)",
+   "बोध प्रश्नोत्तर",
+   "बुँदा टिपोट र सारांश लेखन",
+   "कथा÷जीवनी र दैनिकी÷संवाद ÷मनोवाद लेखन",
+   "घरायसी चिठी÷निवेदन ÷व्यावसायिक ÷सम्पादकलाई चिठी",
+   "भाव विस्तार÷व्याख्या",
+   "पाठगत पठनबोध अति छोटा उत्तर",
+   "पाठगत पठनबोध सन्दर्भमा आधारित लामो उत्तरात्मक",
+   "निबन्ध लेखन"
+  ]
+ },
+ {
+  "grade": 9,
+  "subject": "Compulsory English",
+  "types": [
+   "Reading",
+   "Guided Writing I",
+   "Guided Writing II",
+   "Short Answer questions",
+   "Free writing I",
+   "Free writing II",
+   "Grammar : Reproduction/Transformation",
+   "Grammar : Contextual passage"
+  ]
+ },
+ {
+  "grade": 9,
+  "subject": "Compulsory Maths",
+  "types": [
+   "SET",
+   "Compound Interest",
+   "Growth and Depreciation",
+   "Money Exchange Rate",
+   "Mensuration (Pyramid)",
+   "Mensuration II (Combined Solids)",
+   "Sequence and series",
+   "Quadratic Equations",
+   "Rational Expressions",
+   "Geometry",
+   "Construction",
+   "Circle",
+   "Statistics",
+   "Probability",
+   "Trigonometry",
+   "Tax, Commission, Bonus, and Dividend",
+   "Household Arithmetic",
+   "Linear Equation",
+   "Mensuration (I):Area"
+  ]
+ },
+ {
+  "grade": 9,
+  "subject": "Compulsory Science",
+  "types": [
+   "MCQ: Objective Type Questions",
+   "Very Short Answer Questions",
+   "Short Answer Questions",
+   "Long Answer Questions"
+  ]
+ },
+ {
+  "grade": 9,
+  "subject": "अनिवार्य नेपाली",
+  "types": [
+   "शब्दार्थ जोडा मिलाउने",
+   "शब्द पहिचान",
+   "वाक्य रचना: उखान, टुक्का, अनुकरणात्मक शब्द, प्राविधिक/पारिभाषिक शब्दलाइ वाक्यमा प्रयोग गर्ने",
+   "शुद्ध शब्द पहिचान: विकल्पबाट शुद्ध शब्द छान्ने",
+   "वाक्य सम्पादन :अशुद्ध वाक्यलाई शुद्ध बनाउने",
+   "पदवर्ग पहिचान : शब्दवर्ग (नाम, सर्वनाम, विशेषण, क्रियापद, क्रियायोगी, नामयोगी, संयोजक, विस्मयादिबोधक, निपात) चिनेर नाम लेख्ने",
+   "शब्दनिर्माण: प्रत्यय, समास, विग्रह, द्वित्व",
+   "काल र पक्ष : सङ्केतका आधारमा परिवर्तन",
+   "भाव/अर्थ",
+   "वाक्यान्तरण :निर्देशनका आधारमा वाक्य परिवर्तन",
+   "भाषिक संरचना पहिचान र प्रयोग (दृष्टांश)",
+   "बोध प्रश्नोत्तर (अदृष्टांश)",
+   "कथा/जीवनी वा वादविवाद/संवाद/मनोवाद",
+   "व्यावहारिक लेखन",
+   "बुँदा टिपोट (दृष्टांश)",
+   "सांराश लेखन (दृष्टांश)",
+   "बोध/संक्षिप्त उत्तर लेखन",
+   "तार्किक उत्तर लेखन (तर्क लेखन )",
+   "भावविस्तार/ व्याख्या",
+   "समीक्षात्मक उत्तर (विवेचनात्मक उत्तर)",
+   "निबन्ध लेखन",
+   "सम्पादकीय",
+   "श्रद्धाञ्जली लेखन",
+   "शुभकामना पत्र",
+   "कविता रचना"
+  ]
+ },
+ {
+  "grade": 9,
+  "subject": "सामाजिक अध्ययन",
+  "types": [
+   "धेरै छोटो प्रश्न उत्तर",
+   "छोटो प्रश्न उत्तर",
+   "लामो प्रश्न उत्तर",
+   "रूपरेखा प्रस्तुति",
+   "संवाद",
+   "चिठ्ठी लेखन",
+   "इमेल लेखन",
+   "समाचार लेखन",
+   "वादविवाद लेखन",
+   "सम्पादकीय",
+   "निबन्ध लेखन",
+   "राष्ट्रिय दैनिकका लागि विश्लेषणात्मक तथा सचेतनामूलक लेख लेखन",
+   "नक्सा कार्य"
+  ]
+ },
+ {
+  "grade": 10,
+  "subject": "Compulsory English",
+  "types": [
+   "Comprehension: Seen and Unseen Passage",
+   "Reading : Comprehension Questions",
+   "Grammar : Reproduction/Transformation",
+   "Grammar : Contextual passage",
+   "Paragraph Writing",
+   "Description of Tables",
+   "Description of charts",
+   "Description of diagrams",
+   "A set of instructions",
+   "Recipe",
+   "Advertisement",
+   "Notice",
+   "Set of rules and regulations",
+   "News story",
+   "Skeleton story",
+   "Message of Condolence",
+   "Message of Congratulations",
+   "Invitation letter",
+   "Thank you letter",
+   "Biography",
+   "Paragraph : presenting views",
+   "Paragraph : presenting opinion",
+   "Paragraph : presenting experience",
+   "Paragraph : presenting feeling",
+   "Leave application",
+   "Job application",
+   "Dialogue",
+   "Personal Letter",
+   "Official Letter",
+   "Letter to the editor",
+   "Email",
+   "Short Essay (Narrative)",
+   "Short Essay (Argumentative)",
+   "Short essay (Descriptive)",
+   "Diary",
+   "Newspaper Article",
+   "Book review",
+   "Film Review",
+   "Speech Writing"
+  ]
+ },
+ {
+  "grade": 10,
+  "subject": "Compulsory Maths",
+  "types": [
+   "SET",
+   "Compound Interest",
+   "Growth and Depreciation",
+   "Money Exchange Rate",
+   "Mensuration (Pyramid)",
+   "Mensuration II (Combined Solids)",
+   "Sequence and series",
+   "Quadratic Equations",
+   "Rational Expressions",
+   "Geometry",
+   "Construction",
+   "Circle",
+   "Statistics",
+   "Probability",
+   "Trigonometry"
+  ]
+ },
+ {
+  "grade": 10,
+  "subject": "Compulsory Science",
+  "types": [
+   "MCQ: Objective Questions",
+   "Short- Answer Questions",
+   "Very Short- Answer Questions",
+   "Long- Answer Questions"
+  ]
+ },
+ {
+  "grade": 10,
+  "subject": "अनिवार्य गणित",
+  "types": [
+   "SET",
+   "COMPOUND INTEREST",
+   "Growth and Depreciation",
+   "MONEY EXCHANGE RATE",
+   "MENSURATION (Pyramid)",
+   "MENSURATION II (Combined Solids)",
+   "Sequence and series",
+   "Quadratic Equations",
+   "Rational Expressions",
+   "Geometry",
+   "Construction",
+   "Circle",
+   "Statistics",
+   "Probability",
+   "Trigonometry"
+  ]
+ },
+ {
+  "grade": 10,
+  "subject": "अनिवार्य नेपाली",
+  "types": [
+   "शब्दार्थ जोडा मिलाउने",
+   "शब्द पहिचान",
+   "वाक्य रचना : उखान, टुक्का, अनुकरणात्मक शब्द, प्राविधिक/पारिभाषिक शब्दलाइ वाक्यमा प्रयोग गर्ने",
+   "शुद्ध शब्द पहिचान विकल्पबाट शुद्ध शब्द छान्ने",
+   "वाक्य सम्पादन -अशुद्ध वाक्यलाई शुद्ध बनाउने",
+   "पदवर्ग पहिचान-शब्दवर्ग (नाम, सर्वनाम, विशेषण, क्रियापद, क्रियायोगी, नामयोगी, संयोजक, विस्मयादिबोधक, निपात) चिनेर नाम लेख्ने",
+   "शब्दनिर्माण-उपसर्ग, प्रत्यय, समास, विग्रह, द्वित्व",
+   "काल र पक्ष- सङ्केतका आधारमा परिवर्तन",
+   "भाव/अर्थ",
+   "वाक्यान्तरण -निर्देशनका आधारमा वाक्य परिवर्तन",
+   "भाषिक संरचना पहिचान र प्रयोग (दृष्टांश)",
+   "बोध प्रश्नोत्तर (अदृष्टांश)",
+   "कथा/जीवनी वा वादविवाद/संवाद/मनोवाद",
+   "व्यावहारिक लेखन",
+   "बुँदा टिपोट (दृष्टांश)",
+   "सांराश लेखन (दृष्टांश)",
+   "बोध/संक्षिप्त उत्तर लेखन",
+   "तार्किक उत्तर लेखन (तर्क लेखन )",
+   "भावविस्तार/ व्याख्या",
+   "समीक्षात्मक /विवेचनात्मक उत्तर",
+   "निबन्ध लेखन",
+   "सम्पादकीय",
+   "कविता रचना"
+  ]
+ },
+ {
+  "grade": 10,
+  "subject": "अनिवार्य विज्ञान",
+  "types": [
+   "बहुविकल्पीय प्रश्नहरू",
+   "अति छोटो प्रश्नोत्तर",
+   "छोटो प्रश्नोत्तर",
+   "लामो प्रश्नोत्तर"
+  ]
+ },
+ {
+  "grade": 10,
+  "subject": "सामाजिक अध्ययन",
+  "types": [
+   "अति छोटो प्रश्नोत्तरहरू",
+   "छोटो प्रश्नोत्तरहरू",
+   "लामो प्रश्नोत्तरहरू",
+   "रूपरेखा प्रस्तुति",
+   "संवाद",
+   "चिठ्ठी लेखन",
+   "इमेल लेखन",
+   "समाचार लेखन",
+   "वादविवाद लेखन",
+   "सम्पादकीय",
+   "निबन्ध लेखन",
+   "राष्ट्रिय दैनिकका लागि विश्लेषणात्मक तथा सचेतनामूलक लेख",
+   "नक्सा कार्य"
+  ]
+ }
+]
