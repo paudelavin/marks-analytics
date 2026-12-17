@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
+import { formatDate } from "@/lib/licences";
 
 export default async function Page() {
   const user = await requireRole("STUDENT");
@@ -9,7 +10,15 @@ export default async function Page() {
   });
   if (!student) return <p className="card p-6">Your student profile isn&apos;t set up yet. Contact your school.</p>;
   const { section } = student;
-  const subjects = await db.subject.findMany({ where: { gradeId: section.gradeId }, orderBy: { sortOrder: "asc" } });
+  const [subjects, exams] = await Promise.all([
+    db.subject.findMany({ where: { gradeId: section.gradeId }, orderBy: { sortOrder: "asc" } }),
+    // Exams appear once the teacher has finished setting them up.
+    db.exam.findMany({
+      where: { students: { some: { studentId: student.id } }, status: { not: "DRAFT" } },
+      include: { subject: true, publications: { where: { studentId: student.id }, select: { publishedAt: true } } },
+      orderBy: [{ examDate: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
+    }),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -25,10 +34,28 @@ export default async function Page() {
       </section>
       <section>
         <h2 className="mb-3 text-lg font-bold">My exams</h2>
-        <div className="card p-8 text-center">
-          <p className="font-semibold">No exams yet</p>
-          <p className="mt-1 text-sm text-mut">When your teacher sets an exam for your class, it appears here. Your report shows once your teacher publishes it.</p>
-        </div>
+        {exams.length === 0 ? (
+          <div className="card p-8 text-center">
+            <p className="font-semibold">No exams yet</p>
+            <p className="mt-1 text-sm text-mut">When your teacher sets an exam for your class, it appears here. Your report shows once your teacher publishes it.</p>
+          </div>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {exams.map((e) => (
+              <li key={e.id} className="card flex flex-col gap-2 p-4">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="rounded-full bg-pri/10 px-2 py-0.5 font-semibold text-pri">{e.subject.name}</span>
+                  <span className="text-mut">{e.publications.length ? "Report published" : "Report not published yet"}</span>
+                </div>
+                <h3 className="font-bold">{e.title}</h3>
+                <p className="text-sm text-mut">{e.examDate ? formatDate(e.examDate) : "No date set"}</p>
+                {e.paperFileName && (
+                  <a href={`/api/exams/${e.id}/paper`} target="_blank" rel="noopener" className="btn-ghost mt-auto">Open question paper</a>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
       <section>
         <h2 className="mb-3 text-lg font-bold">My subjects</h2>

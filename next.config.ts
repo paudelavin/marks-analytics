@@ -5,6 +5,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   experimental: {
     authInterrupts: true,
+    // Question papers (up to 4 MB) are uploaded through a server action. Vercel
+    // accepts request bodies up to 4.5 MB, so this stays just under that.
+    serverActions: { bodySizeLimit: "4.4mb" },
   },
   turbopack: {
     rules: {

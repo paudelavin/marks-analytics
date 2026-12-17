@@ -333,14 +333,15 @@ model Exam {
   createdBy      User           @relation("ExamCreator", fields: [createdById], references: [id], onDelete: Restrict)
   title          String
   examDate       DateTime?
-  paperFileKey   String? // storage key of the uploaded question paper
-  paperFileName  String?
+  paperFileName  String? // the uploaded question paper (its bytes live in ExamFile)
   paperMimeType  String?
+  paperSize      Int?
   numberingStyle NumberingStyle @default(NUMERIC)
   status         ExamStatus     @default(DRAFT)
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
+  paper        ExamFile?
   sections     ExamSection[]
   students     ExamStudent[]
   questions    Question[]
@@ -349,6 +350,15 @@ model Exam {
 
   @@index([organisationId, gradeId, subjectId])
   @@index([createdById])
+}
+
+// The question paper itself (PDF or image, at most 4 MB), kept in the database so
+// nothing else needs to be hosted. Served only to people allowed to see the exam.
+model ExamFile {
+  examId    String   @id
+  exam      Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  data      Bytes
+  createdAt DateTime @default(now())
 }
 
 model ExamSection {
@@ -376,14 +386,17 @@ model Question {
   exam           Exam          @relation(fields: [examId], references: [id], onDelete: Cascade)
   label          String // "1", "a", "ii", "क" or a manual label
   sortOrder      Int
-  fullMarks      Decimal       @db.Decimal(5, 1)
-  chapterId      String
-  chapter        Chapter       @relation(fields: [chapterId], references: [id], onDelete: Restrict)
+  // The details below are filled in step by step while the exam is a draft.
+  // An exam leaves DRAFT only when every question has full marks, a chapter,
+  // at least one demand, a type and a Bloom level.
+  fullMarks      Decimal?      @db.Decimal(5, 1)
+  chapterId      String?
+  chapter        Chapter?      @relation(fields: [chapterId], references: [id], onDelete: Restrict)
   subchapterId   String?
   subchapter     Subchapter?   @relation(fields: [subchapterId], references: [id], onDelete: Restrict)
   questionTypeId String?
   questionType   QuestionType? @relation(fields: [questionTypeId], references: [id], onDelete: Restrict)
-  bloom          BloomLevel
+  bloom          BloomLevel?
 
   demands QuestionDemand[]
   marks   Mark[]

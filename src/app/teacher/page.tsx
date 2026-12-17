@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
 import { LicenceOverview } from "@/app/account/licence-overview";
 import { LICENCE_ENDED_MESSAGE, orgGrades } from "@/lib/org";
+import { ExamsBanner } from "./exams-banner";
 
 export default async function Page({ searchParams }: PageProps<"/teacher">) {
   const user = await requireRole("TEACHER");
@@ -9,7 +10,12 @@ export default async function Page({ searchParams }: PageProps<"/teacher">) {
   const { welcome } = await searchParams;
   // An independent teacher owns their organisation and manages its licences.
   if (org && org.type === "INDEPENDENT" && org.ownerId === user.id) {
-    return <LicenceOverview organisationId={org.id} orgName={user.name} welcome={welcome === "1"} />;
+    return (
+      <div className="space-y-6">
+        <ExamsBanner userId={user.id} />
+        <LicenceOverview organisationId={org.id} orgName={user.name} welcome={welcome === "1"} />
+      </div>
+    );
   }
   if (!org) return null;
 
@@ -35,6 +41,7 @@ export default async function Page({ searchParams }: PageProps<"/teacher">) {
         <h1 className="text-2xl font-bold">Namaste, {user.name.split(" ")[0]}</h1>
         <p className="mt-1 text-mut">{org.name}</p>
       </section>
+      <ExamsBanner userId={user.id} />
       <section>
         <h2 className="mb-3 text-lg font-bold">My classes</h2>
         {classes.length === 0 ? (
@@ -51,7 +58,6 @@ export default async function Page({ searchParams }: PageProps<"/teacher">) {
           </ul>
         )}
       </section>
-      <section className="card p-5 text-sm text-mut">Creating exams and entering marks arrives in the next update.</section>
     </div>
   );
 }
