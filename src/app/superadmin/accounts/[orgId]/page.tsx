@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { formatDate } from "@/lib/licences";
 import { orgGrades } from "@/lib/org";
 import { MemberActions } from "@/app/account/classes-client";
+import { ExamsTable } from "@/components/exams-table";
 
 export default async function Page({ params, searchParams }: PageProps<"/superadmin/accounts/[orgId]">) {
   const { orgId } = await params;
@@ -11,7 +12,7 @@ export default async function Page({ params, searchParams }: PageProps<"/superad
   const org = await db.organisation.findUnique({ where: { id: orgId }, include: { owner: true } });
   if (!org) notFound();
   const isSchool = org.type === "SCHOOL";
-  const tab = sp.tab === "teachers" && isSchool ? "teachers" : "students";
+  const tab = sp.tab === "exams" ? "exams" : sp.tab === "teachers" && isSchool ? "teachers" : "students";
   const gradeId = typeof sp.grade === "string" ? sp.grade : "";
   const sectionId = typeof sp.section === "string" ? sp.section : "";
 
@@ -62,8 +63,9 @@ export default async function Page({ params, searchParams }: PageProps<"/superad
         <nav className="flex gap-1 rounded-lg bg-card p-1 text-sm font-semibold">
           <Link href={qs({ tab: "students" })} className={`rounded-md px-3 py-1.5 ${tab === "students" ? "bg-bg shadow-sm" : "text-mut"}`}>Students</Link>
           {isSchool && <Link href={qs({ tab: "teachers" })} className={`rounded-md px-3 py-1.5 ${tab === "teachers" ? "bg-bg shadow-sm" : "text-mut"}`}>Teachers</Link>}
+          <Link href={`?tab=exams`} className={`rounded-md px-3 py-1.5 ${tab === "exams" ? "bg-bg shadow-sm" : "text-mut"}`}>Exams</Link>
         </nav>
-        <form className="ml-auto flex flex-wrap gap-2">
+        {tab !== "exams" && <form className="ml-auto flex flex-wrap gap-2">
           <input type="hidden" name="tab" value={tab} />
           <select name="grade" defaultValue={gradeId} className="input w-40">
             <option value="">All grades</option>
@@ -74,9 +76,12 @@ export default async function Page({ params, searchParams }: PageProps<"/superad
             {sections.map((s) => <option key={s.id} value={s.id}>{s.grade.name} · {s.name}</option>)}
           </select>
           <button className="btn-ghost">Filter</button>
-        </form>
+        </form>}
       </div>
 
+      {tab === "exams" ? (
+        <ExamsTable scope={{ organisationId: org.id }} sp={sp} keep={{ tab: "exams" }} hrefFor={(id) => `/superadmin/exams/${id}?from=account`} />
+      ) : (
       <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full text-sm">
           <thead className="bg-card text-left text-mut">
@@ -108,6 +113,7 @@ export default async function Page({ params, searchParams }: PageProps<"/superad
           </tbody>
         </table>
       </div>
+      )}
 
       {resets.length > 0 && (
         <section>
