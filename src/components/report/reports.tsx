@@ -73,7 +73,6 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
         <div className="mt-4 rounded-2xl bg-pri/5 p-4">
           <h3 className="font-bold">{who === "teacher" ? `Your note to ${first(st.name)}` : who === "student" ? "Note from your teacher" : `Teacher note to ${first(st.name)}`} <span className="text-sm font-normal text-mut">शिक्षकको सुझाव</span></h3>
           <p className="mt-1 whitespace-pre-wrap">{pub.note}</p>
-          <small className="text-mut">{exam.subject} teacher · {formatDate(pub.noteUpdatedAt ?? pub.publishedAt)}</small>
         </div>
         </section>
       )}
