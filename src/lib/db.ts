@@ -6,7 +6,9 @@ import { PrismaClient } from "@/generated/prisma/client";
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 function createClient() {
-  const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+  // On Vercel, Prisma Postgres also provides a pooled URL, which suits serverless functions best.
+  const connectionString = process.env.DATABASE_URL_POOLED ?? process.env.DATABASE_URL;
+  const adapter = new PrismaPg({ connectionString });
   return new PrismaClient({ adapter });
 }
 
