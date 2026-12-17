@@ -1,14 +1,13 @@
 import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
+import { runtimeDatabaseUrl } from "@/lib/db-url";
 
 // One client per server process (reused across hot reloads in development).
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 function createClient() {
-  // On Vercel, Prisma Postgres also provides a pooled URL, which suits serverless functions best.
-  const connectionString = process.env.DATABASE_URL_POOLED ?? process.env.DATABASE_URL;
-  const adapter = new PrismaPg({ connectionString });
+  const adapter = new PrismaPg({ connectionString: runtimeDatabaseUrl() });
   return new PrismaClient({ adapter });
 }
 
