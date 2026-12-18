@@ -8,6 +8,8 @@ const EN: Record<string, string> = { "Letter grade": "Grade" };
 
 export type Lang = "en" | "ne";
 export const LANG_COOKIE = "lang";
+/** Off for now (Avin, 2026-12-18): everyone sees English and the EN | नेपाली switch is hidden. Set true to bring Nepali back. */
+export const NEPALI_ENABLED = false;
 export type Vars = Record<string, string | number>;
 export type T = (text: string, vars?: Vars) => string;
 

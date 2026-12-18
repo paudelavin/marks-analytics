@@ -4,9 +4,15 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { setLang } from "@/lib/i18n/actions";
 import { useLang } from "@/lib/i18n/client";
+import { NEPALI_ENABLED } from "@/lib/i18n/shared";
 
 /** EN | नेपाली switch. `dark` is for the blue app header. */
 export function LangSwitch({ dark = false }: { dark?: boolean }) {
+  if (!NEPALI_ENABLED) return null;
+  return <Switch dark={dark} />;
+}
+
+function Switch({ dark }: { dark: boolean }) {
   const lang = useLang();
   const router = useRouter();
   const [pending, start] = useTransition();
