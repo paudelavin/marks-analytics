@@ -70,7 +70,7 @@ export default async function Page({ searchParams }: PageProps<"/teacher/reports
                 <Link href={`/teacher/reports/${e.id}`} className="flex flex-1 flex-col gap-1.5 p-4">
                   <span className="flex items-center justify-between gap-2 text-xs">
                     <span className="rounded-full bg-pri/10 px-2 py-0.5 font-semibold text-pri">{e.subject.name}</span>
-                    {a && <span className={`rounded-full px-2 py-0.5 font-bold ${BAND_SOFT[a.band.k]} ${BAND_TEXT[a.band.k]}`}>{pct(a.p)} avg · {a.band.en}</span>}
+                    {a && <span className={`rounded-full px-2 py-0.5 font-bold ${BAND_SOFT[a.band.k]} ${BAND_TEXT[a.band.k]}`}>{pct(a.p)} avg · {a.band.g}</span>}
                   </span>
                   <b>{e.title}</b>
                   <small className="text-mut">{e.grade.name} · Section {e.sections.map((s) => s.section.name).join(", ")}{e.examDate && ` · ${formatDate(e.examDate)}`}</small>

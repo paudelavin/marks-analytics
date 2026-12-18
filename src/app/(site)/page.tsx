@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BANDS, BAND_BG, BAND_SOFT, BAND_TEXT } from "@/lib/report-math";
+import { BANDS, BAND_BG, BAND_BORDER, BAND_SOFT, BAND_TEXT, band as gradeOf } from "@/lib/report-math";
 import { CtaBand, GRADES, SUBJECTS, Section } from "@/components/site/parts";
 
 export const metadata = { title: "Ankada Marks Insights: question-level exam analysis for schools in Nepal" };
@@ -22,13 +22,13 @@ function SampleReport() {
         </div>
         <div className="text-right">
           <p className={`text-3xl font-bold ${BAND_TEXT[3]}`}>64%</p>
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${BAND_SOFT[3]} ${BAND_TEXT[3]}`}>Proficient</span>
+          <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${BAND_SOFT[3]} ${BAND_TEXT[3]}`}>B · Good</span>
         </div>
       </div>
       <p className="mt-4 text-xs font-bold text-mut">BLOOM LEVEL</p>
       <div className="mt-1 space-y-2">
         {rows.map((r) => {
-          const band = BANDS[r.b];
+          const band = gradeOf(r.p);
           return (
             <div key={r.l} className="grid grid-cols-[7.5rem_1fr_2.5rem] items-center gap-2 text-sm">
               <span>{r.l}</span>
@@ -122,11 +122,11 @@ export default function Home() {
             ))}
           </ul>
           <div className="rounded-2xl border border-line p-5">
-            <h3 className="font-bold">Performance levels (CDC Nepal aligned)</h3>
+            <h3 className="font-bold">CDC letter grades, used in every report</h3>
             <ul className="mt-3 space-y-2">
               {BANDS.map((b) => (
-                <li key={b.k} className={`flex items-center justify-between rounded-lg px-3 py-2 ${BAND_SOFT[b.k]}`}>
-                  <span className={`font-bold ${BAND_TEXT[b.k]}`}>{b.en} <small className="font-medium">{b.np}</small></span>
+                <li key={b.g} className={`flex items-center justify-between rounded-lg border-l-4 px-3 py-1.5 ${BAND_SOFT[b.k]} ${BAND_BORDER[b.k]}`}>
+                  <span className={`font-bold ${BAND_TEXT[b.k]}`}>{b.g} {b.en} <small className="font-medium">{b.np}</small></span>
                   <span className="text-sm">{b.range}</span>
                 </li>
               ))}

@@ -4,7 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { formatDate } from "@/lib/licences";
 import { readRange, rangeWhere } from "@/lib/date-range";
 import { DateRangeFields } from "@/components/date-range-fields";
-import { agg, BAND_SOFT, BAND_TEXT, pct, grade } from "@/lib/report-math";
+import { agg, BAND_SOFT, BAND_TEXT, pct } from "@/lib/report-math";
 
 const STATUS = {
   DRAFT: { label: "Setting up", cls: "bg-b0/15 text-b0" },
@@ -132,7 +132,7 @@ export async function ExamsTable({ scope, sp, hrefFor, showAccount, keep = {} }:
                   <td className="p-3">{e.createdBy.name}</td>
                   <td className="p-3">{e.grade.name} · {e.subject.name} · {e.sections.map((x) => x.section.name).join(", ")}</td>
                   <td className="p-3"><span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${s.cls}`}>{s.label}</span></td>
-                  <td className="p-3 text-right">{a ? <span className={`rounded-full px-2 py-0.5 font-bold ${BAND_SOFT[a.band.k]} ${BAND_TEXT[a.band.k]}`}>{pct(a.p)} · {grade(a.p).g}</span> : <span className="text-mut">—</span>}</td>
+                  <td className="p-3 text-right">{a ? <span className={`rounded-full px-2 py-0.5 font-bold ${BAND_SOFT[a.band.k]} ${BAND_TEXT[a.band.k]}`}>{pct(a.p)} · {a.band.g}</span> : <span className="text-mut">—</span>}</td>
                   <td className="p-3 text-right">{e._count.publications} / {e._count.students}</td>
                 </tr>
               );

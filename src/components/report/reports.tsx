@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BLOOM, fmt } from "@/lib/exam-format";
 import { formatDate } from "@/lib/licences";
 import type { ReportData } from "@/lib/report";
-import { BAND_BORDER, BAND_SOFT, BAND_TEXT, BANDS, agg, band, grade, groupBy, level, pct, type Level } from "@/lib/report-math";
+import { ABSENT_BAND, BAND_BORDER, BAND_SOFT, BAND_TEXT, LEVEL_GRADES, agg, band, groupBy, level, pct, type Level } from "@/lib/report-math";
 import { BandPill, BandStrip, BarRow, H3, ReportHead } from "./parts";
 
 const bloomOf = (k: string) => BLOOM.find((b) => b.key === k)!;
@@ -42,7 +42,7 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
   if (data.absent.includes(st.id)) {
     return (
       <section data-pdf-block>
-      <ReportHead b={BANDS[4]} title={st.name} lines={lines} score="Absent" sub="">
+      <ReportHead b={ABSENT_BAND} title={st.name} lines={lines} score="Absent" sub="">
         <p className="text-sm">Marked absent (*) for this exam, so there is no report. Absent students are left out of the section averages.</p>
       </ReportHead>
       </section>
@@ -87,8 +87,8 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
         <p className="mt-3 text-sm">
           {sorted.length > 1 && <>Strongest in <b>{sorted[0].b.en}</b> ({pct(sorted[0].a.p)}), weakest in <b>{sorted.at(-1)!.b.en}</b> ({pct(sorted.at(-1)!.a.p)}). </>}
           {byChapter
-            ? weak.length ? <>Chapters to revise: <b>{weak.join(", ")}</b>.</> : "No chapter is below the 35% pass mark."
-            : byType ? (() => { const w = types.filter((t) => t.a.p < 35).map((t) => t.k); return w.length ? <>Skills to practise: <b>{w.join(", ")}</b>.</> : "No skill is below the 35% pass mark."; })() : null}
+            ? weak.length ? <>Chapters to revise: <b>{weak.join(", ")}</b>.</> : "No chapter is NG (below the 35% pass mark)."
+            : byType ? (() => { const w = types.filter((t) => t.a.p < 35).map((t) => t.k); return w.length ? <>Skills to practise: <b>{w.join(", ")}</b>.</> : "No skill is NG (below the 35% pass mark)."; })() : null}
         </p>
         {incomplete && who !== "student" && <p className="mt-2 text-sm font-semibold text-b2">Some marks for this student are still blank; blanks count as 0.</p>}
       </ReportHead>
@@ -119,16 +119,17 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
           }
           // An attempted answer that scored 0 shows as Weak (red), so it stands apart from N/A.
           const p = q.fullMarks ? (v / q.fullMarks) * 100 : 0;
-          const b = p > 0 ? band(p) : BANDS[3];
+          const b = band(p);
           return (
-            <div key={q.id} title={p > 0 ? b.en : "Attempted, scored 0"} className={`rounded-lg border-2 px-2 py-1.5 text-center leading-tight ${BAND_BORDER[b.k]} ${BAND_SOFT[b.k]}`}>
+            <div key={q.id} title={`${b.g} ${b.en}${v === 0 ? " (attempted, scored 0)" : ""}`} className={`rounded-lg border-2 px-2 py-1.5 text-center leading-tight ${BAND_BORDER[b.k]} ${BAND_SOFT[b.k]}`}>
               <b className="block text-lg">{q.label}</b>
               <span className={`text-sm font-bold ${BAND_TEXT[b.k]}`}>{fmt(v)} / {fmt(q.fullMarks)}</span>
+              <small className={`block text-[11px] font-bold ${BAND_TEXT[b.k]}`}>{b.g}</small>
             </div>
           );
         })}
       </div>
-      <p className="mt-2 text-xs text-mut">A dashed grey box is N/A (not attempted). A red box with 0 means the question was attempted but scored 0. Both count as 0.</p>
+      <p className="mt-2 text-xs text-mut">A dashed grey box is N/A (not attempted). A box with 0 means the question was attempted but scored 0 (NG). Both count as 0. The letter under each mark is its CDC grade.</p>
 
       </section>
       <section data-pdf-block>
@@ -150,8 +151,8 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
           const list = demands.filter((d) => level(d.a.p) === lv);
           return (
             <div key={lv} className={`rounded-xl p-4 ${BAND_SOFT[k]}`}>
-              <h4 className={`font-bold ${BAND_TEXT[k]}`}>{t} <small>{np}</small></h4>
-              {list.length ? <ul className="mt-1 list-disc pl-5 text-sm">{list.map((d) => <li key={d.k}>{d.k} <small className="text-mut">{pct(d.a.p)}{d.na}</small></li>)}</ul> : <small className="text-mut">None</small>}
+              <h4 className={`font-bold ${BAND_TEXT[k]}`}>{t} <small>{np}</small> <small className="font-semibold opacity-80">({LEVEL_GRADES[lv]})</small></h4>
+              {list.length ? <ul className="mt-1 list-disc pl-5 text-sm">{list.map((d) => <li key={d.k}>{d.k} <small className="text-mut">{pct(d.a.p)} · {d.a.band.g}{d.na}</small></li>)}</ul> : <small className="text-mut">None</small>}
             </div>
           );
         })}
@@ -162,11 +163,11 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
       <H3 np="प्रश्नको प्रकार">{num()}. Question type performance</H3>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] text-sm">
-          <thead className="text-left text-mut"><tr><th className="py-2">Question type</th><th className="text-right">Questions</th><th className="text-right">Well</th><th className="text-right">Partial</th><th className="text-right">Missed</th><th className="text-right">Score</th><th className="pl-4">Performance</th></tr></thead>
+          <thead className="text-left text-mut"><tr><th className="py-2">Question type</th><th className="text-right">Questions</th><th className="text-right">Well <small className="font-normal">(A+–B)</small></th><th className="text-right">Partial <small className="font-normal">(C+–D)</small></th><th className="text-right">Missed <small className="font-normal">(NG)</small></th><th className="text-right">Score</th><th className="pl-4">Grade</th></tr></thead>
           <tbody>
             {types.map(({ k, qs, c, a }) => (
               <tr key={k} className="border-t border-line">
-                <td className="py-2 font-bold">{k}{naOf(qs) && <small className="block font-normal text-mut">{naOf(qs).slice(3)}</small>}</td><td className="text-right">{qs.length}</td><td className="text-right">{c.well}</td><td className="text-right">{c.partial}</td><td className="text-right">{c.missed}</td><td className="text-right">{pct(a.p)} <small className="font-bold">{grade(a.p).g}</small></td><td className="pl-4"><BandPill b={a.band} /></td>
+                <td className="py-2 font-bold">{k}{naOf(qs) && <small className="block font-normal text-mut">{naOf(qs).slice(3)}</small>}</td><td className="text-right">{qs.length}</td><td className="text-right">{c.well}</td><td className="text-right">{c.partial}</td><td className="text-right">{c.missed}</td><td className="text-right">{pct(a.p)}</td><td className="pl-4"><BandPill b={a.band} /></td>
               </tr>
             ))}
           </tbody>
@@ -205,8 +206,8 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
         score={pct(avg.p)}
         sub={`avg ${fmt(avg.o)} / ${fmt(avg.f)}`}
       >
-        <small className="text-mut">Students in each band, Advanced to No marks</small>
-        <BandStrip bands={rows.map((r) => r.a.band).sort((a, b) => b.k - a.k)} />
+        <small className="text-mut">Students in each CDC grade, A+ to NG</small>
+        <BandStrip bands={rows.map((r) => r.a.band)} />
       </ReportHead>
       </section>
 
@@ -214,7 +215,7 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
       <H3>Students</H3>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[600px] text-sm">
-          <thead className="text-left text-mut"><tr><th className="py-2">Rank</th><th>Student</th><th>Section</th><th className="text-right">Score</th><th className="text-right">%</th><th className="text-right">Grade</th><th className="text-right">N/A</th><th className="pl-4">Band</th><th>Report</th></tr></thead>
+          <thead className="text-left text-mut"><tr><th className="py-2">Rank</th><th>Student</th><th>Section</th><th className="text-right">Score</th><th className="text-right">%</th><th className="text-right">GPA</th><th className="text-right">N/A</th><th className="pl-4">Grade</th><th>Report</th></tr></thead>
           <tbody>
             {rows.map((r, i) => (
               <tr key={r.s.id} className="border-t border-line">
@@ -223,7 +224,7 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
                 <td>{r.s.section}</td>
                 <td className="text-right">{fmt(r.a.o)} / {fmt(r.a.f)}</td>
                 <td className="text-right">{pct(r.a.p)}</td>
-                <td className="text-right font-semibold">{grade(r.a.p).g}</td>
+                <td className="text-right">{r.a.band.gpa?.toFixed(1) ?? "–"}</td>
                 <td className="text-right text-mut">{data.notAttempted[r.s.id]?.length || "–"}</td>
                 <td className="pl-4"><BandPill b={r.a.band} short /></td>
                 <td>{data.publications[r.s.id] ? <small className="font-bold text-b4">Published</small> : <small className="font-bold text-acc">Not published</small>}</td>
@@ -235,7 +236,7 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
 
       </section>
       <section data-pdf-block>
-      <H3>Each question: how many students reached each band</H3>
+      <H3>Each question: how many students got each grade</H3>
       <p className="-mt-1 mb-2 text-xs text-mut">“N/A” under a question number is how many students did not attempt it (they count as 0).</p>
       <div className="space-y-1.5">
         {questions.map((q) => {
@@ -244,7 +245,7 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
           return (
             <div key={q.id} className="grid grid-cols-[3.5em_1fr_3.5em] items-center gap-3">
               <b title={skipped ? `${skipped} not attempted` : undefined}>{q.label}{skipped > 0 && <small className="block text-[11px] font-normal leading-none text-mut">{skipped} N/A</small>}</b>
-              <BandStrip bands={present.map((s) => band(q.fullMarks ? ((marks[s.id]?.[q.id] ?? 0) / q.fullMarks) * 100 : 0)).sort((a, b) => b.k - a.k)} />
+              <BandStrip bands={present.map((s) => band(q.fullMarks ? ((marks[s.id]?.[q.id] ?? 0) / q.fullMarks) * 100 : 0))} />
               <b className={`text-right ${BAND_TEXT[a.band.k]}`}>{pct(a.p)}</b>
             </div>
           );
@@ -273,7 +274,7 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
           <H3>Question demands, average</H3>
           {groupBy(questions, (q) => q.demands, data.order.demands).map(([k, qs]) => {
             const a = agg(marks, ids, qs);
-            return <BarRow key={k} label={k} sub={`${qs.length} Q · ${level(a.p)}${naNote(notAttempted(data, ids, qs))}`} p={a.p} b={a.band} />;
+            return <BarRow key={k} label={k} sub={`${qs.length} Q · ${level(a.p)} (${LEVEL_GRADES[level(a.p)]})${naNote(notAttempted(data, ids, qs))}`} p={a.p} b={a.band} />;
           })}
         </div>}
         {exam.usesTypes && <div>
@@ -297,7 +298,7 @@ export function CompareSections({ data }: { data: ReportData }) {
   if (by.length < 2) return null;
   const cell = (ids: string[], qs: typeof questions) => {
     const a = agg(marks, ids, qs);
-    return <td className="py-1.5 text-right"><span className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${BAND_SOFT[a.band.k]} ${BAND_TEXT[a.band.k]}`}>{pct(a.p)}</span></td>;
+    return <td className="py-1.5 text-right"><span className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${BAND_SOFT[a.band.k]} ${BAND_TEXT[a.band.k]}`}>{pct(a.p)} · {a.band.g}</span></td>;
   };
   return (
     <section data-pdf-block>

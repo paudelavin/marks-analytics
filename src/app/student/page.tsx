@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
 import Link from "next/link";
 import { formatDate } from "@/lib/licences";
-import { BAND_SOFT, BAND_TEXT, band, pct, grade } from "@/lib/report-math";
+import { BAND_SOFT, BAND_TEXT, band, pct } from "@/lib/report-math";
 
 export default async function Page() {
   const user = await requireRole("STUDENT");
@@ -64,7 +64,7 @@ export default async function Page() {
                     <span className="flex items-center justify-between gap-2 text-xs">
                       <span className="rounded-full bg-pri/10 px-2 py-0.5 font-semibold text-pri">{e.subject.name}</span>
                       {e.publications.length && absent ? <span className="text-mut">Marked absent</span>
-                        : e.publications.length ? <span className={`rounded-full px-2 py-0.5 font-bold ${BAND_SOFT[b.k]} ${BAND_TEXT[b.k]}`}>{pct(p)} · {grade(p).g} · {b.en}</span>
+                        : e.publications.length ? <span className={`rounded-full px-2 py-0.5 font-bold ${BAND_SOFT[b.k]} ${BAND_TEXT[b.k]}`}>{pct(p)} · {b.g} {b.en}</span>
                         : <span className="text-mut">Report not published yet</span>}
                     </span>
                     <b>{e.title}</b>

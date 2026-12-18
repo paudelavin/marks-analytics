@@ -1,19 +1,20 @@
-import { BAND_BG, BAND_BORDER, BAND_SOFT, BAND_TEXT, BANDS, GRADES, grade, pct, type Band } from "@/lib/report-math";
+import { band, BAND_BG, BAND_BORDER, BAND_SOFT, BAND_TEXT, BANDS, pct, type Band } from "@/lib/report-math";
 
+/** A grade pill: "B+ Very good उत्तम", or just "B+" when short. */
 export function BandPill({ b, short }: { b: Band; short?: boolean }) {
   return (
     <span className={`inline-flex items-baseline gap-1.5 whitespace-nowrap rounded-full px-3 py-0.5 text-sm font-bold ${BAND_SOFT[b.k]} ${BAND_TEXT[b.k]}`}>
-      {b.en}{!short && <small className="font-medium">{b.np}</small>}
+      {b.g}{!short && <span className="font-semibold">{b.en}</span>}{!short && <small className="font-medium">{b.np}</small>}
     </span>
   );
 }
 
-/** CDC letter grade with its GPA, e.g. "B+ · GPA 3.2". */
+/** The GPA of a score's letter grade, e.g. "GPA 3.2". */
 export function GradeBadge({ p }: { p: number }) {
-  const g = grade(p);
+  const g = band(p);
   return (
-    <span title={`CDC letter grade: ${g.en}`} className="inline-flex items-baseline gap-1.5 whitespace-nowrap rounded-full border border-line bg-white px-3 py-0.5 text-sm font-bold">
-      Grade {g.g}{g.gpa != null && <small className="font-medium text-mut">GPA {g.gpa.toFixed(1)}</small>}
+    <span title="CDC grade point" className="inline-flex items-baseline whitespace-nowrap rounded-full border border-line bg-white px-3 py-0.5 text-sm font-bold">
+      GPA {g.gpa == null ? "–" : g.gpa.toFixed(1)}
     </span>
   );
 }
@@ -21,12 +22,12 @@ export function GradeBadge({ p }: { p: number }) {
 /** One labelled bar: name, bar, percent, band pill. */
 export function BarRow({ label, sub, p, b }: { label: React.ReactNode; sub?: React.ReactNode; p: number; b: Band }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1 border-b border-line py-2.5 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_5.5em_14em]">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1 border-b border-line py-2.5 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_3.6em_14em]">
       <div className="font-bold leading-tight">{label}{sub && <small className="block font-normal text-mut">{sub}</small>}</div>
       <div className="col-span-3 row-start-2 h-2.5 rounded-full bg-line sm:col-span-1 sm:row-start-auto">
         <div className={`h-2.5 rounded-full ${BAND_BG[b.k]}`} style={{ width: `${Math.max(p, 1.5)}%` }} />
       </div>
-      <b className={`whitespace-nowrap text-right ${BAND_TEXT[b.k]}`}>{pct(p)} <small title="CDC letter grade">{grade(p).g}</small></b>
+      <b className={`whitespace-nowrap text-right ${BAND_TEXT[b.k]}`}>{pct(p)}</b>
       <span><BandPill b={b} /></span>
     </div>
   );
@@ -34,13 +35,13 @@ export function BarRow({ label, sub, p, b }: { label: React.ReactNode; sub?: Rea
 
 /** How many students fall into each band, as a stacked strip. */
 export function BandStrip({ bands }: { bands: Band[] }) {
-  const counts = [0, 0, 0, 0, 0];
-  for (const b of bands) counts[b.k]++;
+  const counts: Record<string, number> = {};
+  for (const b of bands) counts[b.g] = (counts[b.g] ?? 0) + 1;
   return (
     <div className="flex h-7 gap-0.5 overflow-hidden rounded-md">
       {BANDS.map((b) =>
-        counts[b.k] ? (
-          <i key={b.k} title={`${b.en}: ${counts[b.k]}`} className={`grid min-w-5 place-items-center text-xs font-bold not-italic text-white ${BAND_BG[b.k]}`} style={{ flex: counts[b.k] }}>{counts[b.k]}</i>
+        counts[b.g] ? (
+          <i key={b.g} title={`${b.g} ${b.en}: ${counts[b.g]}`} className={`grid min-w-9 place-items-center text-xs font-bold not-italic text-white ${BAND_BG[b.k]}`} style={{ flex: counts[b.g] }}>{b.g} · {counts[b.g]}</i>
         ) : null,
       )}
     </div>
@@ -50,26 +51,17 @@ export function BandStrip({ bands }: { bands: Band[] }) {
 export function BandGuide() {
   return (
     <section data-pdf-block>
-      <h3 className="mb-2 mt-8 text-lg font-bold">Performance level guide <span className="text-sm font-normal text-mut">कार्यसम्पादन स्तर</span></h3>
-      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+      <h3 className="mb-2 mt-8 text-lg font-bold">CDC letter grades <span className="text-sm font-normal text-mut">अक्षराङ्कन (Letter Grading Directive 2078)</span></h3>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {BANDS.map((b) => (
-          <div key={b.k} className="grid content-start gap-1 rounded-xl border border-line p-3 text-sm">
-            <span><BandPill b={b} short /></span>
-            <b className="text-base">{b.range}</b>
-            <small className="text-mut">CDC {b.cdc}</small>
-            <span>{b.meaning}</span>
+          <div key={b.g} className={`grid content-start gap-0.5 rounded-xl border-l-4 bg-card p-3 text-sm ${BAND_BORDER[b.k]}`}>
+            <span className="flex items-baseline justify-between"><b className={`text-lg ${BAND_TEXT[b.k]}`}>{b.g} <small className="font-semibold">{b.en}</small></b><small className="text-mut">GPA {b.gpa == null ? "–" : b.gpa.toFixed(1)}</small></span>
+            <b>{b.range} <small className="font-normal text-mut">{b.np}</small></b>
+            <span className="text-mut">{b.meaning}</span>
           </div>
         ))}
       </div>
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[520px] text-center text-xs">
-          <thead><tr className="text-mut"><th className="py-1 text-left">CDC letter grade <span className="font-normal">अक्षराङ्कन</span></th>{GRADES.map((g) => <th key={g.g} className="px-1">{g.g}</th>)}</tr></thead>
-          <tbody>
-            <tr className="border-t border-line"><td className="py-1 text-left text-mut">Marks %</td>{GRADES.map((g, i) => <td key={g.g}>{i === 0 ? "90–100" : g.min === 0 ? "<35" : `${g.min}–<${GRADES[i - 1].min}`}</td>)}</tr>
-            <tr className="border-t border-line"><td className="py-1 text-left text-mut">GPA</td>{GRADES.map((g) => <td key={g.g}>{g.gpa?.toFixed(1) ?? "–"}</td>)}</tr>
-          </tbody>
-        </table>
-      </div>
+      <p className="mt-2 text-xs text-mut">Demands and question types: answered well = A+ to B, partially answered = C+ to D, missed = NG.</p>
     </section>
   );
 }
