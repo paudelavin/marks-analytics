@@ -7,6 +7,9 @@ import { DateRangeFields } from "@/components/date-range-fields";
 import { PUB_OPTIONS, pubMatch } from "@/components/exams-table";
 import { agg, BAND_SOFT, BAND_TEXT, pct } from "@/lib/report-math";
 import { getT } from "@/lib/i18n/server";
+import { DependentSelect, type DepOption } from "@/components/dependent-select";
+
+const G = ["g"];
 
 export default async function Page({ searchParams }: PageProps<"/teacher/reports">) {
   const user = await requireRole("TEACHER");
@@ -29,8 +32,18 @@ export default async function Page({ searchParams }: PageProps<"/teacher/reports
   });
   const uniq = <T,>(xs: [string, T][]) => [...new Map(xs).entries()];
   const grades = uniq(exams.map((e) => [e.gradeId, e.grade.name]));
-  const subjects = uniq(exams.filter((e) => !f.g || e.gradeId === f.g).map((e) => [e.subjectId, e.subject.name]));
-  const sections = uniq(exams.filter((e) => !f.g || e.gradeId === f.g).flatMap((e) => e.sections.map((s) => [s.sectionId, `${e.grade.name} · ${s.section.name}`] as [string, string])));
+  // Section and subject lists follow the picked grade live, before Apply.
+  const dep = (rows: [string, string, string][]): DepOption[] => {
+    const m = new Map<string, DepOption>();
+    for (const [v, label, g] of rows) {
+      const o = m.get(v) ?? { v, t: label, p: { g: [] } };
+      if (!o.p.g.includes(g)) o.p.g.push(g);
+      m.set(v, o);
+    }
+    return [...m.values()];
+  };
+  const subjects = dep(exams.map((e) => [e.subjectId, e.subject.name, e.gradeId]));
+  const sections = dep(exams.flatMap((e) => e.sections.map((s) => [s.sectionId, `${e.grade.name} · ${s.section.name}`, e.gradeId] as [string, string, string])));
   const list = exams.filter((e) => (!f.g || e.gradeId === f.g) && (!f.sub || e.subjectId === f.sub) && (!f.sec || e.sections.some((s) => s.sectionId === f.sec)) && inRange(e.examDate ?? e.createdAt, range) && pubMatch(e, f.pub));
 
   return (
@@ -40,7 +53,12 @@ export default async function Page({ searchParams }: PageProps<"/teacher/reports
         <p className="text-sm text-mut">{t("Every exam with marks. Open one to see each student, each section, or the whole class, and to publish reports to students.")}</p>
       </div>
       <form className="card flex flex-wrap items-end gap-3 p-4">
-        {[["g", "Grade", grades], ["sec", "Section", sections], ["sub", "Subject", subjects], ["pub", "Reports", PUB_OPTIONS]].map(([k, l, opts]) => (
+        {[["g", "Grade", grades], ["sec", "Section", sections], ["sub", "Subject", subjects], ["pub", "Reports", PUB_OPTIONS]].map(([k, l, opts]) => (k === "sec" || k === "sub") ? (
+          <div key={k as string} className="min-w-44 flex-1">
+            <label className="label" htmlFor={`f-${k}`}>{t(l as string)}</label>
+            <DependentSelect id={`f-${k}`} name={k as string} on={G} value={f[k as keyof typeof f]} all={t("All")} options={opts as DepOption[]} />
+          </div>
+        ) : (
           <div key={k as string} className="min-w-44 flex-1">
             <label className="label" htmlFor={`f-${k}`}>{t(l as string)}</label>
             <select id={`f-${k}`} name={k as string} defaultValue={f[k as keyof typeof f]} className="input">

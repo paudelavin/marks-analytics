@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { loadProgress } from "@/lib/progress";
 import { ProgressView } from "./progress-view";
 import { getT } from "@/lib/i18n/server";
+import { AutoSelect } from "./auto-select";
 
 type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
@@ -68,12 +69,8 @@ export async function ProgressPage({ organisationId, teacherId, isSchool, base, 
       </div>}
       <form className="card flex flex-wrap items-end gap-3 bg-bg p-4" method="get">
         {Object.entries(keep).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-        <div>
-          <label className="label" htmlFor="p-grade">{t("Grade")}</label>
-          <select id="p-grade" name="grade" defaultValue={gradeId} className="input w-36">
-            {grades.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
-          </select>
-        </div>
+        {/* Subjects and sections belong to a grade, so a new grade reloads the lists at once. */}
+        <AutoSelect id="p-grade" name="grade" label={t("Grade")} value={gradeId} options={grades.map((g) => ({ v: g.id, t: g.name }))} reset={["subject", "section", "student"]} />
         <div>
           <label className="label" htmlFor="p-subject">{t("Subject")}</label>
           <select id="p-subject" name="subject" defaultValue={subjectId} className="input w-48">

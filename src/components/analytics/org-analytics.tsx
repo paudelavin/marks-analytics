@@ -7,6 +7,7 @@ import { band, pct, BAND_TEXT } from "@/lib/report-math";
 import { BandPill, BandStrip, BarRow } from "@/components/report/parts";
 import { DateRangeFields } from "@/components/date-range-fields";
 import { getT } from "@/lib/i18n/server";
+import { DependentSelect } from "@/components/dependent-select";
 
 type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
@@ -26,6 +27,8 @@ function Empty({ children }: { children: React.ReactNode }) {
   return <p className="py-3 text-sm text-mut">{children}</p>;
 }
 
+const GRADE = ["grade"];
+
 /** School-wide (or independent teacher-wide) analytics. Read-only. */
 export async function OrgAnalytics({ organisationId, isSchool, base, sp }: { organisationId: string; isSchool: boolean; base: string; sp: SP }) {
   const gradeId = one(sp.grade), subjectId = one(sp.subject), teacherId = one(sp.teacher), q = one(sp.q).trim().toLowerCase(), sort = one(sp.sort) || "low";
@@ -33,7 +36,7 @@ export async function OrgAnalytics({ organisationId, isSchool, base, sp }: { org
   const range = readRange(sp);
   const grades = await orgGrades(organisationId);
   const [subjects, teachers, a] = await Promise.all([
-    db.subject.findMany({ where: { gradeId: { in: gradeId ? [gradeId] : grades.map((g) => g.id) } }, include: { grade: true }, orderBy: [{ grade: { sortOrder: "asc" } }, { sortOrder: "asc" }] }),
+    db.subject.findMany({ where: { gradeId: { in: grades.map((g) => g.id) } }, include: { grade: true }, orderBy: [{ grade: { sortOrder: "asc" } }, { sortOrder: "asc" }] }),
     isSchool ? db.user.findMany({ where: { organisationId, role: "TEACHER" }, orderBy: { name: "asc" }, select: { id: true, name: true } }) : Promise.resolve([]),
     orgAnalytics(organisationId, { gradeId: gradeId || undefined, subjectId: subjectId || undefined, teacherId: teacherId || undefined, range }),
   ]);
@@ -65,10 +68,8 @@ export async function OrgAnalytics({ organisationId, isSchool, base, sp }: { org
         </div>
         <div>
           <label className="label" htmlFor="f-subject">{tr("Subject")}</label>
-          <select id="f-subject" name="subject" defaultValue={subjectId} className="input w-48">
-            <option value="">{tr("All subjects")}</option>
-            {subjects.map((s) => <option key={s.id} value={s.id}>{gradeId ? s.name : `${s.grade.name} · ${s.name}`}</option>)}
-          </select>
+          <DependentSelect id="f-subject" name="subject" on={GRADE} value={subjectId} all={tr("All subjects")} className="input w-48"
+            options={subjects.map((s) => ({ v: s.id, t: `${s.grade.name} · ${s.name}`, short: s.name, p: { grade: [s.gradeId] } }))} />
         </div>
         {isSchool && (
           <div>

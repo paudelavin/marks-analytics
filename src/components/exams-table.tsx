@@ -6,6 +6,7 @@ import { readRange, rangeWhere } from "@/lib/date-range";
 import { DateRangeFields } from "@/components/date-range-fields";
 import { agg, BAND_SOFT, BAND_TEXT, pct } from "@/lib/report-math";
 import { getT } from "@/lib/i18n/server";
+import { DependentSelect, type DepOption } from "@/components/dependent-select";
 
 const STATUS = {
   DRAFT: { label: "Setting up", cls: "bg-b0/15 text-b0" },
@@ -62,8 +63,20 @@ export async function ExamsTable({ scope, sp, hrefFor, showAccount, keep = {} }:
   const opts = (pairs: [string, string][]) => [...new Map(pairs).entries()].sort((a, b) => a[1].localeCompare(b[1]));
   const orgs = opts(all.filter((e) => !f.type || e.organisation.type === f.type).map((e) => [e.organisation.id, e.organisation.name]));
   const grades = opts(all.map((e) => [e.gradeId, e.grade.name]));
-  const subjects = opts(all.filter((e) => !f.grade || e.gradeId === f.grade).map((e) => [e.subjectId, e.subject.name]));
-  const sections = opts(all.filter((e) => (!f.grade || e.gradeId === f.grade) && (!f.org || e.organisationId === f.org)).flatMap((e) => e.sections.map((s) => [s.section.id, `${e.grade.name} · ${s.section.name}${showAccount ? ` (${e.organisation.name})` : ""}`] as [string, string])));
+  // Subject and section lists follow the picked grade (and account) live, before Apply.
+  const dep = (rows: { v: string; t: string; grade: string; org: string }[]): DepOption[] => {
+    const m = new Map<string, DepOption>();
+    for (const r of rows) {
+      const o = m.get(r.v) ?? { v: r.v, t: r.t, p: { grade: [], org: [] } };
+      if (!o.p.grade.includes(r.grade)) o.p.grade.push(r.grade);
+      if (!o.p.org.includes(r.org)) o.p.org.push(r.org);
+      m.set(r.v, o);
+    }
+    return [...m.values()].sort((a, b) => a.t.localeCompare(b.t));
+  };
+  const subjects = dep(all.map((e) => ({ v: e.subjectId, t: `${e.grade.name} · ${e.subject.name}`, grade: e.gradeId, org: e.organisationId })));
+  const sections = dep(all.flatMap((e) => e.sections.map((s) => ({ v: s.section.id, t: `${e.grade.name} · ${s.section.name}${showAccount ? ` (${e.organisation.name})` : ""}`, grade: e.gradeId, org: e.organisationId }))));
+  const depOn = showAccount ? ["grade", "org"] : ["grade"];
   const teachers = opts(all.filter((e) => !f.org || e.organisationId === f.org).map((e) => [e.createdBy.id, e.createdBy.name]));
 
   const q = f.q.toLowerCase();
@@ -106,8 +119,12 @@ export async function ExamsTable({ scope, sp, hrefFor, showAccount, keep = {} }:
         {showAccount && select("org", "Account", orgs)}
         {!showAccount && select("teacher", "Teacher", teachers)}
         {select("grade", "Grade", grades)}
-        {select("subject", "Subject", subjects)}
-        {select("section", "Section", sections)}
+        {([["subject", "Subject", subjects], ["section", "Section", sections]] as const).map(([name, label, options]) => (
+          <div key={name} className="min-w-40 flex-1">
+            <label className="label" htmlFor={`f-${name}`}>{t(label)}</label>
+            <DependentSelect id={`f-${name}`} name={name} on={depOn} value={f[name]} all={t("All")} options={options} />
+          </div>
+        ))}
         <DateRangeFields from={range.from} to={range.to} label="Created" />
         {select("pub", "Reports", PUB_OPTIONS.map(([v, l]) => [v, t(l)]))}
         {select("sort", "Sort", [["new", t("Newest created")], ["old", t("Oldest created")], ["date", t("Exam date")]], "")}
