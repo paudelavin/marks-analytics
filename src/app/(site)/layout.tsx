@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CONTACT } from "@/components/site/parts";
 import { getCurrentUser } from "@/lib/auth/session";
 import { homeFor } from "@/lib/auth/guards";
 
@@ -45,7 +46,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       </header>
       <main className="flex-1">{children}</main>
       <footer className="border-t border-line bg-card">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <div className="flex items-center gap-2 font-bold">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -67,6 +68,14 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
               <li><Link href="/signup?as=school" className="text-mut hover:text-ink">Sign up as a school</Link></li>
               <li><Link href="/signup?as=teacher" className="text-mut hover:text-ink">Sign up as a teacher</Link></li>
               <li><Link href="/login" className="text-mut hover:text-ink">Log in</Link></li>
+            </ul>
+          </div>
+          <div className="text-sm">
+            <b className="mb-2 block">Contact</b>
+            <ul className="space-y-1.5 text-mut">
+              <li><a href={CONTACT.phoneHref} className="hover:text-ink">{CONTACT.phone}</a></li>
+              <li><a href={`mailto:${CONTACT.email}`} className="break-all hover:text-ink">{CONTACT.email}</a></li>
+              <li>{CONTACT.address}</li>
             </ul>
           </div>
         </div>

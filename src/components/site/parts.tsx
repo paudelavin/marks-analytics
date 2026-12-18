@@ -1,6 +1,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+/** Public contact details (Avin, 2026-12-18). */
+export const CONTACT = {
+  phone: "+977 9843547777",
+  phoneHref: "tel:+9779843547777",
+  email: "avinpaudel07@gmail.com",
+  address: "Budhanilkantha-13, Kathmandu, Nepal",
+};
+
 export const SUBJECTS = [
   { en: "English", np: "अङ्ग्रेजी", icon: "Aa", what: "Reading, writing and grammar skills, tracked by question type such as comprehension, guided writing and free writing." },
   { en: "Nepali", np: "नेपाली", icon: "क", what: "शब्दार्थ, व्याकरण, बोध र लेखन: each skill is tracked so students know exactly what to practise." },

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHero } from "@/components/site/parts";
+import { CONTACT, PageHero } from "@/components/site/parts";
 import { ContactForm } from "./contact-form";
 
 export const metadata = { title: "Contact us · Ankada" };
@@ -11,6 +11,14 @@ export default function Page() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 lg:grid-cols-[1fr_20rem]">
         <ContactForm />
         <aside className="space-y-4">
+          <div className="rounded-2xl border border-line p-5">
+            <h2 className="font-bold">Reach us directly</h2>
+            <ul className="mt-2 space-y-2 text-sm">
+              <li>📞 <a href={CONTACT.phoneHref} className="font-semibold text-pri hover:underline">{CONTACT.phone}</a></li>
+              <li>✉️ <a href={`mailto:${CONTACT.email}`} className="font-semibold text-pri hover:underline">{CONTACT.email}</a></li>
+              <li>📍 {CONTACT.address}</li>
+            </ul>
+          </div>
           <div className="rounded-2xl border border-line p-5">
             <h2 className="font-bold">What happens next</h2>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-mut">
