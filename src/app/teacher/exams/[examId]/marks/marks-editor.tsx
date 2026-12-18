@@ -97,11 +97,20 @@ export function MarksEditor({ examId, students, questions, initial, disabled }: 
                 start(async () => {
                   const r = await readMarksFile(examId, f);
                   if (!r.ok) { setMsg({ ok: false, text: r.error }); return; }
-                  setCells((c) => { const next = { ...c }; for (const x of r.cells) next[k(x.studentId, x.questionId)] = x.raw; return next; });
+                  // A * anywhere in a row means absent for the whole exam: fill the row with *.
+                  const absentRows = new Set(r.cells.filter((x) => String(x.raw).trim() === "*").map((x) => x.studentId));
+                  const mixed = students.filter((s) => absentRows.has(s.id) && r.cells.some((x) => x.studentId === s.id && String(x.raw).trim() && String(x.raw).trim() !== "*"));
+                  setCells((c) => {
+                    const next = { ...c };
+                    for (const x of r.cells) next[k(x.studentId, x.questionId)] = x.raw;
+                    for (const sid of absentRows) for (const q of questions) next[k(sid, q.id)] = "*";
+                    return next;
+                  });
                   setDirty(true);
                   setTab("manual");
                   const n = new Set(r.cells.map((x) => x.studentId)).size;
-                  setMsg({ ok: true, text: `Loaded marks for ${n} student${n === 1 ? "" : "s"} from ${file.name}. Check them below, then press Save marks.`, notes: r.notes });
+                  const notes = [...(r.notes ?? []), ...mixed.map((s) => `${s.name} had * in some questions and marks in others, so the whole row is now * (absent). If they sat the exam, remove the * and enter their marks.`)];
+                  setMsg({ ok: true, text: `Loaded marks for ${n} student${n === 1 ? "" : "s"} from ${file.name}. Check them below, then press Save marks.`, notes });
                 });
               }} />
             </label>
