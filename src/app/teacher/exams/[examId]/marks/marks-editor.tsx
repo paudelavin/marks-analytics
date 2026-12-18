@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Modal } from "@/components/dialogs";
 import { fmt, parseCell } from "@/lib/exam-format";
 import { readMarksFile, saveMarks } from "../../actions";
 
@@ -19,6 +21,8 @@ export function MarksEditor({ examId, students, questions, initial, disabled }: 
   const [dirty, setDirty] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string; notes?: string[] } | null>(null);
   const [pending, start] = useTransition();
+  const router = useRouter();
+  const [check, setCheck] = useState<null | "list" | "confirm">(null);
 
   const k = (s: string, q: string) => `${s}:${q}`;
   const raw = (s: string, q: string) => cells[k(s, q)] ?? "";
@@ -43,13 +47,21 @@ export function MarksEditor({ examId, students, questions, initial, disabled }: 
   const obtained = (s: string) =>
     questions.reduce((a, q) => { const c = parseCell(raw(s, q.id), q.fullMarks); return a + (c.kind === "SCORE" ? c.value : 0); }, 0);
 
-  const save = () =>
+  // Blank cells per student (absent students have none: their whole row is *).
+  const missing = students
+    .filter((s) => !absent(s.id))
+    .map((s) => ({ s, qs: questions.filter((q) => !raw(s.id, q.id).trim()) }))
+    .filter((x) => x.qs.length);
+  const reportsUrl = `/teacher/exams/${examId}/report`;
+
+  const save = (source = cells, after?: () => void) =>
     start(async () => {
-      const r = await saveMarks(examId, students.flatMap((s) => questions.map((q) => ({ studentId: s.id, questionId: q.id, raw: raw(s.id, q.id) }))));
+      const r = await saveMarks(examId, students.flatMap((s) => questions.map((q) => ({ studentId: s.id, questionId: q.id, raw: source[k(s.id, q.id)] ?? "" }))));
+      if (r.ok && after) { setDirty(false); after(); return; }
       if (r.ok) {
         setDirty(false);
         setMsg({ ok: true, text: r.filled === r.total ? "Marks saved. Every cell is filled, so the exam is ready for reports." : `Marks saved. ${r.total - r.filled} cell${r.total - r.filled === 1 ? " is" : "s are"} still blank.` });
-      } else setMsg({ ok: false, text: r.error });
+      } else { setCheck(null); setMsg({ ok: false, text: r.error }); }
     });
 
   return (
@@ -184,10 +196,43 @@ export function MarksEditor({ examId, students, questions, initial, disabled }: 
           {dirty && <span className="text-mut"> · unsaved changes</span>}
         </p>
         <span className="flex gap-2">
-          {!dirty && Object.keys(initial).length > 0 && <a className="btn-ghost" href={`/teacher/exams/${examId}/report`}>View reports</a>}
-          <button className="btn-primary" disabled={disabled || pending || errors > 0} onClick={save}>{pending ? "Saving…" : "Save marks"}</button>
+          <button className="btn-ghost" disabled={disabled || pending || errors > 0} onClick={() => save()}>{pending ? "Saving…" : "Save marks"}</button>
+          <button className="btn-primary" disabled={pending || errors > 0 || (disabled && dirty)} onClick={() => {
+            if (missing.length && !disabled) setCheck("list");
+            else if (dirty) save(cells, () => router.push(reportsUrl));
+            else router.push(reportsUrl);
+          }}>Continue to reports →</button>
         </span>
       </div>
+
+      {check === "list" && (
+        <Modal title="Some marks are missing" onClose={() => setCheck(null)}>
+          <p className="text-sm text-mut">These students have no mark for some questions:</p>
+          <ul className="mt-2 max-h-72 space-y-1 overflow-auto rounded-lg border border-line p-3 text-sm">
+            {missing.map(({ s, qs }) => (
+              <li key={s.id}><b>{s.name}</b> <span className="text-mut">(Roll {s.rollNo})</span> has missing marks for {qs.map((q) => `Q${q.label}`).join(", ")}</li>
+            ))}
+          </ul>
+          <div className="mt-5 flex justify-end gap-2">
+            <button className="btn-ghost" onClick={() => { setCheck(null); setTab("manual"); }}>Go back and fill them</button>
+            <button className="btn-primary" onClick={() => setCheck("confirm")}>Proceed</button>
+          </div>
+        </Modal>
+      )}
+      {check === "confirm" && (
+        <Modal title="Count missing marks as 0?" onClose={() => setCheck(null)}>
+          <p className="text-sm">Missing marks will be counted as <b>0</b>. {missing.reduce((a, x) => a + x.qs.length, 0)} blank cell(s) will be filled with 0 and saved. Do you still want to proceed?</p>
+          <div className="mt-5 flex justify-end gap-2">
+            <button className="btn-ghost" onClick={() => setCheck(null)}>No, go back</button>
+            <button className="btn-primary" disabled={pending} onClick={() => {
+              const next = { ...cells };
+              for (const { s, qs } of missing) for (const q of qs) next[k(s.id, q.id)] = "0";
+              setCells(next);
+              save(next, () => { setCheck(null); router.push(reportsUrl); });
+            }}>{pending ? "Saving…" : "Yes, fill with 0 and continue"}</button>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
