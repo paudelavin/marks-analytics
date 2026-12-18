@@ -57,7 +57,9 @@ export async function loadReport(examId: string) {
   const table: MarkTable = {};
   const absent = new Set<string>();
   const filled: Record<string, number> = {};
+  const notAttempted: Record<string, string[]> = {};
   for (const m of marks) {
+    if (m.status === "NOT_ATTEMPTED") (notAttempted[m.studentId] ??= []).push(m.questionId);
     (table[m.studentId] ??= {})[m.questionId] = m.status === "SCORED" ? Number(m.value) : null;
     if (m.status === "ABSENT") absent.add(m.studentId);
     filled[m.studentId] = (filled[m.studentId] ?? 0) + 1;
@@ -90,6 +92,8 @@ export async function loadReport(examId: string) {
     students: roster,
     marks: table,
     absent: [...absent],
+    /** Question ids each student left unattempted (N/A). They score 0 but are shown separately. */
+    notAttempted,
     /** Students whose every question has a mark (or who are absent). */
     complete: roster.filter((s) => (filled[s.id] ?? 0) >= questions.length).map((s) => s.id),
     attempted: Object.fromEntries(roster.map((s) => [s.id, attempted(s.id)])),

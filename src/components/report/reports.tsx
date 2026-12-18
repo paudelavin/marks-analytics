@@ -9,6 +9,19 @@ import { BandPill, BandStrip, BarRow, H3, ReportHead } from "./parts";
 const bloomOf = (k: string) => BLOOM.find((b) => b.key === k)!;
 const first = (name: string) => name.split(" ")[0];
 
+/** N/A (not attempted) answers among these students and questions: they count as 0 but are reported separately. */
+function notAttempted(data: ReportData, ids: string[], qs: { id: string; fullMarks: number }[]) {
+  let count = 0, marks = 0;
+  for (const sid of ids) {
+    const na = data.notAttempted[sid];
+    if (!na?.length) continue;
+    for (const q of qs) if (na.includes(q.id)) { count++; marks += q.fullMarks; }
+  }
+  return { count, marks };
+}
+/** " · 2 not attempted", or nothing. */
+const naNote = (n: { count: number }) => (n.count ? ` · ${n.count} not attempted` : "");
+
 // ───────── One student ─────────
 
 export function StudentReport({ data, studentId, who }: { data: ReportData; studentId: string; who: "teacher" | "readonly" | "student" }) {
@@ -37,6 +50,8 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
   }
 
   const all = agg(marks, ids, questions);
+  const na = notAttempted(data, ids, questions);
+  const naOf = (qs: { id: string; fullMarks: number }[]) => naNote(notAttempted(data, ids, qs));
   const attempted = data.attempted[st.id] ?? 0;
   const bl = groupBy(questions, (q) => q.bloom, data.order.bloom).map(([k, qs]) => ({ b: bloomOf(k), qs, a: agg(marks, ids, qs) }));
   const sorted = [...bl].sort((x, y) => y.a.p - x.a.p);
@@ -46,7 +61,7 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
   let sec = 1;
   const num = () => ++sec;
   const weak = chapters.filter((c) => c.a.p < 35).map((c) => c.k);
-  const demands = groupBy(questions, (q) => q.demands, data.order.demands).map(([k, qs]) => ({ k, a: agg(marks, ids, qs) }));
+  const demands = groupBy(questions, (q) => q.demands, data.order.demands).map(([k, qs]) => ({ k, a: agg(marks, ids, qs), na: naOf(qs) }));
   const types = groupBy(questions, (q) => q.type, data.order.types).map(([k, qs]) => {
     const c: Record<Level, number> = { well: 0, partial: 0, missed: 0 };
     for (const q of qs) c[level(agg(marks, ids, [q]).p)]++;
@@ -64,6 +79,11 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
             <div key={l} className="rounded-lg bg-bg p-3"><small className="block text-mut">{l}</small><b className="text-xl">{v}</b></div>
           ))}
         </div>
+        {na.count > 0 && (
+          <p className="mt-3 text-sm">
+            <b>Not attempted (N/A):</b> {na.count} question{na.count > 1 ? "s" : ""} ({fmt(na.marks)} marks). These count as 0 in the score.
+          </p>
+        )}
         <p className="mt-3 text-sm">
           {sorted.length > 1 && <>Strongest in <b>{sorted[0].b.en}</b> ({pct(sorted[0].a.p)}), weakest in <b>{sorted.at(-1)!.b.en}</b> ({pct(sorted.at(-1)!.a.p)}). </>}
           {byChapter
@@ -88,27 +108,39 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
       <div className="grid grid-cols-[repeat(auto-fill,minmax(78px,1fr))] gap-2">
         {questions.map((q) => {
           const v = marks[st.id]?.[q.id];
-          const b = band(q.fullMarks ? ((v ?? 0) / q.fullMarks) * 100 : 0);
+          if (v == null) {
+            const isNa = data.notAttempted[st.id]?.includes(q.id);
+            return (
+              <div key={q.id} title={isNa ? "Not attempted (counts as 0)" : "No mark entered yet (counts as 0)"} className="rounded-lg border-2 border-dashed border-mut/50 bg-bg px-2 py-1.5 text-center leading-tight">
+                <b className="block text-lg">{q.label}</b>
+                <span className="text-sm font-bold text-mut">{isNa ? "N/A" : "–"} / {fmt(q.fullMarks)}</span>
+              </div>
+            );
+          }
+          // An attempted answer that scored 0 shows as Weak (red), so it stands apart from N/A.
+          const p = q.fullMarks ? (v / q.fullMarks) * 100 : 0;
+          const b = p > 0 ? band(p) : BANDS[3];
           return (
-            <div key={q.id} title={b.en} className={`rounded-lg border-2 px-2 py-1.5 text-center leading-tight ${BAND_BORDER[b.k]} ${BAND_SOFT[b.k]}`}>
+            <div key={q.id} title={p > 0 ? b.en : "Attempted, scored 0"} className={`rounded-lg border-2 px-2 py-1.5 text-center leading-tight ${BAND_BORDER[b.k]} ${BAND_SOFT[b.k]}`}>
               <b className="block text-lg">{q.label}</b>
-              <span className={`text-sm font-bold ${BAND_TEXT[b.k]}`}>{v == null ? "N/A" : fmt(v)} / {fmt(q.fullMarks)}</span>
+              <span className={`text-sm font-bold ${BAND_TEXT[b.k]}`}>{fmt(v)} / {fmt(q.fullMarks)}</span>
             </div>
           );
         })}
       </div>
+      <p className="mt-2 text-xs text-mut">A dashed grey box is N/A (not attempted). A red box with 0 means the question was attempted but scored 0. Both count as 0.</p>
 
       </section>
       <section data-pdf-block>
       <H3 np="संज्ञानात्मक क्षेत्र">1. Cognitive performance (Bloom level)</H3>
-      {bl.map(({ b, qs, a }) => <BarRow key={b.key} label={<>{b.en} <span className="font-normal text-mut">{b.np}</span></>} sub={`${b.hint} · ${qs.length} Q · ${fmt(a.o)}/${fmt(a.f)}`} p={a.p} b={a.band} />)}
+      {bl.map(({ b, qs, a }) => <BarRow key={b.key} label={<>{b.en} <span className="font-normal text-mut">{b.np}</span></>} sub={`${b.hint} · ${qs.length} Q · ${fmt(a.o)}/${fmt(a.f)}${naOf(qs)}`} p={a.p} b={a.band} />)}
 
       </section>
       {byChapter && <section data-pdf-block>
       <H3 np="पाठगत">{num()}. Chapter-wise performance</H3>
       {chapters.map(({ k, qs, a }) => {
         const subs = [...new Set(qs.map((q) => q.subchapter).filter(Boolean))];
-        return <BarRow key={k} label={k} sub={`${qs.length} Q${subs.length ? ` · ${subs.join(", ")}` : ""} · ${fmt(a.o)}/${fmt(a.f)}`} p={a.p} b={a.band} />;
+        return <BarRow key={k} label={k} sub={`${qs.length} Q${subs.length ? ` · ${subs.join(", ")}` : ""} · ${fmt(a.o)}/${fmt(a.f)}${naOf(qs)}`} p={a.p} b={a.band} />;
       })}
       </section>}
       {byDemand && <section data-pdf-block>
@@ -119,7 +151,7 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
           return (
             <div key={lv} className={`rounded-xl p-4 ${BAND_SOFT[k]}`}>
               <h4 className={`font-bold ${BAND_TEXT[k]}`}>{t} <small>{np}</small></h4>
-              {list.length ? <ul className="mt-1 list-disc pl-5 text-sm">{list.map((d) => <li key={d.k}>{d.k} <small className="text-mut">{pct(d.a.p)}</small></li>)}</ul> : <small className="text-mut">None</small>}
+              {list.length ? <ul className="mt-1 list-disc pl-5 text-sm">{list.map((d) => <li key={d.k}>{d.k} <small className="text-mut">{pct(d.a.p)}{d.na}</small></li>)}</ul> : <small className="text-mut">None</small>}
             </div>
           );
         })}
@@ -134,7 +166,7 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
           <tbody>
             {types.map(({ k, qs, c, a }) => (
               <tr key={k} className="border-t border-line">
-                <td className="py-2 font-bold">{k}</td><td className="text-right">{qs.length}</td><td className="text-right">{c.well}</td><td className="text-right">{c.partial}</td><td className="text-right">{c.missed}</td><td className="text-right">{pct(a.p)}</td><td className="pl-4"><BandPill b={a.band} /></td>
+                <td className="py-2 font-bold">{k}{naOf(qs) && <small className="block font-normal text-mut">{naOf(qs).slice(3)}</small>}</td><td className="text-right">{qs.length}</td><td className="text-right">{c.well}</td><td className="text-right">{c.partial}</td><td className="text-right">{c.missed}</td><td className="text-right">{pct(a.p)}</td><td className="pl-4"><BandPill b={a.band} /></td>
               </tr>
             ))}
           </tbody>
@@ -181,7 +213,7 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
       <H3>Students</H3>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[600px] text-sm">
-          <thead className="text-left text-mut"><tr><th className="py-2">Rank</th><th>Student</th><th>Section</th><th className="text-right">Score</th><th className="text-right">%</th><th className="pl-4">Band</th><th>Report</th></tr></thead>
+          <thead className="text-left text-mut"><tr><th className="py-2">Rank</th><th>Student</th><th>Section</th><th className="text-right">Score</th><th className="text-right">%</th><th className="text-right">N/A</th><th className="pl-4">Band</th><th>Report</th></tr></thead>
           <tbody>
             {rows.map((r, i) => (
               <tr key={r.s.id} className="border-t border-line">
@@ -190,6 +222,7 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
                 <td>{r.s.section}</td>
                 <td className="text-right">{fmt(r.a.o)} / {fmt(r.a.f)}</td>
                 <td className="text-right">{pct(r.a.p)}</td>
+                <td className="text-right text-mut">{data.notAttempted[r.s.id]?.length || "–"}</td>
                 <td className="pl-4"><BandPill b={r.a.band} short /></td>
                 <td>{data.publications[r.s.id] ? <small className="font-bold text-b4">Published</small> : <small className="font-bold text-acc">Not published</small>}</td>
               </tr>
@@ -201,12 +234,14 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
       </section>
       <section data-pdf-block>
       <H3>Each question: how many students reached each band</H3>
+      <p className="-mt-1 mb-2 text-xs text-mut">“N/A” under a question number is how many students did not attempt it (they count as 0).</p>
       <div className="space-y-1.5">
         {questions.map((q) => {
           const a = agg(marks, ids, [q]);
+          const skipped = notAttempted(data, ids, [q]).count;
           return (
             <div key={q.id} className="grid grid-cols-[3.5em_1fr_3.5em] items-center gap-3">
-              <b>{q.label}</b>
+              <b title={skipped ? `${skipped} not attempted` : undefined}>{q.label}{skipped > 0 && <small className="block text-[11px] font-normal leading-none text-mut">{skipped} N/A</small>}</b>
               <BandStrip bands={present.map((s) => band(q.fullMarks ? ((marks[s.id]?.[q.id] ?? 0) / q.fullMarks) * 100 : 0)).sort((a, b) => b.k - a.k)} />
               <b className={`text-right ${BAND_TEXT[a.band.k]}`}>{pct(a.p)}</b>
             </div>
@@ -220,14 +255,14 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
           <H3>Bloom level, average</H3>
           {groupBy(questions, (q) => q.bloom, data.order.bloom).map(([k, qs]) => {
             const b = bloomOf(k), a = agg(marks, ids, qs);
-            return <BarRow key={k} label={<>{b.en} <span className="font-normal text-mut">{b.np}</span></>} sub={`${qs.length} Q`} p={a.p} b={a.band} />;
+            return <BarRow key={k} label={<>{b.en} <span className="font-normal text-mut">{b.np}</span></>} sub={`${qs.length} Q${naNote(notAttempted(data, ids, qs))}`} p={a.p} b={a.band} />;
           })}
         </div>
         {exam.usesChapters && <div>
           <H3>Chapters, average</H3>
           {groupBy(questions, (q) => q.chapter, data.order.chapters).map(([k, qs]) => {
             const a = agg(marks, ids, qs);
-            return <BarRow key={k} label={k} sub={`${qs.length} Q`} p={a.p} b={a.band} />;
+            return <BarRow key={k} label={k} sub={`${qs.length} Q${naNote(notAttempted(data, ids, qs))}`} p={a.p} b={a.band} />;
           })}
         </div>}
       </section>
@@ -236,14 +271,14 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
           <H3>Question demands, average</H3>
           {groupBy(questions, (q) => q.demands, data.order.demands).map(([k, qs]) => {
             const a = agg(marks, ids, qs);
-            return <BarRow key={k} label={k} sub={`${qs.length} Q · ${level(a.p)}`} p={a.p} b={a.band} />;
+            return <BarRow key={k} label={k} sub={`${qs.length} Q · ${level(a.p)}${naNote(notAttempted(data, ids, qs))}`} p={a.p} b={a.band} />;
           })}
         </div>}
         {exam.usesTypes && <div>
           <H3>Question types, average</H3>
           {groupBy(questions, (q) => q.type, data.order.types).map(([k, qs]) => {
             const a = agg(marks, ids, qs);
-            return <BarRow key={k} label={k} sub={`${qs.length} Q`} p={a.p} b={a.band} />;
+            return <BarRow key={k} label={k} sub={`${qs.length} Q${naNote(notAttempted(data, ids, qs))}`} p={a.p} b={a.band} />;
           })}
         </div>}
       </section>}
