@@ -67,7 +67,9 @@ export default async function Page({ params, searchParams }: PageProps<"/superad
         <nav className="flex gap-1 rounded-lg bg-card p-1 text-sm font-semibold">
           <Link href={qs({ tab: "students" })} className={`rounded-md px-3 py-1.5 ${tab === "students" ? "bg-bg shadow-sm" : "text-mut"}`}>Students</Link>
           {isSchool && <Link href={qs({ tab: "teachers" })} className={`rounded-md px-3 py-1.5 ${tab === "teachers" ? "bg-bg shadow-sm" : "text-mut"}`}>Teachers</Link>}
-          <Link href={`?tab=exams`} className={`rounded-md px-3 py-1.5 ${tab === "exams" ? "bg-bg shadow-sm" : "text-mut"}`}>Exams</Link>
+          <Link href={`?tab=exams`} className={`rounded-md px-3 py-1.5 ${tab === "exams" ? "bg-bg shadow-sm" : "text-mut"}`}>Exams & reports</Link>
+          <Link href={`/superadmin/accounts/${org.id}/analytics`} className="rounded-md px-3 py-1.5 text-mut">Analytics</Link>
+          <Link href={`/superadmin/accounts/${org.id}/progress`} className="rounded-md px-3 py-1.5 text-mut">Progress</Link>
         </nav>
         {tab !== "exams" && <form className="ml-auto flex flex-wrap gap-2">
           <input type="hidden" name="tab" value={tab} />

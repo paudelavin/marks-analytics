@@ -22,8 +22,10 @@ const present = (d: ReportData, sectionId?: string) =>
  * the same section in two exams, two sections in one exam, or one student in two exams,
  * plus the trend across every exam. Teachers see only the exams they set; schools see all.
  */
-export async function ComparePage({ organisationId, teacherId, isSchool, base, sp }: {
+export async function ComparePage({ organisationId, teacherId, isSchool, base, sp, intro }: {
   organisationId: string; teacherId?: string; isSchool: boolean; base: string; sp: SP;
+  /** Overrides the line under the heading (the superadmin's view of an account). */
+  intro?: string;
 }) {
   const t = await getT();
   const mode: Mode = (["time", "sections", "student", "trend"] as const).find((m) => m === one(sp.mode)) ?? "time";
@@ -38,7 +40,7 @@ export async function ComparePage({ organisationId, teacherId, isSchool, base, s
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">{t("Progress reports")}</h1>
-        <p className="text-sm text-mut">{teacherId ? t("Built from the exams you set. Pick what to compare; the lists only offer choices that can be compared.") : t("Built from every exam in your school. Pick what to compare; the lists only offer choices that can be compared.")}</p>
+        <p className="text-sm text-mut">{intro ? t(intro) : teacherId ? t("Built from the exams you set. Pick what to compare; the lists only offer choices that can be compared.") : t("Built from every exam in your school. Pick what to compare; the lists only offer choices that can be compared.")}</p>
       </div>
       <nav className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" aria-label={t("Report type")}>
         {tabs.map(([m, l, d]) => (

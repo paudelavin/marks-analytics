@@ -13,7 +13,8 @@ export async function navFor(user: CurrentUser): Promise<NavItem[]> {
         { href: "/superadmin/licences", label: "Licence requests" },
         { href: "/superadmin/schools", label: "Schools" },
         { href: "/superadmin/teachers", label: "Independent teachers" },
-        { href: "/superadmin/exams", label: "Exams" },
+        { href: "/superadmin/exams", label: "Exams & reports" },
+        { href: "/superadmin/progress", label: "Progress & analytics" },
         { href: "/superadmin/master-data", label: "Master data" },
         { href: "/superadmin/messages", label: "Messages" },
       ];
