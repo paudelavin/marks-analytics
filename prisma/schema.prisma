@@ -78,6 +78,8 @@ model Organisation {
   contactPerson String? // schools: principal or coordinator
   /// Name printed on reports instead of `name`, if the account sets one.
   reportName    String?
+  /// Email students when their reports are published (off for schools that use made-up student emails).
+  emailStudents Boolean          @default(true)
   ownerId       String           @unique
   owner         User             @relation("OrgOwner", fields: [ownerId], references: [id], onDelete: Restrict)
   createdAt     DateTime         @default(now())

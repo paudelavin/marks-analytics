@@ -1,5 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
+import { resolve4, resolveMx } from "node:dns/promises";
+import { audit } from "@/lib/audit";
 
 // Emails go out through Resend (https://resend.com) when RESEND_API_KEY is set.
 // Without the key nothing is sent and the app works exactly as before: the bell
@@ -34,12 +36,48 @@ function render(e: Email) {
   return { html, text };
 }
 
+// Made-up addresses are skipped, so bounces don't hurt the sending reputation.
+const FAKE_DOMAINS = /^(example\.(com|org|net)|test\.com|abc\.com|xyz\.com|demo\.np|.*\.(test|invalid|local|localhost|example))$/i;
+const FAKE_LOCAL = /^(test\d*|dummy.*|fake.*|none|noemail|no-?reply|abc|xyz|asdf.*)$/i;
+const mxCache = new Map<string, Promise<boolean>>();
+
+/** True if the domain can receive mail, checked once per domain. */
+function canReceive(domain: string) {
+  let p = mxCache.get(domain);
+  if (!p) {
+    p = Promise.race([
+      resolveMx(domain).then(
+        (r) => r.length > 0,
+        // No such domain: skip. No MX: mail can still go to the domain's own address. Any other DNS trouble: try sending.
+        (e: { code?: string }) => e.code === "ENOTFOUND" ? false : e.code === "ENODATA" ? resolve4(domain).then((a) => a.length > 0, () => false) : true,
+      ),
+      new Promise<boolean>((ok) => setTimeout(() => ok(true), 3000)), // slow DNS: don't block, try sending
+    ]);
+    mxCache.set(domain, p);
+  }
+  return p;
+}
+
+/** Whether an address looks real enough to email. */
+export async function deliverable(address: string) {
+  const m = /^([^@\s]+)@([^@\s]+\.[^@\s]+)$/.exec(address.trim());
+  if (!m) return false;
+  const [, local, domain] = m;
+  if (FAKE_DOMAINS.test(domain) || FAKE_LOCAL.test(local)) return false;
+  return canReceive(domain.toLowerCase());
+}
+
 /** Sends emails in batches of up to 100. Never throws: a failed email must not break the action that sent it. */
-export async function sendEmails(emails: Email[]): Promise<boolean> {
+export async function sendEmails(all: Email[]): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  if (!key || emails.length === 0) return false;
+  if (!key || all.length === 0) return false;
+  const ok = await Promise.all(all.map((e) => deliverable(e.to)));
+  const emails = all.filter((_, i) => ok[i]);
+  const skipped = all.length - emails.length;
+  if (skipped) console.log(`Email: skipped ${skipped} made-up or undeliverable address(es)`);
+  if (emails.length === 0) return false;
   const from = process.env.EMAIL_FROM || "Ankada Marks Insights <onboarding@resend.dev>";
-  let ok = true;
+  let sent = true;
   for (let i = 0; i < emails.length; i += 100) {
     const batch = emails.slice(i, i + 100).map((e) => ({ from, to: [e.to], subject: e.subject, ...render(e) }));
     try {
@@ -49,15 +87,18 @@ export async function sendEmails(emails: Email[]): Promise<boolean> {
         body: JSON.stringify(batch),
       });
       if (!res.ok) {
-        ok = false;
+        sent = false;
         console.error("Email send failed", res.status, await res.text());
       }
     } catch (err) {
-      ok = false;
+      sent = false;
       console.error("Email send failed", err);
     }
   }
-  return ok;
+  await audit(null, "EMAILS_SENT", "System", "email",
+    { sent: emails.length, skipped, subjects: [...new Set(emails.map((e) => e.subject))].slice(0, 5) },
+    { outcome: sent ? "SUCCESS" : "FAILED" });
+  return sent;
 }
 
 export const sendEmail = (e: Email) => sendEmails([e]);

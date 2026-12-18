@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth/guards";
 import { formatDateTime } from "@/lib/licences";
 import { OrgForm, PasswordForm } from "./account-forms";
 import { getT } from "@/lib/i18n/server";
-import { PhotoUpload, ReportNameForm } from "./photo-upload";
+import { EmailStudentsSwitch, PhotoUpload, ReportNameForm } from "./photo-upload";
 import { orgLogoUrl, userPhotoUrl } from "@/lib/photos";
 
 const ROLE: Record<string, string> = { SUPERADMIN: "Superadmin", SCHOOL: "School admin", TEACHER: "Teacher", STUDENT: "Student" };
@@ -64,6 +64,13 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
             <PhotoUpload kind="org" current={org.logo ? orgLogoUrl(org.id, org.logo.updatedAt) : null} fallback={t("Logo")} />
             <ReportNameForm initial={org.reportName ?? ""} placeholder={org.name} />
           </div>
+        </section>
+      )}
+
+      {owner && org && (
+        <section className="card bg-bg p-5">
+          <h2 className="mb-3 text-lg font-bold">{t("Emails")}</h2>
+          <EmailStudentsSwitch initial={org.emailStudents} />
         </section>
       )}
 

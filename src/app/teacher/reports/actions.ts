@@ -46,7 +46,8 @@ async function publishReports__run(examId: string, studentIds: string[], note: s
   const title = `Your ${data.exam.subject} report for "${data.exam.title}" is ready.`;
   await notifyUsers(people.map((p) => p.user.id), title, `/student/exams/${examId}`, `Published by ${data.exam.teacher}`);
   const base = await appUrl();
-  after(() =>
+  const org = await db.organisation.findUnique({ where: { id: data.exam.organisationId }, select: { emailStudents: true } });
+  if (org?.emailStudents !== false) after(() =>
     sendEmails(
       people.map((p) => ({
         to: p.user.email,

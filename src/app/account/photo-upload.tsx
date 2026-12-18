@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "@/lib/i18n/client";
-import { removeMyPhoto, removeOrgLogo, saveReportName, uploadMyPhoto, uploadOrgLogo, type PhotoResult } from "./photo-actions";
+import { removeMyPhoto, removeOrgLogo, saveReportName, setEmailStudents, uploadMyPhoto, uploadOrgLogo, type PhotoResult } from "./photo-actions";
 
 /** Shrinks an image in the browser so the stored copy is small (longest side `max` px). */
 async function shrink(file: File, max: number, keepAlpha: boolean): Promise<Blob> {
@@ -92,5 +92,22 @@ export function ReportNameForm({ initial, placeholder }: { initial: string; plac
       {state?.ok && <p role="status" className="w-full text-sm text-b4">{t("Saved.")}</p>}
       {state?.error && <p role="alert" className="w-full text-sm text-acc">{t(state.error)}</p>}
     </form>
+  );
+}
+
+/** "Email students when their reports are published" switch for the account owner. */
+export function EmailStudentsSwitch({ initial }: { initial: boolean }) {
+  const t = useT();
+  const [on, setOn] = useState(initial);
+  const [pending, start] = useTransition();
+  return (
+    <label className="flex cursor-pointer items-start gap-3 text-sm">
+      <input type="checkbox" className="mt-1 h-4 w-4" checked={on} disabled={pending}
+        onChange={(e) => { const v = e.target.checked; setOn(v); start(async () => { const r = await setEmailStudents(v); if (!r.ok) setOn(!v); }); }} />
+      <span>
+        <b>{t("Email students when their reports are published")}</b>
+        <span className="block text-mut">{t("Turn this off if your students' email addresses are made up. They still see the report and a notification in Ankada.")}</span>
+      </span>
+    </label>
   );
 }

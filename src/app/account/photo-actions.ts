@@ -72,6 +72,16 @@ async function saveReportName__run(_prev: PhotoResult | null, formData: FormData
   return { ok: true };
 }
 
+async function setEmailStudents__run(on: boolean): Promise<PhotoResult> {
+  const user = await requireUser();
+  const org = await ownedOrg(user.id);
+  if (!org) return { ok: false, error: "Only the account owner can change this." };
+  await db.organisation.update({ where: { id: org.id }, data: { emailStudents: !!on } });
+  await audit(user.id, "EMAIL_STUDENTS_SET", "Organisation", org.id, { on: !!on });
+  revalidatePath("/account");
+  return { ok: true };
+}
+
 // Every action is recorded in the activity log (see lib/audit.ts).
 export async function uploadMyPhoto(...args: Parameters<typeof uploadMyPhoto__run>) {
   return logged("uploadMyPhoto", args, () => uploadMyPhoto__run(...args));
@@ -87,4 +97,7 @@ export async function removeOrgLogo(...args: Parameters<typeof removeOrgLogo__ru
 }
 export async function saveReportName(...args: Parameters<typeof saveReportName__run>) {
   return logged("saveReportName", args, () => saveReportName__run(...args));
+}
+export async function setEmailStudents(...args: Parameters<typeof setEmailStudents__run>) {
+  return logged("setEmailStudents", args, () => setEmailStudents__run(...args));
 }

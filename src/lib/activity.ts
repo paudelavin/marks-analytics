@@ -9,7 +9,7 @@ const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "
 /** Groups for the activity log filter, matched against each record's action code. */
 export const CATEGORIES: [key: string, label: string, test: RegExp][] = [
   ["signin", "Sign-in and passwords", /^(LOGIN|LOGOUT|login|logout|PASSWORD_|requestReset|resetWithToken|changeOwnPassword|superadminResetPassword|resetMemberPassword)/],
-  ["signup", "Sign-up and account details", /^(SIGNUP|signup|ORG_UPDATE|updateOrgDetails|PHOTO_|LOGO_|REPORT_NAME_SET|uploadMyPhoto|removeMyPhoto|uploadOrgLogo|removeOrgLogo|saveReportName)/],
+  ["signup", "Sign-up and account details", /^(SIGNUP|signup|ORG_UPDATE|updateOrgDetails|PHOTO_|LOGO_|REPORT_NAME_SET|uploadMyPhoto|removeMyPhoto|uploadOrgLogo|removeOrgLogo|saveReportName|EMAIL_STUDENTS_SET|setEmailStudents)/],
   ["people", "Sections, students and teachers", /^(SECTION_|STUDENT_|TEACHER_|createSection|renameSection|deleteSection|addStudent|previewStudentFile|importStudents|removeStudent|updateStudent|addTeacher|toggleTeacher|removeTeacher|updateTeacher)/],
   ["exams", "Exams and marks", /^(EXAM_|MARKS_|PAPER_VIEW|saveDetails|saveNumbering|saveQuestion|confirmQuestions|saveMarks|readMarksFile|deleteExam)/],
   ["reports", "Reports", /^(REPORT_|publishReports|updateNote|unpublishReports)/],
@@ -69,7 +69,8 @@ const LABELS: Record<string, string> = {
   LOGO_UPLOAD: "Uploaded the report logo", LOGO_REMOVE: "Removed the report logo", REPORT_NAME_SET: "Set the name on reports",
   uploadMyPhoto: "Uploaded a profile photo", removeMyPhoto: "Removed their profile photo",
   uploadOrgLogo: "Uploaded the report logo", removeOrgLogo: "Removed the report logo", saveReportName: "Set the name on reports",
-  ACTIVITY_EXPORT: "Downloaded the activity log",
+  ACTIVITY_EXPORT: "Downloaded the activity log", EMAILS_SENT: "Emails sent",
+  EMAIL_STUDENTS_SET: "Changed the student email setting", setEmailStudents: "Changed the student email setting",
 };
 
 export function labelOf(action: string) {
