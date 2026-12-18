@@ -90,7 +90,7 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
             ? weak.length ? <>Chapters to revise: <b>{weak.join(", ")}</b>.</> : "No chapter is NG (below the 35% pass mark)."
             : byType ? (() => { const w = types.filter((t) => t.a.p < 35).map((t) => t.k); return w.length ? <>Skills to practise: <b>{w.join(", ")}</b>.</> : "No skill is NG (below the 35% pass mark)."; })() : null}
         </p>
-        {incomplete && <p className="mt-2 text-sm font-semibold text-b2">{who === "student" ? "Some marks were not entered when this report was published. They count as 0." : `${questions.length - Object.keys(marks[st.id] ?? {}).length} blank mark(s), counted as 0.`}</p>}
+        {incomplete && who !== "student" && <p className="mt-2 text-sm font-semibold text-b2">Some marks for this student are still blank; blanks count as 0.</p>}
       </ReportHead>
       </section>
 

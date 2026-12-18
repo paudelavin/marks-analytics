@@ -23,8 +23,7 @@ async function ownReport(examId: string) {
 
 /**
  * Publishes reports to students, with an optional personal note (the same note for
- * everyone when publishing in bulk). Absent students are skipped. Students with blank
- * marks can be published (the teacher is warned first); blanks count as 0.
+ * everyone when publishing in bulk). Absent students and students with blank marks are skipped.
  */
 export async function publishReports(examId: string, studentIds: string[], note: string | null): Promise<Result> {
   const own = await ownReport(examId);
@@ -33,8 +32,8 @@ export async function publishReports(examId: string, studentIds: string[], note:
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const { user, data } = own;
   if (data.exam.status === "DRAFT") return { ok: false, error: "Finish setting up the exam first." };
-  const ready = studentIds.filter((id) => data.students.some((s) => s.id === id) && !data.absent.includes(id) && !data.publications[id]);
-  if (!ready.length) return { ok: false, error: "There is no report to publish." };
+  const ready = studentIds.filter((id) => data.students.some((s) => s.id === id) && !data.absent.includes(id) && data.complete.includes(id) && !data.publications[id]);
+  if (!ready.length) return { ok: false, error: "There is no report ready to publish. Every question needs a mark first." };
   const text = parsed.data || null;
   await db.reportPublication.createMany({
     data: ready.map((studentId) => ({ examId, studentId, publishedById: user.id, note: text, noteUpdatedAt: text ? new Date() : null })),
