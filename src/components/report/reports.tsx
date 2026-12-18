@@ -4,10 +4,16 @@ import { BLOOM, fmt } from "@/lib/exam-format";
 import { formatDate } from "@/lib/licences";
 import type { ReportData } from "@/lib/report";
 import { ABSENT_BAND, BAND_BORDER, BAND_SOFT, BAND_TEXT, LEVEL_GRADES, agg, band, groupBy, level, pct, type Level } from "@/lib/report-math";
-import { BandPill, BandStrip, BarRow, H3, ReportHead } from "./parts";
+import { BandPill, BandStrip, BarRow, H3, ReportHead, SubRows } from "./parts";
 
 const bloomOf = (k: string) => BLOOM.find((b) => b.key === k)!;
 const first = (name: string) => name.split(" ")[0];
+
+/** Subchapter scores within one chapter's questions (questions without a subchapter are skipped). */
+function subRows(marks: ReportData["marks"], ids: string[], qs: ReportData["questions"]) {
+  const withSub = qs.filter((q) => q.subchapter);
+  return groupBy(withSub, (q) => q.subchapter!, []).map(([k, sq]) => { const a = agg(marks, ids, sq); return { k, n: sq.length, p: a.p, b: a.band }; });
+}
 
 /** N/A (not attempted) answers among these students and questions: they count as 0 but are reported separately. */
 function notAttempted(data: ReportData, ids: string[], qs: { id: string; fullMarks: number }[]) {
@@ -140,8 +146,7 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
       {byChapter && <section data-pdf-block>
       <H3 np="पाठगत">{num()}. Chapter-wise performance</H3>
       {chapters.map(({ k, qs, a }) => {
-        const subs = [...new Set(qs.map((q) => q.subchapter).filter(Boolean))];
-        return <BarRow key={k} label={k} sub={`${qs.length} Q${subs.length ? ` · ${subs.join(", ")}` : ""} · ${fmt(a.o)}/${fmt(a.f)}${naOf(qs)}`} p={a.p} b={a.band} />;
+        return <Fragment key={k}><BarRow label={k} sub={`${qs.length} Q · ${fmt(a.o)}/${fmt(a.f)}${naOf(qs)}`} p={a.p} b={a.band} /><SubRows rows={subRows(marks, ids, qs)} /></Fragment>;
       })}
       </section>}
       {byDemand && <section data-pdf-block>
@@ -180,8 +185,10 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
 
 // ───────── A section, or the whole class ─────────
 
-export function GroupReport({ data, sectionIds, label, studentHref }: {
+export function GroupReport({ data, sectionIds, label, studentHref, teacher = false }: {
   data: ReportData;
+  /** Shows the question quality check (web only, for the teacher who set the exam). */
+  teacher?: boolean;
   sectionIds: string[];
   label: string;
   studentHref: (id: string) => string;
@@ -253,6 +260,7 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
       </div>
 
       </section>
+      {teacher && <QualityCheck data={data} ids={ids} />}
       <section data-pdf-block className="grid gap-x-8 lg:grid-cols-2">
         <div>
           <H3>Bloom level, average</H3>
@@ -265,7 +273,7 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
           <H3>Chapters, average</H3>
           {groupBy(questions, (q) => q.chapter, data.order.chapters).map(([k, qs]) => {
             const a = agg(marks, ids, qs);
-            return <BarRow key={k} label={k} sub={`${qs.length} Q${naNote(notAttempted(data, ids, qs))}`} p={a.p} b={a.band} />;
+            return <Fragment key={k}><BarRow label={k} sub={`${qs.length} Q${naNote(notAttempted(data, ids, qs))}`} p={a.p} b={a.band} /><SubRows rows={subRows(marks, ids, qs)} /></Fragment>;
           })}
         </div>}
       </section>
@@ -317,6 +325,48 @@ export function CompareSections({ data }: { data: ReportData }) {
           </tbody>
         </table>
       </div>
+    </section>
+  );
+}
+
+
+/**
+ * Question quality check, for the teacher only (never in the PDF). Flags questions that were
+ * very hard, very easy, often skipped, or that didn't separate stronger from weaker students.
+ */
+function QualityCheck({ data, ids }: { data: ReportData; ids: string[] }) {
+  const { questions, marks } = data;
+  // Top and bottom 27% of students by total score, for the "separates students" check.
+  const ranked = ids.map((id) => ({ id, p: agg(marks, [id], questions).p })).sort((a, b) => b.p - a.p);
+  const g = Math.round(ranked.length * 0.27);
+  const top = ranked.slice(0, g).map((x) => x.id), bottom = ranked.slice(-g).map((x) => x.id);
+  const rows = questions.map((q) => {
+    const p = agg(marks, ids, [q]).p;
+    const skipped = notAttempted(data, ids, [q]).count;
+    const flags: string[] = [];
+    if (p < 20) flags.push("Very hard: the class averaged under 20%. Check the question, or re-teach the topic.");
+    if (p > 90 && ids.length > 1) flags.push("Very easy: the class averaged over 90%. It tells you little about who understood.");
+    if (skipped / ids.length >= 0.3) flags.push(`Often skipped: ${skipped} of ${ids.length} students didn't attempt it. Check the time allowed or the wording.`);
+    if (ranked.length >= 6 && g > 0) {
+      const d = agg(marks, top, [q]).p - agg(marks, bottom, [q]).p;
+      if (d < 10) flags.push(`Doesn't separate students: the top group scored ${d < 0 ? "lower than" : "about the same as"} the bottom group. The question may be unclear or mis-marked.`);
+    }
+    return { q, p, flags };
+  }).filter((r) => r.flags.length);
+  return (
+    <section className="mt-6 rounded-xl border border-dashed border-pri/40 bg-pri/5 p-4">
+      <h3 className="text-lg font-bold">Question quality check <small className="text-sm font-normal text-mut">only you see this; not in the PDF</small></h3>
+      {rows.length ? (
+        <ul className="mt-2 space-y-2 text-sm">
+          {rows.map(({ q, p, flags }) => (
+            <li key={q.id} className="rounded-lg bg-white p-3">
+              <b>Q{q.label}</b> <small className="text-mut">· {fmt(q.fullMarks)} marks · class {pct(p)}</small>
+              <ul className="mt-1 list-disc pl-5">{flags.map((f) => <li key={f}>{f}</li>)}</ul>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="mt-1 text-sm">No problems found: every question worked as expected.</p>}
+      {ids.length < 6 && <p className="mt-2 text-xs text-mut">With fewer than 6 students present, the &ldquo;separates students&rdquo; check is skipped.</p>}
     </section>
   );
 }

@@ -3,7 +3,7 @@ import { formatDate } from "@/lib/licences";
 import type { ReportData } from "@/lib/report";
 import { StudentPublishBar, StatusTabAction } from "@/app/teacher/reports/publish-controls";
 import { BandGuide, LetterHead, PaperFooter } from "./parts";
-import { ReportPaper } from "./report-paper";
+import { BulkReportPdf, ReportPaper } from "./report-paper";
 import { formatDateTime } from "@/lib/licences";
 import { GroupGuide, StudentGuide } from "./guide";
 import { CompareSections, GroupReport, StudentReport } from "./reports";
@@ -57,6 +57,8 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
     const shown = data.students.filter((s) => !pub || (pub === "published" ? isPub(s.id) : !isPub(s.id) && !isAbsent(s.id)));
     // A report shows only for a student picked from the list currently shown.
     const st = shown.find((s) => s.id === studentId);
+    // Reports that can go into the combined PDF: the students in the current list who sat the exam.
+    const printable = shown.filter((s) => !isAbsent(s.id));
     const rec = st ? data.publications[st.id] : undefined;
     const counts = {
       "": data.students.length,
@@ -65,11 +67,29 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
     };
     body = (
       <>
-        <div className="mt-4 flex flex-wrap gap-1 rounded-lg border border-line bg-card p-1 text-sm sm:w-fit" role="tablist" aria-label="Filter by report status">
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap gap-1 rounded-lg border border-line bg-card p-1 text-sm sm:w-fit" role="tablist" aria-label="Filter by report status">
           {([["", "All students"], ["published", "Published"], ["unpublished", "Not published"]] as const).map(([v, l]) => (
             <Link key={v} href={href("student", undefined, v)} scroll={false} role="tab" aria-selected={pub === v}
               className={`rounded-md px-3 py-1.5 font-semibold ${pub === v ? "bg-bg text-pri shadow-sm" : "text-mut hover:text-ink"}`}>{l} ({counts[v]})</Link>
           ))}
+        </div>
+        {printable.length > 0 && (
+          <span className="ml-auto">
+            <BulkReportPdf
+              fileName={`All reports${pub === "published" ? " (published)" : pub === "unpublished" ? " (not published)" : ""} - ${exam.title} - ${exam.subject}`}
+              count={printable.length}
+              sheets={printable.map((s) => (
+                <>
+                  <LetterHead issuer={issuer} kind="Student report card" np="विद्यार्थी प्रतिवेदन" exam={examLine} date={examDate} />
+                  <StudentReport data={data} studentId={s.id} who={who} />
+                  <BandGuide />
+                  <PaperFooter generated={formatDateTime(new Date())} />
+                </>
+              ))}
+            />
+          </span>
+        )}
         </div>
         {who === "teacher" && pub === "published" && shown.length > 0 && (
           <StatusTabAction examId={exam.id} mode="unpublish" studentIds={shown.map((x) => x.id)} />
@@ -127,14 +147,14 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
     body = (
       <>
         {paper("Whole class", "Whole class report", "समग्र कक्षा प्रतिवेदन", <>
-          <GroupReport data={data} sectionIds={ids} label={`All sections (${exam.sections.map((s) => s.name).join(" + ")})`} studentHref={studentHref} />
+          <GroupReport data={data} sectionIds={ids} label={`All sections (${exam.sections.map((s) => s.name).join(" + ")})`} studentHref={studentHref} teacher={who === "teacher"} />
           <CompareSections data={data} />
         </>)}
       </>
     );
   } else {
     const sec = exam.sections.find((s) => `sec-${s.id}` === cur)!;
-    body = paper(`Section ${sec.name}`, `Section ${sec.name} report`, "शाखागत प्रतिवेदन", <GroupReport data={data} sectionIds={[sec.id]} label={`Section ${sec.name}`} studentHref={studentHref} />);
+    body = paper(`Section ${sec.name}`, `Section ${sec.name} report`, "शाखागत प्रतिवेदन", <GroupReport data={data} sectionIds={[sec.id]} label={`Section ${sec.name}`} studentHref={studentHref} teacher={who === "teacher"} />);
   }
 
   return (

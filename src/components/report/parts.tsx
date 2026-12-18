@@ -33,6 +33,23 @@ export function BarRow({ label, sub, p, b }: { label: React.ReactNode; sub?: Rea
   );
 }
 
+/** Smaller, indented rows under a chapter: one per subchapter. */
+export function SubRows({ rows }: { rows: { k: string; n: number; p: number; b: Band }[] }) {
+  if (!rows.length) return null;
+  return (
+    <div className="border-b border-line pb-2 pl-5">
+      {rows.map((r) => (
+        <div key={r.k} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 py-1 text-sm sm:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_3.6em_3em]">
+          <span className="leading-tight">↳ {r.k} <small className="text-mut">· {r.n} Q</small></span>
+          <div className="hidden h-1.5 rounded-full bg-line sm:block"><div className={`h-1.5 rounded-full ${BAND_BG[r.b.k]}`} style={{ width: `${Math.max(r.p, 1.5)}%` }} /></div>
+          <b className={`text-right ${BAND_TEXT[r.b.k]}`}>{pct(r.p)}</b>
+          <b className={`text-xs ${BAND_TEXT[r.b.k]}`}>{r.b.g}</b>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** How many students fall into each band, as a stacked strip. */
 export function BandStrip({ bands }: { bands: Band[] }) {
   const counts: Record<string, number> = {};
