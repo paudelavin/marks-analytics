@@ -1,0 +1,77 @@
+import Link from "next/link";
+import { getCurrentUser } from "@/lib/auth/session";
+import { homeFor } from "@/lib/auth/guards";
+
+const NAV = [
+  { href: "/", label: "Home" },
+  { href: "/features", label: "Features" },
+  { href: "/courses", label: "Courses" },
+  { href: "/contact", label: "Contact us" },
+] as const;
+
+/** Public pages: header with the menu and Log in / Sign up (or Dashboard when logged in), and a footer. */
+export default async function SiteLayout({ children }: LayoutProps<"/">) {
+  const user = await getCurrentUser();
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-4">
+          <Link href="/" className="flex items-center gap-2 font-bold">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-mark.png" alt="" className="h-9 w-9 object-contain" />
+            <span className="whitespace-nowrap text-base sm:text-lg">Marks Analytics</span>
+          </Link>
+          <nav className="ml-6 hidden gap-1 md:flex" aria-label="Main">
+            {NAV.map((n) => (
+              <Link key={n.href} href={n.href} className="rounded-lg px-3 py-2 text-sm font-semibold text-mut hover:bg-card hover:text-ink">{n.label}</Link>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-2">
+            {user ? (
+              <Link href={homeFor(user.role)} className="btn-primary">Go to dashboard</Link>
+            ) : (
+              <>
+                <Link href="/login" className="btn-ghost whitespace-nowrap">Log in</Link>
+                <Link href="/signup" className="btn-primary whitespace-nowrap">Sign up</Link>
+              </>
+            )}
+          </div>
+        </div>
+        <nav className="flex gap-1 overflow-x-auto px-3 pb-2 md:hidden" aria-label="Main (mobile)">
+          {NAV.map((n) => (
+            <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold text-mut hover:bg-card">{n.label}</Link>
+          ))}
+        </nav>
+      </header>
+      <main className="flex-1">{children}</main>
+      <footer className="border-t border-line bg-card">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
+          <div>
+            <div className="flex items-center gap-2 font-bold">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-mark.png" alt="" className="h-8 w-8 object-contain" />
+              Marks Analytics
+            </div>
+            <p className="mt-2 text-sm text-mut">Question-level marks analysis and CDC-aligned diagnostic reports for schools and teachers in Nepal.</p>
+            <p className="mt-1 text-sm text-mut">अङ्कमा आधारित विश्लेषण</p>
+          </div>
+          <div className="text-sm">
+            <b className="mb-2 block">Explore</b>
+            <ul className="space-y-1.5">
+              {NAV.map((n) => <li key={n.href}><Link href={n.href} className="text-mut hover:text-ink">{n.label}</Link></li>)}
+            </ul>
+          </div>
+          <div className="text-sm">
+            <b className="mb-2 block">Get started</b>
+            <ul className="space-y-1.5">
+              <li><Link href="/signup?as=school" className="text-mut hover:text-ink">Sign up as a school</Link></li>
+              <li><Link href="/signup?as=teacher" className="text-mut hover:text-ink">Sign up as a teacher</Link></li>
+              <li><Link href="/login" className="text-mut hover:text-ink">Log in</Link></li>
+            </ul>
+          </div>
+        </div>
+        <p className="border-t border-line py-4 text-center text-xs text-mut">© {new Date().getFullYear()} Marks Analytics. All rights reserved.</p>
+      </footer>
+    </div>
+  );
+}

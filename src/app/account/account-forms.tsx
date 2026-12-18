@@ -14,7 +14,7 @@ export function PasswordForm({ first: firstProp }: { first: boolean }) {
         <p className="mt-1">You can now use the app.</p>
         {/* A full page load, so the menu (hidden until now) comes back. */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <a href="/" className="btn-primary mt-3 inline-block">Continue</a>
+        <a href="/login" className="btn-primary mt-3 inline-block">Continue</a>
       </div>
     );
   }

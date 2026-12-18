@@ -511,3 +511,18 @@ model LicenceReminder {
 
   @@id([licenceId, kind])
 }
+
+// Messages sent from the public Contact page. The superadmin reads them under Messages.
+model ContactMessage {
+  id           String    @id @default(cuid())
+  name         String
+  email        String
+  phone        String?
+  organisation String?
+  role         String? // school, teacher, parent, student, other
+  message      String
+  readAt       DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([createdAt])
+}

@@ -5,6 +5,8 @@ import { logout } from "@/app/login/actions";
 import { NavLinks, type NavItem } from "./nav-links";
 import { NotificationBell } from "./notification-bell";
 
+const HOME = { SUPERADMIN: "/superadmin", SCHOOL: "/school", TEACHER: "/teacher", STUDENT: "/student" } as const;
+
 const ROLE_LABEL: Record<CurrentUser["role"], string> = {
   SUPERADMIN: "Superadmin",
   SCHOOL: "School admin",
@@ -17,7 +19,7 @@ export function AppShell({ user, nav, children }: { user: CurrentUser; nav: NavI
     <div className="flex min-h-screen flex-col">
       <header className="bg-hd text-white">
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-          <Link href="/" className="flex items-center gap-2 font-bold">
+          <Link href={HOME[user.role]} className="flex items-center gap-2 font-bold">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <span className="grid h-9 w-9 place-items-center rounded-lg bg-white p-1"><img src="/logo-mark.png" alt="" className="h-full w-full object-contain" /></span>
             <span className="hidden sm:inline">Marks Analytics</span>

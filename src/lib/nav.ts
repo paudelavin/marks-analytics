@@ -15,6 +15,7 @@ export async function navFor(user: CurrentUser): Promise<NavItem[]> {
         { href: "/superadmin/teachers", label: "Independent teachers" },
         { href: "/superadmin/exams", label: "Exams" },
         { href: "/superadmin/master-data", label: "Master data" },
+        { href: "/superadmin/messages", label: "Messages" },
       ];
     case "SCHOOL":
       return [

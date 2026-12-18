@@ -24,6 +24,7 @@ export default async function Page() {
   const ago30 = new Date(now.getTime() - 30 * DAY);
   const activeLicence = { status: "ACTIVE" as const, startsAt: { lte: now }, endsAt: { gt: now } };
 
+  const unreadMessages = await db.contactMessage.count({ where: { readAt: null } });
   const [schools, indies, students, teachers, pending, active, expiring, exams, examsMonth, published, newOrgs, recentReqs, recentOrgs, recentExams] = await Promise.all([
     db.organisation.count({ where: { type: "SCHOOL" } }),
     db.organisation.count({ where: { type: "INDEPENDENT" } }),
@@ -45,7 +46,7 @@ export default async function Page() {
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">Dashboard</h1>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
         <Tile label="Waiting licence requests" value={pending} href="/superadmin/licences" alert={pending > 0} sub={pending ? "Need your decision" : "All decided"} />
         <Tile label="Active grade licences" value={active} href="/superadmin/licences?tab=active" />
         <Tile label="Expiring in 30 days" value={expiring} href="/superadmin/licences?tab=expiring" />
@@ -53,6 +54,7 @@ export default async function Page() {
         <Tile label="Schools" value={schools} href="/superadmin/schools" />
         <Tile label="Independent teachers" value={indies} href="/superadmin/teachers" />
         <Tile label="Students" value={students} sub={`${teachers} school teacher${teachers === 1 ? "" : "s"}`} />
+        <Tile label="Unread messages" value={unreadMessages} href="/superadmin/messages" alert={unreadMessages > 0} sub="From the Contact us page" />
         <Tile label="Exams" value={exams} href="/superadmin/exams" sub={`${examsMonth} this month · ${published} reports published`} />
       </div>
 
