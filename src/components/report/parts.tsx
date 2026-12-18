@@ -51,7 +51,7 @@ export function BandStrip({ bands }: { bands: Band[] }) {
 export function BandGuide() {
   return (
     <section data-pdf-block>
-      <h3 className="mb-2 mt-8 text-lg font-bold">CDC letter grades <span className="text-sm font-normal text-mut">अक्षराङ्कन (Letter Grading Directive 2078)</span></h3>
+      <h3 className="mb-2 mt-8 text-lg font-bold">CDC letter grades <span className="text-sm font-normal text-mut">अक्षराङ्कन</span></h3>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {BANDS.map((b) => (
           <div key={b.g} className={`grid content-start gap-0.5 rounded-xl border-l-4 bg-card p-3 text-sm ${BAND_BORDER[b.k]}`}>
