@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { getT } from "@/lib/i18n/server";
 
 /** Public contact details (Avin, 2026-12-18). */
 export const CONTACT = {
@@ -44,17 +45,18 @@ export function PageHero({ title, np, intro }: { title: string; np?: string; int
   );
 }
 
-export function CtaBand() {
+export async function CtaBand() {
+  const t = await getT();
   return (
     <section className="bg-hd text-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-12">
         <div>
-          <h2 className="text-2xl font-bold">Turn your next exam into a clear action plan</h2>
-          <p className="mt-1 text-white/80">Sign up free, request a licence for your grades, and start with your next test.</p>
+          <h2 className="text-2xl font-bold">{t("Turn your next exam into a clear action plan")}</h2>
+          <p className="mt-1 text-white/80">{t("Sign up free, request a licence for your grades, and start with your next test.")}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link href="/signup?as=school" className="btn bg-white px-5 py-2.5 text-hd hover:opacity-90">Sign up as a school</Link>
-          <Link href="/signup?as=teacher" className="btn border border-white/40 px-5 py-2.5 text-white hover:bg-white/10">I&apos;m a teacher</Link>
+          <Link href="/signup?as=school" className="btn bg-white px-5 py-2.5 text-hd hover:opacity-90">{t("Sign up as a school")}</Link>
+          <Link href="/signup?as=teacher" className="btn border border-white/40 px-5 py-2.5 text-white hover:bg-white/10">{t("I'm a teacher")}</Link>
         </div>
       </div>
     </section>

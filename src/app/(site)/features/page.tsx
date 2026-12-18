@@ -1,4 +1,5 @@
 import { CtaBand, PageHero, Section } from "@/components/site/parts";
+import { getT } from "@/lib/i18n/server";
 
 export const metadata = { title: "Features · Ankada" };
 
@@ -32,32 +33,33 @@ const GROUPS: { t: string; np: string; items: [string, string][] }[] = [
   },
 ];
 
-export default function Page() {
+export default async function Page() {
+  const t = await getT();
   return (
     <>
-      <PageHero title="Features" np="सुविधाहरू" intro="Everything a school needs to turn exam marks into teaching decisions, without spreadsheets." />
+      <PageHero title={t("Features")} intro={t("Everything a school needs to turn exam marks into teaching decisions, without spreadsheets.")} />
       {GROUPS.map((g, i) => (
-        <Section key={g.t} tint={i % 2 === 1} title={g.t} eyebrow={g.np}>
+        <Section key={g.t} tint={i % 2 === 1} title={t(g.t)}>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {g.items.map(([t, d]) => (
-              <div key={t} className="rounded-2xl border border-line bg-bg p-5">
-                <h3 className="font-bold">{t}</h3>
-                <p className="mt-1 text-sm text-mut">{d}</p>
+            {g.items.map(([k, d]) => (
+              <div key={k} className="rounded-2xl border border-line bg-bg p-5">
+                <h3 className="font-bold">{t(k)}</h3>
+                <p className="mt-1 text-sm text-mut">{t(d)}</p>
               </div>
             ))}
           </div>
         </Section>
       ))}
-      <Section title="Safe and reliable" eyebrow="Trust">
+      <Section title={t("Safe and reliable")} eyebrow={t("Trust")}>
         <div className="grid gap-4 md:grid-cols-3">
           {[
             ["Private by design", "Each school's data is kept separate. Teachers see only their own classes and students see only their own reports."],
             ["Secure passwords", "Passwords are stored encrypted and can't be read by anyone, including us. Admins can reset them; users then choose their own."],
             ["Nothing is lost", "When a licence ends, every exam and report stays. Renew and carry on where you left off."],
-          ].map(([t, d]) => (
-            <div key={t} className="rounded-2xl border border-line p-5">
-              <h3 className="font-bold">{t}</h3>
-              <p className="mt-1 text-sm text-mut">{d}</p>
+          ].map(([k, d]) => (
+            <div key={k} className="rounded-2xl border border-line p-5">
+              <h3 className="font-bold">{t(k)}</h3>
+              <p className="mt-1 text-sm text-mut">{t(d)}</p>
             </div>
           ))}
         </div>

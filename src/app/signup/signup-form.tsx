@@ -2,14 +2,16 @@
 
 import { useActionState } from "react";
 import { signup, type SignupState } from "./actions";
+import { useT } from "@/lib/i18n/client";
 
 function Field({ name, label, type = "text", placeholder, autoComplete, required = true, defaultValue }: {
   name: string; label: string; type?: string; placeholder?: string; autoComplete?: string; required?: boolean; defaultValue?: string;
 }) {
+  const t = useT();
   return (
     <div>
-      <label className="label" htmlFor={name}>{label}{!required && <span className="font-normal text-mut"> (optional)</span>}</label>
-      <input className="input" id={name} name={name} type={type} placeholder={placeholder} autoComplete={autoComplete} required={required} defaultValue={defaultValue} />
+      <label className="label" htmlFor={name}>{t(label)}{!required && <span className="font-normal text-mut"> ({t("optional")})</span>}</label>
+      <input className="input" id={name} name={name} type={type} placeholder={placeholder && t(placeholder)} autoComplete={autoComplete} required={required} defaultValue={defaultValue} />
     </div>
   );
 }
@@ -17,6 +19,7 @@ function Field({ name, label, type = "text", placeholder, autoComplete, required
 export function SignupForm({ as }: { as: "school" | "teacher" }) {
   const [state, action, pending] = useActionState<SignupState, FormData>(signup, {});
   const v = state.values ?? {};
+  const t = useT();
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="as" value={as} />
@@ -36,8 +39,8 @@ export function SignupForm({ as }: { as: "school" | "teacher" }) {
       <Field name="email" label="Email" type="email" autoComplete="email" defaultValue={v.email} />
       <Field name="password" label="Password" type="password" placeholder="At least 8 characters" autoComplete="new-password" />
       <Field name="confirm" label="Confirm password" type="password" autoComplete="new-password" />
-      {state.error && <p role="alert" className="rounded-lg bg-acc/10 px-3 py-2 text-sm text-acc">{state.error}</p>}
-      <button className="btn-primary w-full" disabled={pending}>{pending ? "Creating account…" : "Create account"}</button>
+      {state.error && <p role="alert" className="rounded-lg bg-acc/10 px-3 py-2 text-sm text-acc">{t(state.error)}</p>}
+      <button className="btn-primary w-full" disabled={pending}>{pending ? t("Creating account…") : t("Create account")}</button>
     </form>
   );
 }
