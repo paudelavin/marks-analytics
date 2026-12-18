@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { orgGrades } from "@/lib/org";
 import { readRange } from "@/lib/date-range";
 import { orgAnalytics } from "@/lib/analytics";
-import { band, pct, BAND_TEXT } from "@/lib/report-math";
+import { band, pct, BAND_TEXT, grade } from "@/lib/report-math";
 import { BandPill, BandStrip, BarRow } from "@/components/report/parts";
 import { DateRangeFields } from "@/components/date-range-fields";
 
@@ -85,7 +85,7 @@ export async function OrgAnalytics({ organisationId, isSchool, base, sp }: { org
         <Tile label="Students" value={t.students} />
         <Tile label="Exams with marks" value={t.exams} sub={`${t.complete} fully marked`} />
         <Tile label="Results" value={t.results} sub={t.absent ? `${t.absent} absent, left out` : "one per student per exam"} />
-        <Tile label="Average score" value={t.score == null ? "–" : <span className={BAND_TEXT[band(t.score).k]}>{pct(t.score)}</span>} sub={t.score == null ? undefined : <BandPill b={band(t.score)} short />} />
+        <Tile label="Average score" value={t.score == null ? "–" : <span className={BAND_TEXT[band(t.score).k]}>{pct(t.score)} <small>{grade(t.score).g}</small></span>} sub={t.score == null ? undefined : <BandPill b={band(t.score)} short />} />
         <Tile label="Reports published" value={t.results ? `${t.published} / ${t.results}` : "–"} sub={t.results ? `${pct((t.published * 100) / t.results)} of results` : undefined} />
       </div>
 
@@ -123,7 +123,7 @@ export async function OrgAnalytics({ organisationId, isSchool, base, sp }: { org
                         <td className="p-2">{x.exams}</td>
                         <td className="p-2">{x.results}</td>
                         <td className="p-2">{x.results ? `${x.published} of ${x.results}` : "–"}</td>
-                        <td className="p-2">{x.score == null ? "–" : <span className="flex items-center gap-2"><b className={BAND_TEXT[band(x.score).k]}>{pct(x.score)}</b><BandPill b={band(x.score)} short /></span>}</td>
+                        <td className="p-2">{x.score == null ? "–" : <span className="flex items-center gap-2"><b className={BAND_TEXT[band(x.score).k]}>{pct(x.score)} <small title="CDC letter grade">{grade(x.score).g}</small></b><BandPill b={band(x.score)} short /></span>}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -170,7 +170,7 @@ export async function OrgAnalytics({ organisationId, isSchool, base, sp }: { org
                     <td className="p-2.5"><b>{s.name}</b> <span className="text-mut">· Roll {s.rollNo} · {s.code}</span></td>
                     <td className="p-2.5">{s.cls}</td>
                     <td className="p-2.5">{s.exams}</td>
-                    <td className="p-2.5">{s.score == null ? <span className="text-mut">No results</span> : <span className="flex items-center gap-2"><b className={BAND_TEXT[band(s.score).k]}>{pct(s.score)}</b><BandPill b={band(s.score)} short /></span>}</td>
+                    <td className="p-2.5">{s.score == null ? <span className="text-mut">No results</span> : <span className="flex items-center gap-2"><b className={BAND_TEXT[band(s.score).k]}>{pct(s.score)} <small title="CDC letter grade">{grade(s.score).g}</small></b><BandPill b={band(s.score)} short /></span>}</td>
                     <td className="p-2.5 text-right"><Link href={`${base}/students/${s.id}`} className="font-semibold text-pri hover:underline">Results →</Link></td>
                   </tr>
                 ))}

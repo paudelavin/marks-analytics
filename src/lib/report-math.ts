@@ -1,7 +1,7 @@
 // Report maths, shared by every report screen. No database access here.
 //
 // Rules (from the brief, CDC Nepal aligned; still to be confirmed by Avin):
-// - Bands: 80–100 Advanced, 60–<80 Proficient, 35–<60 Developing, >0–<35 Weak, 0 Unattempted.
+// - Bands: 80–100 Advanced, 60–<80 Proficient, 35–<60 Developing, >0–<35 Weak, 0 No marks. Each score also gets its CDC letter grade (A+ … NG).
 // - Demands and question types: well ≥ 60%, partial 35–<60%, missed < 35%.
 // - A group's score is total obtained ÷ total full marks (an average per student).
 // - N/A and blank cells count as 0 obtained; absent students are left out of group averages.
@@ -11,11 +11,24 @@ export const BANDS = [
   { k: 3, en: "Proficient", np: "उत्तम", range: "60% – <80%", cdc: "B / B+", meaning: "Solid understanding with only minor omissions or small errors." },
   { k: 2, en: "Developing", np: "सन्तोषजनक / आधारभूत", range: "35% – <60%", cdc: "D, C, C+", meaning: "Meets the CDC 35% pass mark; partial or basic grasp." },
   { k: 1, en: "Weak", np: "सुधार गर्नु पर्ने", range: ">0% – <35%", cdc: "NG (with attempt)", meaning: "Conceptual gaps; did not reach the 35% benchmark." },
-  { k: 0, en: "Unattempted", np: "शून्य / अनुत्तरित", range: "0%", cdc: "NG (no score)", meaning: "Blank, irrelevant or completely incorrect answer." },
+  { k: 0, en: "No marks", np: "शून्य", range: "0%", cdc: "NG (no score)", meaning: "Scored 0: wrong or irrelevant answers, or nothing attempted." },
 ] as const;
 export type Band = (typeof BANDS)[number];
 
 export const band = (p: number): Band => (p >= 80 ? BANDS[0] : p >= 60 ? BANDS[1] : p >= 35 ? BANDS[2] : p > 0 ? BANDS[3] : BANDS[4]);
+/** CDC/NEB letter grade (Letter Grading Directive 2078). Below 35% is NG. */
+export const GRADES = [
+  { min: 90, g: "A+", gpa: 4.0, en: "Outstanding" },
+  { min: 80, g: "A", gpa: 3.6, en: "Excellent" },
+  { min: 70, g: "B+", gpa: 3.2, en: "Very good" },
+  { min: 60, g: "B", gpa: 2.8, en: "Good" },
+  { min: 50, g: "C+", gpa: 2.4, en: "Satisfactory" },
+  { min: 40, g: "C", gpa: 2.0, en: "Acceptable" },
+  { min: 35, g: "D", gpa: 1.6, en: "Basic" },
+  { min: 0, g: "NG", gpa: null, en: "Not graded" },
+] as const;
+export const grade = (p: number) => GRADES.find((x) => p >= x.min) ?? GRADES[GRADES.length - 1];
+
 export type Level = "well" | "partial" | "missed";
 export const level = (p: number): Level => (p >= 60 ? "well" : p >= 35 ? "partial" : "missed");
 

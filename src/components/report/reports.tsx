@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BLOOM, fmt } from "@/lib/exam-format";
 import { formatDate } from "@/lib/licences";
 import type { ReportData } from "@/lib/report";
-import { BAND_BORDER, BAND_SOFT, BAND_TEXT, BANDS, agg, band, groupBy, level, pct, type Level } from "@/lib/report-math";
+import { BAND_BORDER, BAND_SOFT, BAND_TEXT, BANDS, agg, band, grade, groupBy, level, pct, type Level } from "@/lib/report-math";
 import { BandPill, BandStrip, BarRow, H3, ReportHead } from "./parts";
 
 const bloomOf = (k: string) => BLOOM.find((b) => b.key === k)!;
@@ -73,7 +73,7 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
   return (
     <div>
       <section data-pdf-block>
-      <ReportHead b={all.band} title={st.name} lines={lines} score={pct(all.p)} sub={`${fmt(all.o)} / ${fmt(all.f)} marks`}>
+      <ReportHead b={all.band} p={all.p} title={st.name} lines={lines} score={pct(all.p)} sub={`${fmt(all.o)} / ${fmt(all.f)} marks`}>
         <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
           {[["Obtained marks", fmt(all.o)], ["Full marks", fmt(all.f)], ["Questions attempted", `${attempted} of ${questions.length}`], ["Attempt rate", pct((attempted / (questions.length || 1)) * 100)]].map(([l, v]) => (
             <div key={l} className="rounded-lg bg-bg p-3"><small className="block text-mut">{l}</small><b className="text-xl">{v}</b></div>
@@ -166,7 +166,7 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
           <tbody>
             {types.map(({ k, qs, c, a }) => (
               <tr key={k} className="border-t border-line">
-                <td className="py-2 font-bold">{k}{naOf(qs) && <small className="block font-normal text-mut">{naOf(qs).slice(3)}</small>}</td><td className="text-right">{qs.length}</td><td className="text-right">{c.well}</td><td className="text-right">{c.partial}</td><td className="text-right">{c.missed}</td><td className="text-right">{pct(a.p)}</td><td className="pl-4"><BandPill b={a.band} /></td>
+                <td className="py-2 font-bold">{k}{naOf(qs) && <small className="block font-normal text-mut">{naOf(qs).slice(3)}</small>}</td><td className="text-right">{qs.length}</td><td className="text-right">{c.well}</td><td className="text-right">{c.partial}</td><td className="text-right">{c.missed}</td><td className="text-right">{pct(a.p)} <small className="font-bold">{grade(a.p).g}</small></td><td className="pl-4"><BandPill b={a.band} /></td>
               </tr>
             ))}
           </tbody>
@@ -199,12 +199,13 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
       <section data-pdf-block>
       <ReportHead
         b={avg.band}
+        p={avg.p}
         title={`${exam.grade} · ${label}`}
         lines={<>{exam.school && <><b className="text-ink">{exam.school}</b><br /></>}{exam.subject} · {exam.title} · Teacher: {exam.teacher}<br />{present.length} students{absent.length > 0 && ` · ${absent.length} absent (${absent.map((s) => s.name).join(", ")})`}</>}
         score={pct(avg.p)}
         sub={`avg ${fmt(avg.o)} / ${fmt(avg.f)}`}
       >
-        <small className="text-mut">Students in each band, Advanced to Unattempted</small>
+        <small className="text-mut">Students in each band, Advanced to No marks</small>
         <BandStrip bands={rows.map((r) => r.a.band).sort((a, b) => b.k - a.k)} />
       </ReportHead>
       </section>
@@ -213,7 +214,7 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
       <H3>Students</H3>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[600px] text-sm">
-          <thead className="text-left text-mut"><tr><th className="py-2">Rank</th><th>Student</th><th>Section</th><th className="text-right">Score</th><th className="text-right">%</th><th className="text-right">N/A</th><th className="pl-4">Band</th><th>Report</th></tr></thead>
+          <thead className="text-left text-mut"><tr><th className="py-2">Rank</th><th>Student</th><th>Section</th><th className="text-right">Score</th><th className="text-right">%</th><th className="text-right">Grade</th><th className="text-right">N/A</th><th className="pl-4">Band</th><th>Report</th></tr></thead>
           <tbody>
             {rows.map((r, i) => (
               <tr key={r.s.id} className="border-t border-line">
@@ -222,6 +223,7 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
                 <td>{r.s.section}</td>
                 <td className="text-right">{fmt(r.a.o)} / {fmt(r.a.f)}</td>
                 <td className="text-right">{pct(r.a.p)}</td>
+                <td className="text-right font-semibold">{grade(r.a.p).g}</td>
                 <td className="text-right text-mut">{data.notAttempted[r.s.id]?.length || "–"}</td>
                 <td className="pl-4"><BandPill b={r.a.band} short /></td>
                 <td>{data.publications[r.s.id] ? <small className="font-bold text-b4">Published</small> : <small className="font-bold text-acc">Not published</small>}</td>

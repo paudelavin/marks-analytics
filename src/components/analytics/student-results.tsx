@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { studentResults } from "@/lib/analytics";
 import { formatDate } from "@/lib/licences";
-import { band, pct, BAND_TEXT } from "@/lib/report-math";
+import { band, pct, BAND_TEXT, grade } from "@/lib/report-math";
 import { BandPill, BarRow } from "@/components/report/parts";
 import { fmt } from "@/lib/exam-format";
 
@@ -26,7 +26,7 @@ export async function StudentResults({ organisationId, studentId, back, examHref
         <div className="card bg-bg p-4"><div className="text-sm text-mut">Absent</div><div className="mt-1 text-2xl font-bold">{r.absent}</div></div>
         <div className="card bg-bg p-4">
           <div className="text-sm text-mut">Overall score</div>
-          <div className="mt-1 text-2xl font-bold">{r.score == null ? "–" : <span className={BAND_TEXT[band(r.score).k]}>{pct(r.score)}</span>}</div>
+          <div className="mt-1 text-2xl font-bold">{r.score == null ? "–" : <span className={BAND_TEXT[band(r.score).k]}>{pct(r.score)} <small>{grade(r.score).g}</small></span>}</div>
         </div>
         <div className="card bg-bg p-4"><div className="text-sm text-mut">Level</div><div className="mt-2">{r.score == null ? "–" : <BandPill b={band(r.score)} />}</div></div>
       </div>
@@ -56,7 +56,7 @@ export async function StudentResults({ organisationId, studentId, back, examHref
                       <td className="p-2.5 font-semibold">{exam.title}</td>
                       <td className="p-2.5">{exam.teacher}</td>
                       <td className="whitespace-nowrap p-2.5">{!result ? <span className="text-mut">Not entered</span> : result.absent ? <span className="text-mut">Absent</span> : `${fmt(result.obtained)} / ${fmt(result.full)}`}</td>
-                      <td className="p-2.5">{p == null ? "–" : <span className="flex items-center gap-2"><b className={BAND_TEXT[band(p).k]}>{pct(p)}</b><BandPill b={band(p)} short /></span>}</td>
+                      <td className="p-2.5">{p == null ? "–" : <span className="flex items-center gap-2"><b className={BAND_TEXT[band(p).k]}>{pct(p)} <small title="CDC letter grade">{grade(p).g}</small></b><BandPill b={band(p)} short /></span>}</td>
                       <td className="p-2.5">{result?.published ? <span className="font-semibold text-b4">Published</span> : <span className="text-acc">Not published</span>}</td>
                       <td className="p-2.5 text-right"><Link href={examHref(exam.id)} className="font-semibold text-pri hover:underline">Open report →</Link></td>
                     </tr>
