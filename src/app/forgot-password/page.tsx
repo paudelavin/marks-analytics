@@ -13,7 +13,7 @@ export default function Page() {
           <ForgotForm />
         </>
       ) : (
-        <p className="mb-4 text-sm">Ask your school admin or teacher to reset your password. They can set a new one for you in a minute. Schools and independent teachers can ask the Marks Analytics team.</p>
+        <p className="mb-4 text-sm">Ask your school admin or teacher to reset your password. They can set a new one for you in a minute. Schools and independent teachers can ask the Ankada team.</p>
       )}
       <p className="mt-4 text-center text-sm"><Link href="/login" className="font-semibold text-pri hover:underline">Back to log in</Link></p>
     </AuthFrame>

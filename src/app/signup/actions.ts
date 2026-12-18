@@ -67,13 +67,13 @@ export async function signup(_prev: SignupState, formData: FormData): Promise<Si
   after(() =>
     sendEmail({
       to: d.email,
-      subject: "Welcome to Marks Analytics",
+      subject: "Welcome to Ankada",
       lines: [
         `Hello ${d.name},`,
-        "Your Marks Analytics account is ready.",
+        "Your Ankada account is ready.",
         `Next step: request a licence for the grades you ${d.as === "school" ? "run" : "teach"}. Once it is approved you can create sections, add students${d.as === "school" ? ", onboard teachers" : ""} and start creating exams.`,
       ],
-      action: { label: "Open Marks Analytics", url: `${base}/login` },
+      action: { label: "Open Ankada", url: `${base}/login` },
     }),
   );
   redirect(d.as === "school" ? "/school?welcome=1" : "/teacher?welcome=1");

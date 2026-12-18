@@ -32,10 +32,10 @@ export async function requestReset(_prev: ForgotState, formData: FormData): Prom
       after(() =>
         sendEmail({
           to: user.email,
-          subject: "Reset your Marks Analytics password",
+          subject: "Reset your Ankada password",
           lines: [
             `Hello ${user.name},`,
-            `Someone asked to reset the password of your Marks Analytics account. The link works once, for ${LINK_MINUTES} minutes.`,
+            `Someone asked to reset the password of your Ankada account. The link works once, for ${LINK_MINUTES} minutes.`,
             "If it wasn't you, ignore this email and your password stays the same.",
           ],
           action: { label: "Choose a new password", url },

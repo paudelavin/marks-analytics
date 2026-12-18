@@ -22,7 +22,7 @@ export function AppShell({ user, nav, children }: { user: CurrentUser; nav: NavI
           <Link href={HOME[user.role]} className="flex items-center gap-2 font-bold">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <span className="grid h-9 w-9 place-items-center rounded-lg bg-white p-1"><img src="/logo-mark.png" alt="" className="h-full w-full object-contain" /></span>
-            <span className="hidden sm:inline">Marks Analytics</span>
+            <span className="hidden leading-none sm:block">Ankada<small className="mt-0.5 block text-[10px] font-semibold uppercase tracking-wider text-white/70">Marks Insights</small></span>
           </Link>
           <div className="ml-auto flex items-center gap-3 text-sm">
             <NotificationBell userId={user.id} />

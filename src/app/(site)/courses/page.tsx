@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CtaBand, GRADES, PageHero, SUBJECTS, Section } from "@/components/site/parts";
 
-export const metadata = { title: "Courses · Marks Analytics" };
+export const metadata = { title: "Courses · Ankada" };
 
 export default function Page() {
   return (
@@ -9,7 +9,7 @@ export default function Page() {
       <PageHero
         title="Our courses"
         np="हाम्रा पाठ्यक्रम"
-        intro="Marks Analytics is available for Grades 8, 9 and 10, covering all five compulsory subjects of the CDC Nepal curriculum."
+        intro="Ankada is available for Grades 8, 9 and 10, covering all five compulsory subjects of the CDC Nepal curriculum."
       />
       <Section title="Grades and subjects" intro="Each grade comes with its own subject lists, set up from the curriculum, so teachers only pick and never start from a blank page.">
         <div className="grid gap-6 lg:grid-cols-3">

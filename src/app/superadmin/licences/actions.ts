@@ -16,7 +16,7 @@ async function emailOwner(ownerId: string, subject: string, lines: string[]) {
   const owner = await db.user.findUnique({ where: { id: ownerId } });
   if (!owner) return;
   const url = `${await appUrl()}${owner.role === "SCHOOL" ? "/school" : "/teacher"}`;
-  after(() => sendEmail({ to: owner.email, subject, lines: [`Hello ${owner.name},`, ...lines], action: { label: "Open Marks Analytics", url } }));
+  after(() => sendEmail({ to: owner.email, subject, lines: [`Hello ${owner.name},`, ...lines], action: { label: "Open Ankada", url } }));
 }
 
 type Result = { ok: true } | { ok: false; error: string };

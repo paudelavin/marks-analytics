@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BANDS, BAND_BG, BAND_SOFT, BAND_TEXT } from "@/lib/report-math";
 import { CtaBand, GRADES, SUBJECTS, Section } from "@/components/site/parts";
 
-export const metadata = { title: "Marks Analytics: question-level exam analysis for schools in Nepal" };
+export const metadata = { title: "Ankada Marks Insights: question-level exam analysis for schools in Nepal" };
 
 /** A made-up sample, drawn in HTML, to show what a report looks like. */
 function SampleReport() {
@@ -69,7 +69,7 @@ export default function Home() {
             <h1 className="mt-4 text-4xl font-bold leading-tight sm:text-5xl">Marks that explain themselves.</h1>
             <p className="mt-2 text-xl text-white/80">अङ्कमा आधारित विश्लेषण</p>
             <p className="mt-5 max-w-xl text-lg text-white/85">
-              A total of 64 out of 100 doesn&apos;t tell anyone what to do next. Marks Analytics looks at every question and shows each student,
+              A total of 64 out of 100 doesn&apos;t tell anyone what to do next. Ankada looks at every question and shows each student,
               section and class exactly which chapters, skills and thinking levels need work.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">

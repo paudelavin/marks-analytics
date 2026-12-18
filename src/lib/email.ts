@@ -28,8 +28,8 @@ function render(e: Email) {
     ? `<p style="margin:20px 0"><a href="${esc(e.action.url)}" style="background:#1d4ed8;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">${esc(e.action.label)}</a></p>`
     : "";
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#111;max-width:560px;margin:auto;padding:16px">
-<p style="font-size:18px;font-weight:700;margin:0 0 16px">Marks Analytics</p>${body}${button}
-<p style="margin-top:24px;font-size:12px;color:#666">You get this email because you have an account on Marks Analytics.</p></div>`;
+<p style="font-size:18px;font-weight:700;margin:0 0 16px">Ankada <span style="font-size:12px;font-weight:600;color:#2f5bd8">MARKS INSIGHTS</span></p>${body}${button}
+<p style="margin-top:24px;font-size:12px;color:#666">You get this email because you have an account on Ankada.</p></div>`;
   const text = [...e.lines, ...(e.action ? [`${e.action.label}: ${e.action.url}`] : [])].join("\n\n");
   return { html, text };
 }
@@ -38,7 +38,7 @@ function render(e: Email) {
 export async function sendEmails(emails: Email[]): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key || emails.length === 0) return false;
-  const from = process.env.EMAIL_FROM || "Marks Analytics <onboarding@resend.dev>";
+  const from = process.env.EMAIL_FROM || "Ankada Marks Insights <onboarding@resend.dev>";
   let ok = true;
   for (let i = 0; i < emails.length; i += 100) {
     const batch = emails.slice(i, i + 100).map((e) => ({ from, to: [e.to], subject: e.subject, ...render(e) }));

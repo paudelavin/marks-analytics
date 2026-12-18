@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PageHero } from "@/components/site/parts";
 import { ContactForm } from "./contact-form";
 
-export const metadata = { title: "Contact us · Marks Analytics" };
+export const metadata = { title: "Contact us · Ankada" };
 
 export default function Page() {
   return (
@@ -20,7 +20,7 @@ export default function Page() {
             </ol>
           </div>
           <div className="rounded-2xl border border-line p-5">
-            <h2 className="font-bold">Already using Marks Analytics?</h2>
+            <h2 className="font-bold">Already using Ankada?</h2>
             <p className="mt-1 text-sm text-mut">Students and teachers: for a password reset, ask your school admin first. It takes them a minute.</p>
             <Link href="/login" className="btn-ghost mt-3">Log in</Link>
           </div>

@@ -1,6 +1,6 @@
 import { CtaBand, PageHero, Section } from "@/components/site/parts";
 
-export const metadata = { title: "Features · Marks Analytics" };
+export const metadata = { title: "Features · Ankada" };
 
 const GROUPS: { t: string; np: string; items: [string, string][] }[] = [
   {

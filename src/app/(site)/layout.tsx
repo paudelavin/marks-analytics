@@ -19,7 +19,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
           <Link href="/" className="flex items-center gap-2 font-bold">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-mark.png" alt="" className="h-9 w-9 object-contain" />
-            <span className="whitespace-nowrap text-base sm:text-lg">Marks Analytics</span>
+            <span className="whitespace-nowrap text-base leading-none sm:text-lg">Ankada<small className="mt-0.5 block text-[10px] font-semibold uppercase tracking-wider text-pri">Marks Insights</small></span>
           </Link>
           <nav className="ml-6 hidden gap-1 md:flex" aria-label="Main">
             {NAV.map((n) => (
@@ -50,7 +50,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
             <div className="flex items-center gap-2 font-bold">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo-mark.png" alt="" className="h-8 w-8 object-contain" />
-              Marks Analytics
+              <span className="leading-none">Ankada<small className="mt-0.5 block text-[10px] font-semibold uppercase tracking-wider text-pri">Marks Insights</small></span>
             </div>
             <p className="mt-2 text-sm text-mut">Question-level marks analysis and CDC-aligned diagnostic reports for schools and teachers in Nepal.</p>
             <p className="mt-1 text-sm text-mut">अङ्कमा आधारित विश्लेषण</p>
@@ -70,7 +70,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
             </ul>
           </div>
         </div>
-        <p className="border-t border-line py-4 text-center text-xs text-mut">© {new Date().getFullYear()} Marks Analytics. All rights reserved.</p>
+        <p className="border-t border-line py-4 text-center text-xs text-mut">© {new Date().getFullYear()} Ankada. All rights reserved.</p>
       </footer>
     </div>
   );

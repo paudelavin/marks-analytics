@@ -1,4 +1,4 @@
-// Marks Analytics: database schema.
+// Ankada: database schema.
 // One PostgreSQL database holds every school and independent teacher.
 // Every row that belongs to a customer carries organisationId (directly or via
 // its parent), and the server filters on it, so accounts never see each other.
