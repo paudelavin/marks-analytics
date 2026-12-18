@@ -6,8 +6,10 @@ export function AuthFrame({ tab, children }: { tab: "login" | "signup"; children
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       <section className="hidden flex-col justify-center bg-hd p-12 text-white lg:flex">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-full.png" alt="Marks Analytics" className="mb-8 h-40 w-fit rounded-2xl bg-white object-contain p-4 shadow-lg" />
+        <Link href="/" title="Go to the home page" className="mb-8 w-fit">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-full.png" alt="Marks Analytics home" className="h-40 w-fit rounded-2xl bg-white object-contain p-4 shadow-lg" />
+        </Link>
         <h1 className="text-3xl font-bold">Marks that explain themselves</h1>
         <p className="mt-3 max-w-md text-white/80">
           Teachers enter marks question by question. Marks Analytics turns them into CDC-aligned reports for every student, section and class.
@@ -21,9 +23,12 @@ export function AuthFrame({ tab, children }: { tab: "login" | "signup"; children
       </section>
       <section className="grid place-items-center bg-card px-4 py-10">
         <div className="w-full max-w-md">
+          <Link href="/" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-pri hover:underline">← Back to home page</Link>
           <div className="mb-6 flex flex-col items-center text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-full.png" alt="Marks Analytics" className="h-28 w-auto object-contain lg:h-20" />
+            <Link href="/" title="Go to the home page">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-full.png" alt="Marks Analytics home" className="h-28 w-auto object-contain lg:h-20" />
+            </Link>
             <p className="mt-1 text-sm text-mut">अङ्कमा आधारित विश्लेषण</p>
           </div>
           <div className="card bg-bg p-6 shadow-sm">
