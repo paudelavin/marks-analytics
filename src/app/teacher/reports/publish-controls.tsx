@@ -42,7 +42,7 @@ function NoteDialog({ title, intro, initial, askChoice, onClose, onSave }: {
         <button type="button" className="btn-ghost" onClick={onClose}>{t("Cancel")}</button>
         <button className="btn-primary" disabled={pending} onClick={() => start(async () => {
           const r = await onSave(withNote ? note : null);
-          if (r.ok) onClose(); else setError(r.error ?? "Something went wrong.");
+          if (r.ok) onClose(); else setError(t(r.error ?? "Something went wrong."));
         })}>{pending ? t("Saving…") : askChoice ? t("Publish") : t("Save note")}</button>
       </div>
     </Modal>

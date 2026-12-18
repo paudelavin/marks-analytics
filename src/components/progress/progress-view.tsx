@@ -139,7 +139,7 @@ export async function ProgressView({ data, who, studentHref }: { data: ProgressD
       <section className="card overflow-x-auto bg-bg p-4">
         <h2 className="mb-2 font-bold">{t("Exam by exam")}</h2>
         <table className="w-full min-w-[560px] text-sm">
-          <thead className="text-left text-mut"><tr><th className="py-1.5">{t("Exam")}</th><th>{t("Date")}</th><th>{t("Teacher")}</th>{group && <th className="text-right">{t("Students")}</th>}<th className="text-right">{t("Score")}</th><th className="pl-3">{t("Grade")}</th><th className="text-right">{t("vs previous")}</th></tr></thead>
+          <thead className="text-left text-mut"><tr><th className="py-1.5">{t("Exam")}</th><th>{t("Date")}</th><th>{t("Teacher")}</th>{group && <th className="text-right">{t("Students")}</th>}<th className="text-right">{t("Score")}</th><th className="pl-3">{t("Letter grade")}</th><th className="text-right">{t("vs previous")}</th></tr></thead>
           <tbody>
             {data.exams.map((e, i) => {
               const v = scores[i];

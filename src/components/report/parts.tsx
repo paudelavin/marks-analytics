@@ -132,7 +132,7 @@ export function LetterHead({ issuer, kind, np, exam, date }: { issuer: string; k
       <img src="/logo-mark.png" alt="Ankada" className="h-12 w-14 shrink-0 object-contain" />
       <div className="min-w-0 flex-1">
         <p className="text-xl font-extrabold leading-tight text-pri">{issuer}</p>
-        <p className="text-sm font-semibold">{kind} <span className="font-normal text-mut">{np}</span></p>
+        <p className="text-sm font-semibold">{kind} {np !== kind && <span className="font-normal text-mut">{np}</span>}</p>
       </div>
       <div className="text-right text-xs text-mut">
         <p className="font-semibold text-ink">{exam}</p>

@@ -2,15 +2,17 @@ import { db } from "@/lib/db";
 import { orgGrades, requireOrgOwner } from "@/lib/org";
 import { MemberActions } from "@/app/account/classes-client";
 import { AddTeacherForm, AssignDropdown, EditTeacherButton, RemoveTeacher } from "./teachers-client";
+import { getT } from "@/lib/i18n/server";
 
 export default async function Page() {
   const { org } = await requireOrgOwner();
   const grades = await orgGrades(org.id);
+  const tr = await getT();
   if (grades.length === 0) {
     return (
       <div className="card p-8 text-center">
-        <h1 className="text-xl font-bold">Teachers</h1>
-        <p className="mt-2 text-mut">Once a grade is licensed you can onboard teachers and assign them sections and subjects.</p>
+        <h1 className="text-xl font-bold">{tr("Teachers")}</h1>
+        <p className="mt-2 text-mut">{tr("Once a grade is licensed you can onboard teachers and assign them sections and subjects.")}</p>
       </div>
     );
   }
@@ -31,12 +33,12 @@ export default async function Page() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold">Teachers <span className="text-base font-normal text-mut">शिक्षक</span></h1>
-        <p className="text-sm text-mut">Onboard each teacher, then assign their sections and subjects. A teacher can only set exams for the sections and subjects assigned here.</p>
+        <h1 className="text-2xl font-bold">{tr("Teachers")}</h1>
+        <p className="text-sm text-mut">{tr("Onboard each teacher, then assign their sections and subjects. A teacher can only set exams for the sections and subjects assigned here.")}</p>
       </div>
       <AddTeacherForm />
       {teachers.length === 0 ? (
-        <p className="card p-6 text-sm text-mut">No teachers yet.</p>
+        <p className="card p-6 text-sm text-mut">{tr("No teachers yet.")}</p>
       ) : (
         <ul className="space-y-3">
           {teachers.map((t) => {
@@ -61,7 +63,7 @@ export default async function Page() {
                   teacherId={t.id}
                   kind="section"
                   count={secIds.size}
-                  groups={active.map((g) => ({ grade: g.name, items: sections.filter((s) => s.gradeId === g.id).map((s) => ({ id: s.id, label: `Section ${s.name}`, on: secIds.has(s.id) })) }))}
+                  groups={active.map((g) => ({ grade: g.name, items: sections.filter((s) => s.gradeId === g.id).map((s) => ({ id: s.id, label: `${tr("Section")} ${s.name}`, on: secIds.has(s.id) })) }))}
                 />
                 <AssignDropdown
                   teacherId={t.id}
@@ -72,10 +74,10 @@ export default async function Page() {
                 <div className="min-w-60 flex-1">
                   <div className="flex flex-wrap gap-1">
                     {combos.length ? combos.map((c) => (
-                      <span key={c.key} className={`rounded-full px-2 py-0.5 text-xs font-semibold ${c.active ? "bg-pri/10 text-pri" : "bg-b0/15 text-b0 line-through"}`} title={c.active ? "" : "Licence ended"}>{c.label}</span>
-                    )) : <span className="text-sm text-mut">Not teaching anything yet.</span>}
+                      <span key={c.key} className={`rounded-full px-2 py-0.5 text-xs font-semibold ${c.active ? "bg-pri/10 text-pri" : "bg-b0/15 text-b0 line-through"}`} title={c.active ? "" : tr("Licence ended")}>{c.label}</span>
+                    )) : <span className="text-sm text-mut">{tr("Not teaching anything yet.")}</span>}
                   </div>
-                  {missing.length > 0 && <p className="mt-1 text-sm text-b2">Pick a subject for {missing.join(", ")}.</p>}
+                  {missing.length > 0 && <p className="mt-1 text-sm text-b2">{tr("Pick a subject for {list}.", { list: missing.join(", ") })}</p>}
                 </div>
                 <div className="flex gap-2">
                   <EditTeacherButton teacherId={t.id} name={t.name} email={t.email} />

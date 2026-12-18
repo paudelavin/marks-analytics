@@ -3,6 +3,9 @@
 // translation exists yet). Placeholders like {n} are filled from vars.
 import { NE } from "./ne";
 
+/** English wording where the key differs from what English readers should see. */
+const EN: Record<string, string> = { "Letter grade": "Grade" };
+
 export type Lang = "en" | "ne";
 export const LANG_COOKIE = "lang";
 export type Vars = Record<string, string | number>;
@@ -10,7 +13,7 @@ export type T = (text: string, vars?: Vars) => string;
 
 export function makeT(lang: Lang): T {
   return (text, vars) => {
-    let out = lang === "ne" ? (NE[text] ?? text) : text;
+    let out = lang === "ne" ? (NE[text] ?? text) : (EN[text] ?? text);
     if (vars) for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v));
     return out;
   };

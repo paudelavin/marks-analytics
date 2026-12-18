@@ -173,7 +173,7 @@ export async function StudentReport({ data, studentId, who }: { data: ReportData
       <H3 np="प्रश्नको प्रकार">{num()}. {t("Question type performance")}</H3>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] text-sm">
-          <thead className="text-left text-mut"><tr><th className="py-2">{t("Question type")}</th><th className="text-right">{t("Questions")}</th><th className="text-right">{t("Well")} <small className="font-normal">(A+–B)</small></th><th className="text-right">{t("Partial")} <small className="font-normal">(C+–D)</small></th><th className="text-right">{t("Missed")} <small className="font-normal">(NG)</small></th><th className="text-right">{t("Score")}</th><th className="pl-4">{t("Grade")}</th></tr></thead>
+          <thead className="text-left text-mut"><tr><th className="py-2">{t("Question type")}</th><th className="text-right">{t("Questions")}</th><th className="text-right">{t("Well")} <small className="font-normal">(A+–B)</small></th><th className="text-right">{t("Partial")} <small className="font-normal">(C+–D)</small></th><th className="text-right">{t("Missed")} <small className="font-normal">(NG)</small></th><th className="text-right">{t("Score")}</th><th className="pl-4">{t("Letter grade")}</th></tr></thead>
           <tbody>
             {types.map(({ k, qs, c, a }) => (
               <tr key={k} className="border-t border-line">
@@ -228,7 +228,7 @@ export async function GroupReport({ data, sectionIds, label, studentHref, teache
       <H3>{t("Students")}</H3>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[600px] text-sm">
-          <thead className="text-left text-mut"><tr><th className="py-2">{t("Rank")}</th><th>{t("Student")}</th><th>{t("Section")}</th><th className="text-right">{t("Score")}</th><th className="text-right">%</th><th className="text-right">GPA</th><th className="text-right">N/A</th><th className="pl-4">{t("Grade")}</th><th>{t("Report")}</th></tr></thead>
+          <thead className="text-left text-mut"><tr><th className="py-2">{t("Rank")}</th><th>{t("Student")}</th><th>{t("Section")}</th><th className="text-right">{t("Score")}</th><th className="text-right">%</th><th className="text-right">GPA</th><th className="text-right">N/A</th><th className="pl-4">{t("Letter grade")}</th><th>{t("Report")}</th></tr></thead>
           <tbody>
             {rows.map((r, i) => (
               <tr key={r.s.id} className="border-t border-line">
