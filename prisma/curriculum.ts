@@ -176,3 +176,30 @@ export async function restoreLanguageChapters(db: PrismaClient) {
   await db.auditLog.create({ data: { action: "CHAPTERS_RESTORE", entityType: "MasterData", entityId: RESTORE_ID, details: { restored } } });
   console.log("English/Nepali chapters restored:", restored);
 }
+
+const REMOVE_ID = "g10-extra-subjects-2026-12-18";
+/**
+ * Avin (2026-12-18): Grade 10 keeps only Compulsory Science, Compulsory Maths, Nepali, English and Social.
+ * Runs once and removes "अनिवार्य गणित" and "अनिवार्य विज्ञान" with their chapters, subchapters, demands,
+ * question types and teacher assignments. A subject that already has an exam is left alone.
+ */
+export async function removeGrade10ExtraSubjects(db: PrismaClient) {
+  if (await db.auditLog.findFirst({ where: { action: "SUBJECTS_REMOVE", entityId: REMOVE_ID } })) return;
+  const grade = (await db.grade.findMany()).find((g) => Number(g.name.match(/\d+/)?.[0]) === 10);
+  const subjects = grade ? await db.subject.findMany({ where: { gradeId: grade.id, name: { in: ["अनिवार्य गणित", "अनिवार्य विज्ञान"] } } }) : [];
+  const removed: string[] = [], kept: string[] = [];
+  for (const s of subjects) {
+    if (await db.exam.count({ where: { subjectId: s.id } })) { kept.push(s.name); continue; }
+    await db.$transaction([
+      db.teacherSubject.deleteMany({ where: { subjectId: s.id } }),
+      db.subchapter.deleteMany({ where: { chapter: { subjectId: s.id } } }),
+      db.chapter.deleteMany({ where: { subjectId: s.id } }),
+      db.demand.deleteMany({ where: { subjectId: s.id } }),
+      db.questionType.deleteMany({ where: { subjectId: s.id } }),
+      db.subject.delete({ where: { id: s.id } }),
+    ]);
+    removed.push(s.name);
+  }
+  await db.auditLog.create({ data: { action: "SUBJECTS_REMOVE", entityType: "MasterData", entityId: REMOVE_ID, details: { removed, kept } } });
+  console.log("Grade 10 subjects removed:", removed, "kept (has exams):", kept);
+}
