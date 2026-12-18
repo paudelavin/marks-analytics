@@ -17,7 +17,7 @@ function change(cells: (OF | null)[]) {
   return vals.at(-1)! - vals[0];
 }
 
-async function Delta({ d }: { d: number | null }) {
+export async function Delta({ d }: { d: number | null }) {
   const t = await getT();
   if (d == null) return <span className="text-mut">–</span>;
   const r = Math.round(d);

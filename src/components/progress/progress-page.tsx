@@ -11,7 +11,11 @@ const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "
  * Progress over time for teachers and schools. Filters: grade → subject → section → student, plus
  * teacher for schools. Teachers see only the exams they set; schools see every exam.
  */
-export async function ProgressPage({ organisationId, teacherId, isSchool, base, sp }: {
+export async function ProgressPage({ organisationId, teacherId, isSchool, base, sp, keep = {}, embedded }: {
+  /** Extra query values to carry along (e.g. the report type tab). */
+  keep?: Record<string, string>;
+  /** Inside another page: no page heading of its own. */
+  embedded?: boolean;
   organisationId: string;
   /** Set for a teacher: only their own exams count. */
   teacherId?: string;
@@ -52,17 +56,18 @@ export async function ProgressPage({ organisationId, teacherId, isSchool, base, 
     ? students.find((s) => s.id === studentId)!.user.name
     : sectionId ? `${gradeName} · ${t("Section")} ${sections.find((s) => s.id === sectionId)!.name}` : `${gradeName} (${t("all sections")})`;
   const link = (extra: Record<string, string>) => {
-    const q = new URLSearchParams({ grade: gradeId, subject: subjectId, ...(sectionId && { section: sectionId }), ...(isSchool && byTeacher && { teacher: byTeacher }), ...extra });
+    const q = new URLSearchParams({ ...keep, grade: gradeId, subject: subjectId, ...(sectionId && { section: sectionId }), ...(isSchool && byTeacher && { teacher: byTeacher }), ...extra });
     return `${base}?${q}`;
   };
 
   return (
     <div className="space-y-5">
-      <div>
+      {!embedded && <div>
         <h1 className="text-2xl font-bold">{t("Progress over time")}</h1>
         <p className="text-sm text-mut">{t("How scores change from exam to exam in one subject: for a whole grade, a section, or one student. Pick a section to see each student, or a student to see their own progress.")}</p>
-      </div>
+      </div>}
       <form className="card flex flex-wrap items-end gap-3 bg-bg p-4" method="get">
+        {Object.entries(keep).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
         <div>
           <label className="label" htmlFor="p-grade">{t("Grade")}</label>
           <select id="p-grade" name="grade" defaultValue={gradeId} className="input w-36">
@@ -101,7 +106,7 @@ export async function ProgressPage({ organisationId, teacherId, isSchool, base, 
           </div>
         )}
         <button className="btn-primary">{t("Show")}</button>
-        {(sectionId || studentId || (isSchool && byTeacher)) && <Link href={`${base}?grade=${gradeId}&subject=${subjectId}`} className="btn-ghost">{t("Clear")}</Link>}
+        {(sectionId || studentId || (isSchool && byTeacher)) && <Link href={`${base}?${new URLSearchParams({ ...keep, grade: gradeId, subject: subjectId })}`} className="btn-ghost">{t("Clear")}</Link>}
       </form>
       {!grades.length || !data ? (
         <p className="card bg-bg p-6 text-center text-sm text-mut">{t("No exams with marks yet. Progress appears once there are marked exams.")}</p>
