@@ -75,7 +75,7 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
           <StatusTabAction examId={exam.id} mode="unpublish" studentIds={shown.map((x) => x.id)} />
         )}
         {who === "teacher" && pub === "unpublished" && shown.length > 0 && (
-          <StatusTabAction examId={exam.id} mode="publish" studentIds={shown.map((x) => x.id)} notReady={shown.filter((x) => !data.complete.includes(x.id)).length} />
+          <StatusTabAction examId={exam.id} mode="publish" studentIds={shown.map((x) => x.id)} withBlanks={shown.filter((x) => !data.complete.includes(x.id)).length} />
         )}
         {shown.length === 0 ? (
           <p className="card mt-4 p-6 text-center text-sm text-mut">No data to show. {pub === "published" ? "No report has been published yet." : pub === "unpublished" ? "Every report here is published." : "No students sit this exam."}</p>
@@ -108,7 +108,7 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
                     firstName={st.name.split(" ")[0]}
                     published={rec ? formatDate(rec.publishedAt) : null}
                     note={rec?.note ?? null}
-                    ready={data.complete.includes(st.id)}
+                    blanks={data.questions.length - Object.keys(data.marks[st.id] ?? {}).length}
                   />
                 ) : (
                   <p className={`mt-4 rounded-xl border px-4 py-3 text-sm ${rec ? "border-b4/40 bg-b4/10" : "border-acc/40 bg-acc/10"}`}>
