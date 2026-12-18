@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import ExcelJS from "exceljs";
 import { db } from "@/lib/db";
-import { audit } from "@/lib/audit";
+import { audit, logged } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/guards";
 import { LICENCE_ENDED_MESSAGE } from "@/lib/org";
 import { examStudents, requireOwnExam, teachingScope } from "@/lib/exams";
@@ -30,7 +30,7 @@ const Details = z.object({
 });
 
 /** Creates the exam (examId = null) or updates step 1 of an existing one. */
-export async function saveDetails(examId: string | null, form: FormData): Promise<Result> {
+async function saveDetails__run(examId: string | null, form: FormData): Promise<Result> {
   const user = await requireRole("TEACHER");
   const parsed = Details.safeParse({
     title: form.get("title") ?? "",
@@ -118,7 +118,7 @@ const Numbering = z.object({
   labels: z.array(z.string().trim().max(12, "Keep each label under 12 characters.")),
 });
 
-export async function saveNumbering(examId: string, input: z.input<typeof Numbering>): Promise<Result> {
+async function saveNumbering__run(examId: string, input: z.input<typeof Numbering>): Promise<Result> {
   const parsed = Numbering.safeParse(input);
   if (!parsed.success) return fail(parsed.error.issues[0].message);
   const { count, style } = parsed.data;
@@ -164,7 +164,7 @@ const QuestionInput = z.object({
 export type QuestionDraft = z.infer<typeof QuestionInput>;
 
 /** Saves one question. Gaps are allowed while the exam is a draft. */
-export async function saveQuestion(examId: string, questionId: string, input: QuestionDraft): Promise<Result> {
+async function saveQuestion__run(examId: string, questionId: string, input: QuestionDraft): Promise<Result> {
   const parsed = QuestionInput.safeParse(input);
   if (!parsed.success) return fail("Something in this question isn't valid.");
   const q = parsed.data;
@@ -222,7 +222,7 @@ export async function saveQuestion(examId: string, questionId: string, input: Qu
 
 // ───────── Step 4: preview → confirm ─────────
 
-export async function confirmQuestions(examId: string): Promise<Result> {
+async function confirmQuestions__run(examId: string): Promise<Result> {
   const { user, exam, active } = await requireOwnExam(examId);
   if (!active) return fail(LICENCE_ENDED_MESSAGE);
   const open = exam.questions.filter((q) => !isQuestionComplete(q, exam.subject));
@@ -245,7 +245,7 @@ export type MarksResult = { ok: true; filled: number; total: number } | { ok: fa
  * Replaces all marks of the exam with what the grid shows.
  * N/A = not attempted, * = absent (the whole row), a number = obtained mark (≤ full mark), blank = not entered yet.
  */
-export async function saveMarks(examId: string, cells: MarkCell[]): Promise<MarksResult> {
+async function saveMarks__run(examId: string, cells: MarkCell[]): Promise<MarksResult> {
   const { user, exam, active } = await requireOwnExam(examId);
   if (!active) return fail(LICENCE_ENDED_MESSAGE);
   if (exam.status === "DRAFT") return fail("Confirm the question set-up on the Preview step first.");
@@ -290,7 +290,7 @@ export async function saveMarks(examId: string, cells: MarkCell[]): Promise<Mark
  * Reads a filled-in marks sheet (the template, as .xlsx or .csv) and returns the cells
  * for the grid. Nothing is saved until the teacher presses Save marks.
  */
-export async function readMarksFile(examId: string, form: FormData): Promise<{ ok: true; cells: MarkCell[]; notes: string[] } | { ok: false; error: string }> {
+async function readMarksFile__run(examId: string, form: FormData): Promise<{ ok: true; cells: MarkCell[]; notes: string[] } | { ok: false; error: string }> {
   const { exam } = await requireOwnExam(examId);
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) return fail("Choose a file first.");
@@ -363,11 +363,34 @@ function parseCsv(text: string): string[][] {
 
 // ───────── Delete ─────────
 
-export async function deleteExam(examId: string): Promise<Result> {
+async function deleteExam__run(examId: string): Promise<Result> {
   const { user, exam } = await requireOwnExam(examId);
   if (exam._count.marks) return fail("This exam has marks, so it is kept. Only exams without marks can be deleted.");
   await db.exam.delete({ where: { id: examId } });
   await audit(user.id, "EXAM_DELETE", "Exam", examId, { title: exam.title });
   revalidatePath("/teacher", "layout");
   return { ok: true };
+}
+
+// Every action is recorded in the activity log (see lib/audit.ts).
+export async function saveDetails(...args: Parameters<typeof saveDetails__run>) {
+  return logged("saveDetails", args, () => saveDetails__run(...args));
+}
+export async function saveNumbering(...args: Parameters<typeof saveNumbering__run>) {
+  return logged("saveNumbering", args, () => saveNumbering__run(...args));
+}
+export async function saveQuestion(...args: Parameters<typeof saveQuestion__run>) {
+  return logged("saveQuestion", args, () => saveQuestion__run(...args));
+}
+export async function confirmQuestions(...args: Parameters<typeof confirmQuestions__run>) {
+  return logged("confirmQuestions", args, () => confirmQuestions__run(...args));
+}
+export async function saveMarks(...args: Parameters<typeof saveMarks__run>) {
+  return logged("saveMarks", args, () => saveMarks__run(...args));
+}
+export async function readMarksFile(...args: Parameters<typeof readMarksFile__run>) {
+  return logged("readMarksFile", args, () => readMarksFile__run(...args));
+}
+export async function deleteExam(...args: Parameters<typeof deleteExam__run>) {
+  return logged("deleteExam", args, () => deleteExam__run(...args));
 }

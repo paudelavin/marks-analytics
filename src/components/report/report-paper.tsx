@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
+import { recordPdf } from "@/lib/activity-actions";
 
 /**
  * A report with a "Download PDF" button. The web view is unchanged; the PDF uses an A4 sheet.
@@ -21,7 +22,9 @@ export function ReportPaper({ fileName, head, foot, children }: { fileName: stri
     setError(null);
     try {
       await buildPdf([ref.current], fileName);
-    } catch {
+      void recordPdf(fileName, 1, true).catch(() => {});
+    } catch (e) {
+      void recordPdf(fileName, 1, false, e instanceof Error ? e.message : String(e)).catch(() => {});
       setError(t("The PDF couldn't be made in this browser. Please try again, or use a recent Chrome, Edge or Firefox."));
     } finally {
       setBusy(false);
@@ -118,14 +121,16 @@ export function BulkReportPdf({ fileName, count, sheets }: { fileName: string; c
       try {
         const els = Array.from(ref.current?.querySelectorAll<HTMLElement>("[data-pdf-sheet]") ?? []);
         await buildPdf(els, fileName, (n) => !cancelled && setDone(n));
-      } catch {
+        void recordPdf(fileName, els.length, true).catch(() => {});
+      } catch (e) {
+        void recordPdf(fileName, count, false, e instanceof Error ? e.message : String(e)).catch(() => {});
         setError(t("The PDF couldn't be made in this browser. Please try again, or use a recent Chrome, Edge or Firefox."));
       } finally {
         if (!cancelled) setBusy(false);
       }
     })();
     return () => { cancelled = true; };
-  }, [busy, fileName, t]);
+  }, [busy, fileName, t, count]);
 
   return (
     <>

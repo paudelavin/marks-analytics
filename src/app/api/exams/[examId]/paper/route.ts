@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
+import { audit } from "@/lib/audit";
 
 /**
  * Serves a question paper to the people allowed to see it: the teacher who set the exam,
@@ -24,6 +25,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/exams/[examId]/
 
   const file = await db.examFile.findUnique({ where: { examId } });
   if (!file) return new Response("Not found", { status: 404 });
+  await audit(user.id, "PAPER_VIEW", "Exam", examId, { file: exam.paperFileName });
   const name = encodeURIComponent(exam.paperFileName ?? "question-paper");
   return new Response(Buffer.from(file.data), {
     headers: {

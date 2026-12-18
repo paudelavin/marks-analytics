@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { audit } from "@/lib/audit";
+import { audit, logged } from "@/lib/audit";
 import { hashPassword } from "@/lib/auth/password";
 import { deleteAllSessions, sha256 } from "@/lib/auth/session";
 import { appUrl, emailEnabled, sendEmail } from "@/lib/email";
@@ -14,7 +14,7 @@ export type ForgotState = { sent?: boolean; error?: string };
 const LINK_MINUTES = 60;
 
 /** Emails a one-time reset link. The answer is the same whether or not the email has an account. */
-export async function requestReset(_prev: ForgotState, formData: FormData): Promise<ForgotState> {
+async function requestReset__run(_prev: ForgotState, formData: FormData): Promise<ForgotState> {
   const email = z.string().trim().toLowerCase().email().safeParse(formData.get("email"));
   if (!email.success) return { error: "Enter a valid email." };
   if (!emailEnabled()) return { error: "Email isn't set up yet. Ask your school admin or teacher to reset your password." };
@@ -48,7 +48,7 @@ export async function requestReset(_prev: ForgotState, formData: FormData): Prom
 
 export type ResetState = { error?: string };
 
-export async function resetWithToken(_prev: ResetState, formData: FormData): Promise<ResetState> {
+async function resetWithToken__run(_prev: ResetState, formData: FormData): Promise<ResetState> {
   const token = String(formData.get("token") ?? "");
   const password = String(formData.get("password") ?? "");
   if (password.length < 8 || password.length > 200) return { error: "The new password needs at least 8 characters." };
@@ -64,4 +64,12 @@ export async function resetWithToken(_prev: ResetState, formData: FormData): Pro
   await deleteAllSessions(row.userId);
   await audit(row.userId, "PASSWORD_RESET_LINK", "User", row.userId);
   redirect("/login?reset=1");
+}
+
+// Every action is recorded in the activity log (see lib/audit.ts).
+export async function requestReset(...args: Parameters<typeof requestReset__run>) {
+  return logged("requestReset", args, () => requestReset__run(...args));
+}
+export async function resetWithToken(...args: Parameters<typeof resetWithToken__run>) {
+  return logged("resetWithToken", args, () => resetWithToken__run(...args));
 }

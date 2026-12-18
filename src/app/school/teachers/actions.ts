@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { audit } from "@/lib/audit";
+import { audit, logged } from "@/lib/audit";
 import { hashPassword } from "@/lib/auth/password";
 import { forbidden } from "next/navigation";
 import { orgGrades, requireOrgOwner } from "@/lib/org";
@@ -22,7 +22,7 @@ const TeacherSchema = z.object({
   password: z.string().min(8, "Password needs 8+ characters.").max(200),
 });
 
-export async function addTeacher(input: z.input<typeof TeacherSchema>): Promise<Result> {
+async function addTeacher__run(input: z.input<typeof TeacherSchema>): Promise<Result> {
   const { user, org } = await requireSchool();
   const p = TeacherSchema.safeParse(input);
   if (!p.success) return { ok: false, error: p.error.issues[0].message };
@@ -40,7 +40,7 @@ async function ownedTeacher(orgId: string, teacherId: string) {
 }
 
 /** Turns one section on or off for a teacher. Only sections in licensed grades. */
-export async function toggleTeacherSection(teacherId: string, sectionId: string, on: boolean): Promise<Result> {
+async function toggleTeacherSection__run(teacherId: string, sectionId: string, on: boolean): Promise<Result> {
   const { org } = await requireSchool();
   const [teacher, section, grades] = await Promise.all([
     ownedTeacher(org.id, teacherId),
@@ -56,7 +56,7 @@ export async function toggleTeacherSection(teacherId: string, sectionId: string,
 }
 
 /** Turns one subject on or off for a teacher. Only subjects of licensed grades. */
-export async function toggleTeacherSubject(teacherId: string, subjectId: string, on: boolean): Promise<Result> {
+async function toggleTeacherSubject__run(teacherId: string, subjectId: string, on: boolean): Promise<Result> {
   const { org } = await requireSchool();
   const [teacher, subject, grades] = await Promise.all([ownedTeacher(org.id, teacherId), db.subject.findUnique({ where: { id: subjectId } }), orgGrades(org.id)]);
   if (!teacher || !subject) return { ok: false, error: "Not found." };
@@ -68,7 +68,7 @@ export async function toggleTeacherSubject(teacherId: string, subjectId: string,
 }
 
 /** Removes a teacher who has never created an exam. Teachers with exams are kept for their reports. */
-export async function removeTeacher(teacherId: string): Promise<Result> {
+async function removeTeacher__run(teacherId: string): Promise<Result> {
   const { user, org } = await requireSchool();
   const teacher = await ownedTeacher(org.id, teacherId);
   if (!teacher) return { ok: false, error: "Not found." };
@@ -87,7 +87,7 @@ export async function removeTeacher(teacherId: string): Promise<Result> {
 const TeacherEdit = TeacherSchema.pick({ name: true, email: true });
 
 /** Edits a teacher's name and email. Their exams and reports keep pointing to them. */
-export async function updateTeacher(teacherId: string, input: z.input<typeof TeacherEdit>): Promise<Result> {
+async function updateTeacher__run(teacherId: string, input: z.input<typeof TeacherEdit>): Promise<Result> {
   const { user, org } = await requireSchool();
   const p = TeacherEdit.safeParse(input);
   if (!p.success) return { ok: false, error: p.error.issues[0].message };
@@ -101,4 +101,21 @@ export async function updateTeacher(teacherId: string, input: z.input<typeof Tea
   });
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+// Every action is recorded in the activity log (see lib/audit.ts).
+export async function addTeacher(...args: Parameters<typeof addTeacher__run>) {
+  return logged("addTeacher", args, () => addTeacher__run(...args));
+}
+export async function toggleTeacherSection(...args: Parameters<typeof toggleTeacherSection__run>) {
+  return logged("toggleTeacherSection", args, () => toggleTeacherSection__run(...args));
+}
+export async function toggleTeacherSubject(...args: Parameters<typeof toggleTeacherSubject__run>) {
+  return logged("toggleTeacherSubject", args, () => toggleTeacherSubject__run(...args));
+}
+export async function removeTeacher(...args: Parameters<typeof removeTeacher__run>) {
+  return logged("removeTeacher", args, () => removeTeacher__run(...args));
+}
+export async function updateTeacher(...args: Parameters<typeof updateTeacher__run>) {
+  return logged("updateTeacher", args, () => updateTeacher__run(...args));
 }

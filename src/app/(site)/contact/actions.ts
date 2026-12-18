@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { notifySuperadmins } from "@/lib/notify";
 import { appUrl, sendEmails } from "@/lib/email";
+import { logged } from "@/lib/audit";
 
 export type ContactState = { ok?: boolean; error?: string; values?: Record<string, string> };
 
@@ -18,7 +19,7 @@ const Schema = z.object({
 });
 
 /** Saves a message from the public Contact page and tells the superadmins. */
-export async function sendContact(_prev: ContactState, formData: FormData): Promise<ContactState> {
+async function sendContact__run(_prev: ContactState, formData: FormData): Promise<ContactState> {
   const raw = Object.fromEntries(formData) as Record<string, string>;
   if (raw.website) return { ok: true }; // hidden field: only bots fill it in
   const values = { ...raw };
@@ -43,4 +44,9 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
     }))),
   );
   return { ok: true };
+}
+
+// Every action is recorded in the activity log (see lib/audit.ts).
+export async function sendContact(...args: Parameters<typeof sendContact__run>) {
+  return logged("sendContact", args, () => sendContact__run(...args));
 }

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
-import { audit } from "@/lib/audit";
+import { audit, logged } from "@/lib/audit";
 import { DURATIONS, gradeLicenceOverview } from "@/lib/licences";
 import { after } from "next/server";
 import { appUrl, sendEmails } from "@/lib/email";
@@ -16,7 +16,7 @@ const RequestSchema = z.object({
 });
 
 /** A school or an independent teacher asks the superadmin for grade licences. */
-export async function requestLicence(input: { gradeIds: string[]; durationMonths: number }) {
+async function requestLicence__run(input: { gradeIds: string[]; durationMonths: number }) {
   const user = await requireRole("SCHOOL", "TEACHER");
   const org = user.organisationId
     ? await db.organisation.findUnique({ where: { id: user.organisationId } })
@@ -56,4 +56,9 @@ export async function requestLicence(input: { gradeIds: string[]; durationMonths
   await audit(user.id, "LICENCE_REQUEST", "LicenceRequest", request.id, { gradeIds: parsed.data.gradeIds, durationMonths: parsed.data.durationMonths });
   revalidatePath("/", "layout");
   return { ok: true as const };
+}
+
+// Every action is recorded in the activity log (see lib/audit.ts).
+export async function requestLicence(...args: Parameters<typeof requestLicence__run>) {
+  return logged("requestLicence", args, () => requestLicence__run(...args));
 }

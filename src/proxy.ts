@@ -12,7 +12,10 @@ export function proxy(request: NextRequest) {
     url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }
-  return NextResponse.next();
+  // Lets server pages know their own address, for the activity log.
+  const headers = new Headers(request.headers);
+  headers.set("x-pathname", pathname + request.nextUrl.search);
+  return NextResponse.next({ request: { headers } });
 }
 
 export const config = {

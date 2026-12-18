@@ -7,6 +7,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { createSession } from "@/lib/auth/session";
 import { after } from "next/server";
 import { appUrl, sendEmail } from "@/lib/email";
+import { audit, logged } from "@/lib/audit";
 
 const Base = z.object({
   phone: z.string().trim().max(30).optional(),
@@ -31,7 +32,7 @@ const SignupSchema = z
 
 export type SignupState = { error?: string; values?: Record<string, string> };
 
-export async function signup(_prev: SignupState, formData: FormData): Promise<SignupState> {
+async function signup__run(_prev: SignupState, formData: FormData): Promise<SignupState> {
   const raw = Object.fromEntries(formData) as Record<string, string>;
   // Echo typed values back on error, never the passwords.
   const values = Object.fromEntries(Object.entries(raw).filter(([k]) => k !== "password" && k !== "confirm"));
@@ -59,10 +60,11 @@ export async function signup(_prev: SignupState, formData: FormData): Promise<Si
       },
     });
     await tx.user.update({ where: { id: user.id }, data: { organisationId: org.id } });
-    return user;
+    return { ...user, organisationId: org.id };
   });
 
   await createSession(user.id);
+  await audit(user.id, "SIGNUP", "Organisation", user.organisationId ?? user.id, { as: d.as, name: d.name, email: d.email });
   const base = await appUrl();
   after(() =>
     sendEmail({
@@ -77,4 +79,9 @@ export async function signup(_prev: SignupState, formData: FormData): Promise<Si
     }),
   );
   redirect(d.as === "school" ? "/school?welcome=1" : "/teacher?welcome=1");
+}
+
+// Every action is recorded in the activity log (see lib/audit.ts).
+export async function signup(...args: Parameters<typeof signup__run>) {
+  return logged("signup", args, () => signup__run(...args));
 }

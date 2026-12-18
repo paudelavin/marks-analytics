@@ -14,6 +14,7 @@ export async function AccountTabs({ orgId, active }: { orgId: string; active: "a
     [`${base}?tab=exams`, "Exams & reports", false],
     [`${base}/analytics`, "Analytics", active === "analytics"],
     [`${base}/progress`, "Progress", active === "progress"],
+    [`/superadmin/activity?org=${org.id}`, "Activity", false],
   ];
   return {
     org, isSchool,

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { audit } from "@/lib/audit";
+import { audit, logged } from "@/lib/audit";
 import { requireRole } from "@/lib/auth/guards";
 import { loadReport } from "@/lib/report";
 import { after } from "next/server";
@@ -25,7 +25,7 @@ async function ownReport(examId: string) {
  * Publishes reports to students, with an optional personal note (the same note for
  * everyone when publishing in bulk). Absent students and students with blank marks are skipped.
  */
-export async function publishReports(examId: string, studentIds: string[], note: string | null): Promise<Result> {
+async function publishReports__run(examId: string, studentIds: string[], note: string | null): Promise<Result> {
   const own = await ownReport(examId);
   if (!own) return { ok: false, error: "Exam not found." };
   const parsed = Note.safeParse(note ?? "");
@@ -60,7 +60,7 @@ export async function publishReports(examId: string, studentIds: string[], note:
   return { ok: true, count: ready.length };
 }
 
-export async function updateNote(examId: string, studentId: string, note: string): Promise<Result> {
+async function updateNote__run(examId: string, studentId: string, note: string): Promise<Result> {
   const own = await ownReport(examId);
   if (!own) return { ok: false, error: "Exam not found." };
   const parsed = Note.safeParse(note);
@@ -71,11 +71,22 @@ export async function updateNote(examId: string, studentId: string, note: string
   return { ok: true };
 }
 
-export async function unpublishReports(examId: string, studentIds: string[]): Promise<Result> {
+async function unpublishReports__run(examId: string, studentIds: string[]): Promise<Result> {
   const own = await ownReport(examId);
   if (!own) return { ok: false, error: "Exam not found." };
   const res = await db.reportPublication.deleteMany({ where: { examId, studentId: { in: studentIds } } });
   await audit(own.user.id, "REPORT_UNPUBLISH", "Exam", examId, { students: res.count });
   revalidatePath("/", "layout");
   return { ok: true, count: res.count };
+}
+
+// Every action is recorded in the activity log (see lib/audit.ts).
+export async function publishReports(...args: Parameters<typeof publishReports__run>) {
+  return logged("publishReports", args, () => publishReports__run(...args));
+}
+export async function updateNote(...args: Parameters<typeof updateNote__run>) {
+  return logged("updateNote", args, () => updateNote__run(...args));
+}
+export async function unpublishReports(...args: Parameters<typeof unpublishReports__run>) {
+  return logged("unpublishReports", args, () => unpublishReports__run(...args));
 }

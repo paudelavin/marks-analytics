@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
-import { audit } from "@/lib/audit";
+import { audit, logged } from "@/lib/audit";
 import { addMonths } from "@/lib/licences";
 import { notifyUsers } from "@/lib/notify";
 import { after } from "next/server";
@@ -22,7 +22,7 @@ async function emailOwner(ownerId: string, subject: string, lines: string[]) {
 type Result = { ok: true } | { ok: false; error: string };
 
 /** Approves a waiting request: one licence per grade, starting today (or when a still-running licence for that grade ends). */
-export async function approveRequest(requestId: string): Promise<Result> {
+async function approveRequest__run(requestId: string): Promise<Result> {
   const admin = await requireRole("SUPERADMIN");
   const req = await db.licenceRequest.findUnique({
     where: { id: requestId },
@@ -56,7 +56,7 @@ export async function approveRequest(requestId: string): Promise<Result> {
   return { ok: true };
 }
 
-export async function rejectRequest(requestId: string, reason: string): Promise<Result> {
+async function rejectRequest__run(requestId: string, reason: string): Promise<Result> {
   const admin = await requireRole("SUPERADMIN");
   const clean = z.string().trim().max(500).parse(reason ?? "");
   const req = await db.licenceRequest.findUnique({ where: { id: requestId }, include: { grades: { include: { grade: true } }, organisation: true } });
@@ -78,7 +78,7 @@ export async function rejectRequest(requestId: string, reason: string): Promise<
 }
 
 /** Cancels one or more active licences of an account. A reason is required. Nothing is deleted. */
-export async function cancelLicences(licenceIds: string[], reason: string): Promise<Result> {
+async function cancelLicences__run(licenceIds: string[], reason: string): Promise<Result> {
   const admin = await requireRole("SUPERADMIN");
   const clean = (reason ?? "").trim();
   if (clean.length < 3) return { ok: false, error: "Enter a reason for cancelling." };
@@ -104,4 +104,15 @@ export async function cancelLicences(licenceIds: string[], reason: string): Prom
   await audit(admin.id, "LICENCE_CANCEL", "Licence", licences.map((l) => l.id).join(","), { reason: clean });
   revalidatePath("/superadmin/licences");
   return { ok: true };
+}
+
+// Every action is recorded in the activity log (see lib/audit.ts).
+export async function approveRequest(...args: Parameters<typeof approveRequest__run>) {
+  return logged("approveRequest", args, () => approveRequest__run(...args));
+}
+export async function rejectRequest(...args: Parameters<typeof rejectRequest__run>) {
+  return logged("rejectRequest", args, () => rejectRequest__run(...args));
+}
+export async function cancelLicences(...args: Parameters<typeof cancelLicences__run>) {
+  return logged("cancelLicences", args, () => cancelLicences__run(...args));
 }

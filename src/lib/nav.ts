@@ -17,6 +17,7 @@ export async function navFor(user: CurrentUser): Promise<NavItem[]> {
         { href: "/superadmin/progress", label: "Progress & analytics" },
         { href: "/superadmin/master-data", label: "Master data" },
         { href: "/superadmin/messages", label: "Messages" },
+        { href: "/superadmin/activity", label: "Activity log" },
       ];
     case "SCHOOL":
       return [

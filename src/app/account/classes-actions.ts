@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import ExcelJS from "exceljs";
 import { db } from "@/lib/db";
-import { audit } from "@/lib/audit";
+import { audit, logged } from "@/lib/audit";
 import { generateTempPassword, hashPassword } from "@/lib/auth/password";
 import { deleteAllSessions } from "@/lib/auth/session";
 import { LICENCE_ENDED_MESSAGE, nextStudentCodes, orgGrades, ownedSection, requireOrgOwner } from "@/lib/org";
@@ -14,7 +14,7 @@ const done = (): Result => { revalidatePath("/", "layout"); return { ok: true };
 
 const SectionName = z.string().trim().min(1, "Enter a section name.").max(40, "Keep it under 40 characters.");
 
-export async function createSection(gradeId: string, name: string): Promise<Result> {
+async function createSection__run(gradeId: string, name: string): Promise<Result> {
   const { user, org } = await requireOrgOwner();
   const parsed = SectionName.safeParse(name);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
@@ -30,7 +30,7 @@ export async function createSection(gradeId: string, name: string): Promise<Resu
   return done();
 }
 
-export async function renameSection(sectionId: string, name: string): Promise<Result> {
+async function renameSection__run(sectionId: string, name: string): Promise<Result> {
   const { org } = await requireOrgOwner();
   const parsed = SectionName.safeParse(name);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
@@ -45,7 +45,7 @@ export async function renameSection(sectionId: string, name: string): Promise<Re
   return done();
 }
 
-export async function deleteSection(sectionId: string): Promise<Result> {
+async function deleteSection__run(sectionId: string): Promise<Result> {
   const { user, org } = await requireOrgOwner();
   const owned = await ownedSection(org.id, sectionId);
   if (!owned) return { ok: false, error: "Section not found." };
@@ -110,7 +110,7 @@ async function createStudents(orgId: string, sectionId: string, rows: z.output<t
   );
 }
 
-export async function addStudent(sectionId: string, input: StudentInput): Promise<Result> {
+async function addStudent__run(sectionId: string, input: StudentInput): Promise<Result> {
   const { user, org } = await requireOrgOwner();
   const owned = await ownedSection(org.id, sectionId);
   if (!owned) return { ok: false, error: "Section not found." };
@@ -133,7 +133,7 @@ function cellText(v: ExcelJS.CellValue): string {
 }
 
 /** Reads an uploaded .xlsx or .csv (Name, Roll no, Email, Password) and returns every row with its problems, without saving. */
-export async function previewStudentFile(sectionId: string, formData: FormData): Promise<{ ok: true; rows: CheckedRow[] } | { ok: false; error: string }> {
+async function previewStudentFile__run(sectionId: string, formData: FormData): Promise<{ ok: true; rows: CheckedRow[] } | { ok: false; error: string }> {
   const { org } = await requireOrgOwner();
   const owned = await ownedSection(org.id, sectionId);
   if (!owned) return { ok: false, error: "Section not found." };
@@ -173,7 +173,7 @@ export async function previewStudentFile(sectionId: string, formData: FormData):
 }
 
 /** Saves the rows that passed the checks (they are checked again here). */
-export async function importStudents(sectionId: string, rows: StudentInput[]): Promise<{ ok: true; added: number } | { ok: false; error: string }> {
+async function importStudents__run(sectionId: string, rows: StudentInput[]): Promise<{ ok: true; added: number } | { ok: false; error: string }> {
   const { user, org } = await requireOrgOwner();
   const owned = await ownedSection(org.id, sectionId);
   if (!owned) return { ok: false, error: "Section not found." };
@@ -187,7 +187,7 @@ export async function importStudents(sectionId: string, rows: StudentInput[]): P
   return { ok: true, added: good.length };
 }
 
-export async function removeStudent(studentId: string): Promise<Result> {
+async function removeStudent__run(studentId: string): Promise<Result> {
   const { user, org } = await requireOrgOwner();
   const student = await db.student.findFirst({ where: { id: studentId, section: { organisationId: org.id } }, include: { _count: { select: { marks: true, examTargets: true } } } });
   if (!student) return { ok: false, error: "Student not found." };
@@ -207,7 +207,7 @@ export async function removeStudent(studentId: string): Promise<Result> {
  * Sets a new password for a student or teacher of this organisation and returns it once.
  * Nobody can read an existing password; they can only set a new one.
  */
-export async function resetMemberPassword(userId: string): Promise<{ ok: true; password: string } | { ok: false; error: string }> {
+async function resetMemberPassword__run(userId: string): Promise<{ ok: true; password: string } | { ok: false; error: string }> {
   const { user, org } = await requireOrgOwner();
   const member = await db.user.findFirst({ where: { id: userId, organisationId: org.id, role: { in: ["STUDENT", "TEACHER"] }, NOT: { id: org.ownerId } } });
   if (!member) return { ok: false, error: "Account not found." };
@@ -230,7 +230,7 @@ export type StudentEditInput = z.input<typeof StudentEdit>;
  * Edits a student's name, roll no and email, and can move them to another section of the same grade.
  * Past exams and reports stay with the student.
  */
-export async function updateStudent(studentId: string, input: StudentEditInput): Promise<Result> {
+async function updateStudent__run(studentId: string, input: StudentEditInput): Promise<Result> {
   const { user, org } = await requireOrgOwner();
   const parsed = StudentEdit.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message + "." };
@@ -262,4 +262,33 @@ export async function updateStudent(studentId: string, input: StudentEditInput):
     ...(moving && { section: [student.sectionId, d.sectionId] }),
   });
   return done();
+}
+
+// Every action is recorded in the activity log (see lib/audit.ts).
+export async function createSection(...args: Parameters<typeof createSection__run>) {
+  return logged("createSection", args, () => createSection__run(...args));
+}
+export async function renameSection(...args: Parameters<typeof renameSection__run>) {
+  return logged("renameSection", args, () => renameSection__run(...args));
+}
+export async function deleteSection(...args: Parameters<typeof deleteSection__run>) {
+  return logged("deleteSection", args, () => deleteSection__run(...args));
+}
+export async function addStudent(...args: Parameters<typeof addStudent__run>) {
+  return logged("addStudent", args, () => addStudent__run(...args));
+}
+export async function previewStudentFile(...args: Parameters<typeof previewStudentFile__run>) {
+  return logged("previewStudentFile", args, () => previewStudentFile__run(...args));
+}
+export async function importStudents(...args: Parameters<typeof importStudents__run>) {
+  return logged("importStudents", args, () => importStudents__run(...args));
+}
+export async function removeStudent(...args: Parameters<typeof removeStudent__run>) {
+  return logged("removeStudent", args, () => removeStudent__run(...args));
+}
+export async function resetMemberPassword(...args: Parameters<typeof resetMemberPassword__run>) {
+  return logged("resetMemberPassword", args, () => resetMemberPassword__run(...args));
+}
+export async function updateStudent(...args: Parameters<typeof updateStudent__run>) {
+  return logged("updateStudent", args, () => updateStudent__run(...args));
 }

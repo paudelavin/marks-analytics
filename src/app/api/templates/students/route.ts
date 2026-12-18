@@ -1,9 +1,12 @@
 import ExcelJS from "exceljs";
 import { getCurrentUser } from "@/lib/auth/session";
+import { audit } from "@/lib/audit";
 
 /** The Excel template for bulk student upload: Name, Roll no, Email, Password. */
 export async function GET() {
-  if (!(await getCurrentUser())) return new Response("Log in first.", { status: 401 });
+  const me = await getCurrentUser();
+  if (!me) return new Response("Log in first.", { status: 401 });
+  await audit(me.id, "STUDENT_TEMPLATE_DOWNLOAD", "User", me.id);
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet("Students");
   ws.columns = [

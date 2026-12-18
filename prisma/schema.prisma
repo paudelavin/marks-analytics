@@ -484,10 +484,22 @@ model AuditLog {
   entityType String
   entityId   String
   details    Json?
+  /// SUCCESS or FAILED
+  outcome        String   @default("SUCCESS")
+  /// The account (school or independent teacher) the actor belongs to, for filtering.
+  organisationId String?
+  /// The actor's role at the time, or null for someone not logged in.
+  role           String?
+  ip             String?
+  userAgent      String?
+  path           String?
   createdAt  DateTime @default(now())
 
   @@index([entityType, entityId])
   @@index([actorId, createdAt])
+  @@index([createdAt])
+  @@index([organisationId, createdAt])
+  @@index([action, createdAt])
 }
 
 // "Forgot password" links. Only the SHA-256 of the emailed token is stored.

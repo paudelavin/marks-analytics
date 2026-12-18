@@ -2,6 +2,7 @@ import ExcelJS from "exceljs";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { examStudents } from "@/lib/exams";
+import { audit } from "@/lib/audit";
 
 /** An Excel marks sheet for one exam: one row per student, one column per question. */
 export async function GET(_req: Request, ctx: RouteContext<"/api/exams/[examId]/marks-template">) {
@@ -12,6 +13,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/exams/[examId]/
   if (!exam) return new Response("Not found", { status: 404 });
   if (exam.createdById !== user.id) return new Response("Forbidden", { status: 403 });
 
+  await audit(user.id, "MARKS_TEMPLATE_DOWNLOAD", "Exam", examId, { title: exam.title });
   const [students, marks] = await Promise.all([examStudents(examId), db.mark.findMany({ where: { examId } })]);
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet("Marks");

@@ -70,6 +70,7 @@ export default async function Page({ params, searchParams }: PageProps<"/superad
           <Link href={`?tab=exams`} className={`rounded-md px-3 py-1.5 ${tab === "exams" ? "bg-bg shadow-sm" : "text-mut"}`}>Exams & reports</Link>
           <Link href={`/superadmin/accounts/${org.id}/analytics`} className="rounded-md px-3 py-1.5 text-mut">Analytics</Link>
           <Link href={`/superadmin/accounts/${org.id}/progress`} className="rounded-md px-3 py-1.5 text-mut">Progress</Link>
+          <Link href={`/superadmin/activity?org=${org.id}`} className="rounded-md px-3 py-1.5 text-mut">Activity</Link>
         </nav>
         {tab !== "exams" && <form className="ml-auto flex flex-wrap gap-2">
           <input type="hidden" name="tab" value={tab} />

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { audit } from "@/lib/audit";
+import { audit, logged } from "@/lib/audit";
 import { requireUser } from "@/lib/auth/guards";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { deleteOtherSessions } from "@/lib/auth/session";
@@ -13,7 +13,7 @@ export type FormState = { ok?: boolean; error?: string };
 
 const NewPassword = z.string().min(8, "The new password needs at least 8 characters.").max(200);
 
-export async function changeOwnPassword(_prev: FormState, formData: FormData): Promise<FormState> {
+async function changeOwnPassword__run(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireUser();
   const current = String(formData.get("current") ?? "");
   const next = NewPassword.safeParse(String(formData.get("password") ?? ""));
@@ -40,7 +40,7 @@ const OrgDetails = z.object({
 });
 
 /** The school admin or independent teacher edits their organisation's details. */
-export async function updateOrgDetails(_prev: FormState, formData: FormData): Promise<FormState> {
+async function updateOrgDetails__run(_prev: FormState, formData: FormData): Promise<FormState> {
   const { user, org } = await requireOrgOwner();
   const parsed = OrgDetails.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
@@ -56,4 +56,12 @@ export async function updateOrgDetails(_prev: FormState, formData: FormData): Pr
   await audit(user.id, "ORG_UPDATE", "Organisation", org.id);
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+// Every action is recorded in the activity log (see lib/audit.ts).
+export async function changeOwnPassword(...args: Parameters<typeof changeOwnPassword__run>) {
+  return logged("changeOwnPassword", args, () => changeOwnPassword__run(...args));
+}
+export async function updateOrgDetails(...args: Parameters<typeof updateOrgDetails__run>) {
+  return logged("updateOrgDetails", args, () => updateOrgDetails__run(...args));
 }

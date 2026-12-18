@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
-import { audit } from "@/lib/audit";
+import { audit, logged } from "@/lib/audit";
 import { KINDS, KIND_LABEL, deleteBlocker, type Kind } from "@/lib/master-data";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
@@ -31,7 +31,7 @@ async function nextOrder(kind: Kind, parentId?: string) {
 }
 
 /** Creates or renames one master-data item. */
-export async function saveItem(input: z.input<typeof SaveSchema>): Promise<ActionResult> {
+async function saveItem__run(input: z.input<typeof SaveSchema>): Promise<ActionResult> {
   const user = await requireRole("SUPERADMIN");
   const parsed = SaveSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
@@ -73,7 +73,7 @@ export async function saveItem(input: z.input<typeof SaveSchema>): Promise<Actio
 }
 
 /** Deletes one master-data item, but only when nothing uses it. */
-export async function deleteItem(kind: Kind, id: string): Promise<ActionResult> {
+async function deleteItem__run(kind: Kind, id: string): Promise<ActionResult> {
   const user = await requireRole("SUPERADMIN");
   if (!KINDS.includes(kind)) return { ok: false, error: "Unknown item." };
   const blocker = await deleteBlocker(kind, id);
@@ -101,7 +101,7 @@ const TAGS = ["usesChapters", "usesDemands", "usesTypes"] as const;
 export type SubjectTag = (typeof TAGS)[number];
 
 /** Switches one tag (chapters, demands or question types) on or off for a subject. Its master data is kept. */
-export async function setSubjectTag(subjectId: string, tag: SubjectTag, on: boolean): Promise<ActionResult> {
+async function setSubjectTag__run(subjectId: string, tag: SubjectTag, on: boolean): Promise<ActionResult> {
   const admin = await requireRole("SUPERADMIN");
   if (!TAGS.includes(tag)) return { ok: false, error: "Unknown setting." };
   const subject = await db.subject.findUnique({ where: { id: subjectId } });
@@ -110,4 +110,15 @@ export async function setSubjectTag(subjectId: string, tag: SubjectTag, on: bool
   await audit(admin.id, "SUBJECT_TAG_SWITCH", "Subject", subjectId, { [tag]: on });
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+// Every action is recorded in the activity log (see lib/audit.ts).
+export async function saveItem(...args: Parameters<typeof saveItem__run>) {
+  return logged("saveItem", args, () => saveItem__run(...args));
+}
+export async function deleteItem(...args: Parameters<typeof deleteItem__run>) {
+  return logged("deleteItem", args, () => deleteItem__run(...args));
+}
+export async function setSubjectTag(...args: Parameters<typeof setSubjectTag__run>) {
+  return logged("setSubjectTag", args, () => setSubjectTag__run(...args));
 }
