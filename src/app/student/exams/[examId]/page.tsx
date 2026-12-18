@@ -5,6 +5,7 @@ import { requireRole } from "@/lib/auth/guards";
 import { formatDate, formatDateTime } from "@/lib/licences";
 import { loadReport } from "@/lib/report";
 import { StudentReport } from "@/components/report/reports";
+import { StudentGuide } from "@/components/report/guide";
 import { BandGuide, LetterHead, PaperFooter } from "@/components/report/parts";
 import { ReportPaper } from "@/components/report/report-paper";
 import { PaperDropdown } from "@/components/paper-view";
@@ -39,6 +40,7 @@ export default async function Page({ params }: PageProps<"/student/exams/[examId
           >
             <StudentReport data={data} studentId={student.id} who="student" />
             <BandGuide />
+            <StudentGuide />
           </ReportPaper>
         </>
       ) : absent ? (

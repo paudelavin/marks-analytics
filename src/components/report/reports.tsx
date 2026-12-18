@@ -4,7 +4,6 @@ import { BLOOM, fmt } from "@/lib/exam-format";
 import { formatDate } from "@/lib/licences";
 import type { ReportData } from "@/lib/report";
 import { ABSENT_BAND, BAND_BORDER, BAND_SOFT, BAND_TEXT, LEVEL_GRADES, agg, band, groupBy, level, pct, type Level } from "@/lib/report-math";
-import { GroupGuide, StudentGuide } from "./guide";
 import { BandPill, BandStrip, BarRow, H3, ReportHead } from "./parts";
 
 const bloomOf = (k: string) => BLOOM.find((b) => b.key === k)!;
@@ -73,7 +72,6 @@ export function StudentReport({ data, studentId, who }: { data: ReportData; stud
 
   return (
     <div>
-      <StudentGuide who={who} flags={exam} />
       <section data-pdf-block>
       <ReportHead b={all.band} p={all.p} title={st.name} lines={lines} score={pct(all.p)} sub={`${fmt(all.o)} / ${fmt(all.f)} marks`}>
         <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
@@ -199,7 +197,6 @@ export function GroupReport({ data, sectionIds, label, studentHref }: {
 
   return (
     <div>
-      <GroupGuide flags={exam} />
       <section data-pdf-block>
       <ReportHead
         b={avg.band}

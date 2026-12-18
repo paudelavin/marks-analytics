@@ -5,6 +5,7 @@ import { StudentPublishBar, StatusTabAction } from "@/app/teacher/reports/publis
 import { BandGuide, LetterHead, PaperFooter } from "./parts";
 import { ReportPaper } from "./report-paper";
 import { formatDateTime } from "@/lib/licences";
+import { GroupGuide, StudentGuide } from "./guide";
 import { CompareSections, GroupReport, StudentReport } from "./reports";
 
 /**
@@ -38,7 +39,7 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
   const issuer = exam.school ?? exam.teacher;
   const examLine = `${exam.title} · ${exam.subject} · ${exam.grade}`;
   const examDate = exam.examDate ? formatDate(exam.examDate) : "";
-  const paper = (name: string, kind: string, np: string, inner: React.ReactNode) => (
+  const paper = (name: string, kind: string, np: string, inner: React.ReactNode, guide: React.ReactNode = <GroupGuide />) => (
     <ReportPaper
       fileName={`${name} - ${exam.title} - ${exam.subject}`}
       head={<LetterHead issuer={issuer} kind={kind} np={np} exam={examLine} date={examDate} />}
@@ -46,6 +47,7 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
     >
       {inner}
       <BandGuide />
+      {guide}
     </ReportPaper>
   );
   let body: React.ReactNode;
@@ -113,7 +115,7 @@ export function ExamReport({ data, tab, studentId, base, who, pub = "" }: {
                     {rec ? <><b>Published</b> to the student on {formatDate(rec.publishedAt)}{rec.note ? ", with a teacher note" : ""}.</> : <><b>Not published yet.</b> Only the teacher and school admin can see this report.</>}
                   </p>
                 ))}
-                {paper(st.name, "Student report card", "विद्यार्थी प्रतिवेदन", <StudentReport data={data} studentId={st.id} who={who} />)}
+                {paper(st.name, "Student report card", "विद्यार्थी प्रतिवेदन", <StudentReport data={data} studentId={st.id} who={who} />, <StudentGuide />)}
               </>
             )}
           </>
