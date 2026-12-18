@@ -54,6 +54,7 @@ model User {
   publications      ReportPublication[]
   auditEntries      AuditLog[]
   resetTokens       PasswordResetToken[]
+  photo             UserPhoto?
 
   @@index([organisationId, role])
 }
@@ -75,6 +76,8 @@ model Organisation {
   place         String? // address: city or district
   phone         String?
   contactPerson String? // schools: principal or coordinator
+  /// Name printed on reports instead of `name`, if the account sets one.
+  reportName    String?
   ownerId       String           @unique
   owner         User             @relation("OrgOwner", fields: [ownerId], references: [id], onDelete: Restrict)
   createdAt     DateTime         @default(now())
@@ -85,8 +88,27 @@ model Organisation {
   licences        Licence[]
   licenceRequests LicenceRequest[]
   exams           Exam[]
+  logo            OrgLogo?
 
   @@index([type])
+}
+
+/// The school's (or independent teacher's) logo, shown on its reports when uploaded.
+model OrgLogo {
+  organisationId String       @id
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  data           Bytes
+  mimeType       String
+  updatedAt      DateTime     @updatedAt
+}
+
+/// A user's profile photo (resized in the browser before upload).
+model UserPhoto {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  data      Bytes
+  mimeType  String
+  updatedAt DateTime @updatedAt
 }
 
 // ───────────────────────── Master data (superadmin) ─────────────────────────

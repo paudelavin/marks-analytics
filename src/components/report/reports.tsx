@@ -34,6 +34,18 @@ const bloomName = (b: (typeof BLOOM)[number], t: T) => <>{t(b.en)} {t(b.en) !== 
 
 // ───────── One student ─────────
 
+/** The school's logo (if uploaded) and name, on the first line of a report. Independent teachers show it only with a logo or a chosen report name. */
+function Issuer({ exam }: { exam: ReportData["exam"] }) {
+  if (!exam.school && !exam.logo && exam.issuer === exam.teacher) return null;
+  return (
+    <span className="mb-1 flex items-center gap-2">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {exam.logo && <img src={exam.logo} alt="" className="h-7 w-7 object-contain" />}
+      <b className="text-ink">{exam.issuer}</b>
+    </span>
+  );
+}
+
 export async function StudentReport({ data, studentId, who }: { data: ReportData; studentId: string; who: "teacher" | "readonly" | "student" }) {
   const t = await getT();
   const st = data.students.find((s) => s.id === studentId);
@@ -42,7 +54,7 @@ export async function StudentReport({ data, studentId, who }: { data: ReportData
   const ids = [st.id];
   const lines = (
     <>
-      {exam.school && <><b className="text-ink">{exam.school}</b><br /></>}
+      <Issuer exam={exam} />
       {t("ID")}: {st.code} | {t("Roll")}: {st.rollNo}<br />
       {exam.grade} · {t("Section")} {st.section} · {exam.subject}<br />
       {exam.title}{exam.examDate && ` · ${formatDate(exam.examDate)}`}<br />
@@ -53,7 +65,7 @@ export async function StudentReport({ data, studentId, who }: { data: ReportData
   if (data.absent.includes(st.id)) {
     return (
       <section data-pdf-block>
-      <ReportHead b={ABSENT_BAND} title={st.name} lines={lines} score={t("Absent")} sub="">
+      <ReportHead b={ABSENT_BAND} photo={st.photo} title={st.name} lines={lines} score={t("Absent")} sub="">
         <p className="text-sm">{t("Marked absent (*) for this exam, so there is no report. Absent students are left out of the section averages.")}</p>
       </ReportHead>
       </section>
@@ -84,7 +96,7 @@ export async function StudentReport({ data, studentId, who }: { data: ReportData
   return (
     <div>
       <section data-pdf-block>
-      <ReportHead b={all.band} p={all.p} title={st.name} lines={lines} score={pct(all.p)} sub={`${fmt(all.o)} / ${fmt(all.f)} ${t("marks")}`}>
+      <ReportHead b={all.band} p={all.p} photo={st.photo} title={st.name} lines={lines} score={pct(all.p)} sub={`${fmt(all.o)} / ${fmt(all.f)} ${t("marks")}`}>
         <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
           {[[t("Obtained marks"), fmt(all.o)], [t("Full marks"), fmt(all.f)], [t("Questions attempted"), t("{a} of {b}", { a: attempted, b: questions.length })], [t("Attempt rate"), pct((attempted / (questions.length || 1)) * 100)]].map(([l, v]) => (
             <div key={l} className="rounded-lg bg-bg p-3"><small className="block text-mut">{l}</small><b className="text-xl">{v}</b></div>
@@ -215,7 +227,7 @@ export async function GroupReport({ data, sectionIds, label, studentHref, teache
         b={avg.band}
         p={avg.p}
         title={`${exam.grade} · ${label}`}
-        lines={<>{exam.school && <><b className="text-ink">{exam.school}</b><br /></>}{exam.subject} · {exam.title} · {t("Teacher")}: {exam.teacher}<br />{t("{n} students", { n: present.length })}{absent.length > 0 && ` · ${t("{n} absent", { n: absent.length })} (${absent.map((s) => s.name).join(", ")})`}</>}
+        lines={<><Issuer exam={exam} />{exam.subject} · {exam.title} · {t("Teacher")}: {exam.teacher}<br />{t("{n} students", { n: present.length })}{absent.length > 0 && ` · ${t("{n} absent", { n: absent.length })} (${absent.map((s) => s.name).join(", ")})`}</>}
         score={pct(avg.p)}
         sub={`${t("avg")} ${fmt(avg.o)} / ${fmt(avg.f)}`}
       >

@@ -39,13 +39,13 @@ export async function ExamReport({ data, tab, studentId, base, who, pub = "" }: 
   const studentHref = (id: string) => href("student", id);
   const title = cur === "student" ? [t("Student report"), "विद्यार्थी प्रतिवेदन"] : cur === "all" ? [t("Whole class report"), "समग्र कक्षा प्रतिवेदन"] : [t("{name} report", { name: tabs.find((x) => x.key === cur)!.label }), "शाखागत प्रतिवेदन"];
 
-  const issuer = exam.school ?? exam.teacher;
+  const issuer = exam.issuer;
   const examLine = `${exam.title} · ${exam.subject} · ${exam.grade}`;
   const examDate = exam.examDate ? formatDate(exam.examDate) : "";
   const paper = (name: string, kind: string, np: string, inner: React.ReactNode, guide: React.ReactNode = <GroupGuide />) => (
     <ReportPaper
       fileName={`${name} - ${exam.title} - ${exam.subject}`}
-      head={<LetterHead issuer={issuer} kind={kind} np={np} exam={examLine} date={examDate} />}
+      head={<LetterHead issuer={issuer} logo={exam.logo} kind={kind} np={np} exam={examLine} date={examDate} />}
       foot={<PaperFooter generated={formatDateTime(new Date())} />}
     >
       {inner}
@@ -84,7 +84,7 @@ export async function ExamReport({ data, tab, studentId, base, who, pub = "" }: 
               count={printable.length}
               sheets={printable.map((s) => (
                 <>
-                  <LetterHead issuer={issuer} kind={t("Student report card")} np="विद्यार्थी प्रतिवेदन" exam={examLine} date={examDate} />
+                  <LetterHead issuer={issuer} logo={exam.logo} kind={t("Student report card")} np="विद्यार्थी प्रतिवेदन" exam={examLine} date={examDate} />
                   <StudentReport data={data} studentId={s.id} who={who} />
                   <BandGuide />
                   <PaperFooter generated={formatDateTime(new Date())} />

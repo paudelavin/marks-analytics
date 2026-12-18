@@ -97,8 +97,10 @@ export async function H3({ children, np }: { children: React.ReactNode; np?: str
 }
 
 /** The coloured score header used at the top of every report. */
-export function ReportHead({ b, p, title, lines, score, sub, children }: {
+export function ReportHead({ b, p, title, lines, score, sub, children, photo }: {
   b: Band;
+  /** The student's profile photo, if they uploaded one. */
+  photo?: string | null;
   /** The score in percent; shows the CDC letter grade and GPA. Leave out for an absent student. */
   p?: number;
   title: string;
@@ -109,9 +111,13 @@ export function ReportHead({ b, p, title, lines, score, sub, children }: {
 }) {
   return (
     <div className={`mt-4 grid gap-5 rounded-2xl border-l-8 bg-card p-5 sm:grid-cols-[1.4fr_1fr] ${BAND_BORDER[b.k]}`}>
-      <div>
-        <h2 className="text-2xl font-bold sm:text-3xl">{title}</h2>
-        <div className="mt-1 text-sm text-mut">{lines}</div>
+      <div className="flex items-start gap-4">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {photo && <img src={photo} alt="" className="h-20 w-20 shrink-0 rounded-full border-2 border-bg object-cover shadow-sm" />}
+        <div className="min-w-0">
+          <h2 className="text-2xl font-bold sm:text-3xl">{title}</h2>
+          <div className="mt-1 text-sm text-mut">{lines}</div>
+        </div>
       </div>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 sm:justify-end">
         <b className={`text-5xl font-extrabold leading-none sm:text-6xl ${BAND_TEXT[b.k]}`}>{score}</b>
@@ -125,11 +131,11 @@ export function ReportHead({ b, p, title, lines, score, sub, children }: {
 }
 
 /** The header of a printed report: who issued it and which exam it is for. */
-export function LetterHead({ issuer, kind, np, exam, date }: { issuer: string; kind: string; np: string; exam: string; date: string }) {
+export function LetterHead({ issuer, kind, np, exam, date, logo }: { issuer: string; kind: string; np: string; exam: string; date: string; /** The school's own logo; Ankada's mark when it has none. */ logo?: string | null }) {
   return (
     <section data-pdf-block className="flex items-start gap-4 border-b-2 border-pri pb-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-mark.png" alt="Ankada" className="h-12 w-14 shrink-0 object-contain" />
+      <img src={logo ?? "/logo-mark.png"} alt={logo ? issuer : "Ankada"} className={`shrink-0 object-contain ${logo ? "h-16 w-16" : "h-12 w-14"}`} />
       <div className="min-w-0 flex-1">
         <p className="text-xl font-extrabold leading-tight text-pri">{issuer}</p>
         <p className="text-sm font-semibold">{kind} {np !== kind && <span className="font-normal text-mut">{np}</span>}</p>

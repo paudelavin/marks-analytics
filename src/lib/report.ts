@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { BLOOM } from "@/lib/exam-format";
 import type { MarkTable, RQuestion, RStudent } from "@/lib/report-math";
+import { orgLogoUrl, userPhotoUrl } from "@/lib/photos";
 
 /** Everything a report screen needs for one exam, loaded in one go. */
 export async function loadReport(examId: string) {
@@ -11,7 +12,7 @@ export async function loadReport(examId: string) {
       grade: true,
       subject: true,
       createdBy: { select: { name: true } },
-      organisation: { select: { name: true, type: true } },
+      organisation: { select: { name: true, type: true, reportName: true, logo: { select: { updatedAt: true } } } },
       sections: { include: { section: true } },
       questions: {
         include: { chapter: true, subchapter: true, questionType: true, demands: { include: { demand: true } } },
@@ -24,7 +25,7 @@ export async function loadReport(examId: string) {
   const [students, marks, pubs, chapters, demands, types] = await Promise.all([
     db.examStudent.findMany({
       where: { examId },
-      include: { student: { include: { user: { select: { name: true } }, section: { select: { id: true, name: true } } } } },
+      include: { student: { include: { user: { select: { name: true, id: true, photo: { select: { updatedAt: true } } } }, section: { select: { id: true, name: true } } } } },
     }),
     db.mark.findMany({ where: { examId } }),
     db.reportPublication.findMany({ where: { examId } }),
@@ -51,6 +52,7 @@ export async function loadReport(examId: string) {
       code: r.student.studentCode,
       sectionId: r.student.section.id,
       section: r.student.section.name,
+      photo: r.student.user.photo ? userPhotoUrl(r.student.user.id, r.student.user.photo.updatedAt) : null,
     }))
     .sort((a, b) => a.section.localeCompare(b.section) || a.rollNo.localeCompare(b.rollNo, undefined, { numeric: true }));
 
@@ -83,7 +85,11 @@ export async function loadReport(examId: string) {
       createdById: exam.createdById,
       organisationId: exam.organisationId,
       /** The school's name, for exams of a school (null for an independent teacher). */
-      school: exam.organisation.type === "SCHOOL" ? exam.organisation.name : null,
+      school: exam.organisation.type === "SCHOOL" ? exam.organisation.reportName || exam.organisation.name : null,
+      /** The name at the top of reports: the account's chosen report name, else the school or teacher. */
+      issuer: exam.organisation.reportName || (exam.organisation.type === "SCHOOL" ? exam.organisation.name : exam.createdBy.name),
+      /** The account's logo, if it uploaded one. */
+      logo: exam.organisation.logo ? orgLogoUrl(exam.organisationId, exam.organisation.logo.updatedAt) : null,
       paperMimeType: exam.paperMimeType,
       paperFileName: exam.paperFileName,
       sections: exam.sections.map((s) => ({ id: s.section.id, name: s.section.name })).sort((a, b) => a.name.localeCompare(b.name)),

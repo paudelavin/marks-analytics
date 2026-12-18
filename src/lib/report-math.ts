@@ -46,7 +46,7 @@ export type RQuestion = {
   bloom: string;
   demands: string[];
 };
-export type RStudent = { id: string; name: string; rollNo: string; code: string; sectionId: string; section: string };
+export type RStudent = { id: string; name: string; rollNo: string; code: string; sectionId: string; section: string; /** Profile photo URL, if the student uploaded one. */ photo?: string | null };
 /** marks[studentId][questionId] = obtained marks, or null for N/A or blank. */
 export type MarkTable = Record<string, Record<string, number | null>>;
 

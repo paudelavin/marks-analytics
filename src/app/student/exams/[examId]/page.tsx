@@ -37,7 +37,7 @@ export default async function Page({ params }: PageProps<"/student/exams/[examId
           <p className="rounded-xl border border-b4/40 bg-b4/10 px-4 py-3 text-sm"><b>{t("Report published")}</b> {t("on {date}", { date: formatDate(pub.publishedAt) })}.</p>
           <ReportPaper
             fileName={`${user.name} - ${exam.title} - ${exam.subject}`}
-            head={<LetterHead issuer={exam.school ?? exam.teacher} kind={t("Student report card")} np="विद्यार्थी प्रतिवेदन" exam={`${exam.title} · ${exam.subject} · ${exam.grade}`} date={exam.examDate ? formatDate(exam.examDate) : ""} />}
+            head={<LetterHead issuer={exam.issuer} logo={exam.logo} kind={t("Student report card")} np="विद्यार्थी प्रतिवेदन" exam={`${exam.title} · ${exam.subject} · ${exam.grade}`} date={exam.examDate ? formatDate(exam.examDate) : ""} />}
             foot={<PaperFooter generated={formatDateTime(new Date())} />}
           >
             <StudentReport data={data} studentId={student.id} who="student" />

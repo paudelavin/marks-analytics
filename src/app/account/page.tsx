@@ -3,6 +3,8 @@ import { requireUser } from "@/lib/auth/guards";
 import { formatDateTime } from "@/lib/licences";
 import { OrgForm, PasswordForm } from "./account-forms";
 import { getT } from "@/lib/i18n/server";
+import { PhotoUpload, ReportNameForm } from "./photo-upload";
+import { orgLogoUrl, userPhotoUrl } from "@/lib/photos";
 
 const ROLE: Record<string, string> = { SUPERADMIN: "Superadmin", SCHOOL: "School admin", TEACHER: "Teacher", STUDENT: "Student" };
 
@@ -13,7 +15,7 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
   const first = user.mustChangePassword || sp.first === "1";
   const row = await db.user.findUniqueOrThrow({
     where: { id: user.id },
-    include: { organisation: true, student: { include: { section: { include: { grade: true } } } } },
+    include: { photo: { select: { updatedAt: true } }, organisation: { include: { logo: { select: { updatedAt: true } } } }, student: { include: { section: { include: { grade: true } } } } },
   });
   const org = row.organisation;
   const owner = !!org && org.ownerId === user.id;
@@ -29,6 +31,9 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
 
       <section className="card bg-bg p-5">
         <h2 className="mb-3 text-lg font-bold">{t("Profile")}</h2>
+        <div className="mb-4">
+          <PhotoUpload kind="user" current={row.photo ? userPhotoUrl(row.id, row.photo.updatedAt) : null} fallback={row.name.trim().charAt(0).toUpperCase()} />
+        </div>
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]">
           <dt className="text-mut">{t("Name")}</dt><dd className="font-semibold">{row.name}</dd>
           <dt className="text-mut">{t("Email")}</dt><dd>{row.email}</dd>
@@ -50,6 +55,17 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
         <h2 className="mb-3 text-lg font-bold">{first ? t("Choose your password") : t("Change password")}</h2>
         <PasswordForm first={user.mustChangePassword} />
       </section>
+
+      {owner && org && (
+        <section className="card bg-bg p-5">
+          <h2 className="text-lg font-bold">{t("On your reports")}</h2>
+          <p className="mb-4 text-sm text-mut">{t("Your logo and name appear at the top of every report and PDF from your account. If you don't upload a logo, none is shown.")}</p>
+          <div className="space-y-5">
+            <PhotoUpload kind="org" current={org.logo ? orgLogoUrl(org.id, org.logo.updatedAt) : null} fallback={t("Logo")} />
+            <ReportNameForm initial={org.reportName ?? ""} placeholder={org.name} />
+          </div>
+        </section>
+      )}
 
       {owner && org && (
         <section className="card bg-bg p-5">

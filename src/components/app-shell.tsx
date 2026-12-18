@@ -6,6 +6,8 @@ import { NavLinks, type NavItem } from "./nav-links";
 import { NotificationBell } from "./notification-bell";
 import { getT } from "@/lib/i18n/server";
 import { LangSwitch } from "./lang-switch";
+import { db } from "@/lib/db";
+import { userPhotoUrl } from "@/lib/photos";
 
 const HOME = { SUPERADMIN: "/superadmin", SCHOOL: "/school", TEACHER: "/teacher", STUDENT: "/student" } as const;
 
@@ -18,6 +20,7 @@ const ROLE_LABEL: Record<CurrentUser["role"], string> = {
 
 export async function AppShell({ user, nav, children }: { user: CurrentUser; nav: NavItem[]; children: ReactNode }) {
   const t = await getT();
+  const photo = await db.userPhoto.findUnique({ where: { userId: user.id }, select: { updatedAt: true } });
   return (
     <div className="flex min-h-screen flex-col">
       <header className="bg-hd text-white">
@@ -30,9 +33,15 @@ export async function AppShell({ user, nav, children }: { user: CurrentUser; nav
           <div className="ml-auto flex items-center gap-3 text-sm">
             {user.role !== "SUPERADMIN" && <LangSwitch dark />}
             <NotificationBell userId={user.id} />
-            <Link href="/account" title={t("My account: profile and password")} className="rounded-lg px-2 py-1 text-right leading-tight hover:bg-white/10">
-              <span className="block font-semibold">{user.name}</span>
-              <span className="block text-white/70">{t(ROLE_LABEL[user.role])}{user.schoolName && user.role !== "SCHOOL" && ` · ${user.schoolName}`}</span>
+            <Link href="/account" title={t("My account: profile and password")} className="flex items-center gap-2 rounded-lg px-2 py-1 text-right leading-tight hover:bg-white/10">
+              <span>
+                <span className="block font-semibold">{user.name}</span>
+                <span className="block text-white/70">{t(ROLE_LABEL[user.role])}{user.schoolName && user.role !== "SCHOOL" && ` · ${user.schoolName}`}</span>
+              </span>
+              <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-white/20 font-bold">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {photo ? <img src={userPhotoUrl(user.id, photo.updatedAt)} alt="" className="h-full w-full object-cover" /> : user.name.trim().charAt(0).toUpperCase()}
+              </span>
             </Link>
             <form action={logout}>
               <button className="rounded-lg border border-white/30 px-3 py-1.5 font-semibold hover:bg-white/10">{t("Log out")}</button>
