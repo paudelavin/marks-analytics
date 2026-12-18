@@ -5,6 +5,7 @@ import { formatDate } from "@/lib/licences";
 import { readRange, rangeWhere } from "@/lib/date-range";
 import { DateRangeFields } from "@/components/date-range-fields";
 import { agg, BAND_SOFT, BAND_TEXT, pct } from "@/lib/report-math";
+import { getT } from "@/lib/i18n/server";
 
 const STATUS = {
   DRAFT: { label: "Setting up", cls: "bg-b0/15 text-b0" },
@@ -40,6 +41,7 @@ export async function ExamsTable({ scope, sp, hrefFor, showAccount, keep = {} }:
   showAccount?: boolean;
   keep?: Record<string, string>;
 }) {
+  const t = await getT();
   const f = { q: str(sp.q).trim(), type: str(sp.type), org: str(sp.org), grade: str(sp.grade), subject: str(sp.subject), section: str(sp.section), teacher: str(sp.teacher), pub: str(sp.pub), sort: str(sp.sort) || "new" };
   const range = readRange(sp);
   const all = await db.exam.findMany({
@@ -76,9 +78,9 @@ export async function ExamsTable({ scope, sp, hrefFor, showAccount, keep = {} }:
       : f.sort === "date" ? (+(b.examDate ?? 0) - +(a.examDate ?? 0)) || +b.createdAt - +a.createdAt
       : +b.createdAt - +a.createdAt);
 
-  const select = (name: string, label: string, options: [string, string][], all = "All") => (
+  const select = (name: string, label: string, options: [string, string][], all = t("All")) => (
     <div className="min-w-40 flex-1">
-      <label className="label" htmlFor={`f-${name}`}>{label}</label>
+      <label className="label" htmlFor={`f-${name}`}>{t(label)}</label>
       <select id={`f-${name}`} name={name} defaultValue={f[name as keyof typeof f]} className="input">
         {all && <option value="">{all}</option>}
         {options.map(([id, n]) => <option key={id} value={id}>{n}</option>)}
@@ -90,15 +92,15 @@ export async function ExamsTable({ scope, sp, hrefFor, showAccount, keep = {} }:
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[["Exams", all.length], ["Created in the last 7 days", all.filter((e) => +e.createdAt > Date.now() - 7 * 864e5).length], ["Marks complete", all.filter((e) => e.status === "COMPLETE").length], ["Reports published", all.reduce((n, e) => n + e._count.publications, 0)]].map(([l, v], i) => (
+        {[[t("Exams"), all.length], [t("Created in the last 7 days"), all.filter((e) => +e.createdAt > Date.now() - 7 * 864e5).length], [t("Marks complete"), all.filter((e) => e.status === "COMPLETE").length], [t("Reports published"), all.reduce((n, e) => n + e._count.publications, 0)]].map(([l, v], i) => (
           <div key={l as string} className={`rounded-xl p-3 text-center ${i === 0 ? "bg-pri text-white" : "card"}`}><small className={`block ${i === 0 ? "text-white/80" : "text-mut"}`}>{l}</small><b className="text-2xl">{v}</b></div>
         ))}
       </div>
       <form className="card flex flex-wrap items-end gap-3 p-4">
         {Object.entries(keep).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
         <div className="min-w-52 flex-[2]">
-          <label className="label" htmlFor="f-q">Search</label>
-          <input id="f-q" name="q" defaultValue={f.q} className="input" placeholder={showAccount ? "Exam, account or teacher" : "Exam or teacher"} />
+          <label className="label" htmlFor="f-q">{t("Search")}</label>
+          <input id="f-q" name="q" defaultValue={f.q} className="input" placeholder={showAccount ? "Exam, account or teacher" : t("Exam or teacher")} />
         </div>
         {showAccount && select("type", "Account type", [["SCHOOL", "Schools"], ["INDEPENDENT", "Independent teachers"]])}
         {showAccount && select("org", "Account", orgs)}
@@ -107,15 +109,15 @@ export async function ExamsTable({ scope, sp, hrefFor, showAccount, keep = {} }:
         {select("subject", "Subject", subjects)}
         {select("section", "Section", sections)}
         <DateRangeFields from={range.from} to={range.to} label="Created" />
-        {select("pub", "Reports", PUB_OPTIONS)}
-        {select("sort", "Sort", [["new", "Newest created"], ["old", "Oldest created"], ["date", "Exam date"]], "")}
-        <button className="btn-primary">Apply</button>
-        {active && <Link href={`?${new URLSearchParams(keep)}`} className="btn-ghost">Clear</Link>}
+        {select("pub", "Reports", PUB_OPTIONS.map(([v, l]) => [v, t(l)]))}
+        {select("sort", "Sort", [["new", t("Newest created")], ["old", t("Oldest created")], ["date", t("Exam date")]], "")}
+        <button className="btn-primary">{t("Apply")}</button>
+        {active && <Link href={`?${new URLSearchParams(keep)}`} className="btn-ghost">{t("Clear")}</Link>}
       </form>
       <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[820px] text-sm">
           <thead className="bg-card text-left text-mut">
-            <tr><th className="p-3">Exam</th>{showAccount && <th className="p-3">Account</th>}<th className="p-3">Teacher</th><th className="p-3">Grade · Subject · Section</th><th className="p-3">Status</th><th className="p-3 text-right">Average</th><th className="p-3 text-right">Published</th></tr>
+            <tr><th className="p-3">{t("Exam")}</th>{showAccount && <th className="p-3">Account</th>}<th className="p-3">{t("Teacher")}</th><th className="p-3">{t("Grade · Subject · Section")}</th><th className="p-3">{t("Status")}</th><th className="p-3 text-right">{t("Average")}</th><th className="p-3 text-right">{t("Published")}</th></tr>
           </thead>
           <tbody>
             {list.map((e) => {
@@ -127,17 +129,17 @@ export async function ExamsTable({ scope, sp, hrefFor, showAccount, keep = {} }:
               const s = STATUS[e.status];
               return (
                 <tr key={e.id} className="border-t border-line">
-                  <td className="p-3"><Link href={hrefFor(e.id)} className="font-semibold text-pri hover:underline">{e.title}</Link><small className="block text-mut">Created {formatDate(e.createdAt)}{e.examDate && ` · exam ${formatDate(e.examDate)}`}</small></td>
+                  <td className="p-3"><Link href={hrefFor(e.id)} className="font-semibold text-pri hover:underline">{e.title}</Link><small className="block text-mut">{t("Created")} {formatDate(e.createdAt)}{e.examDate && ` · ${t("exam")} ${formatDate(e.examDate)}`}</small></td>
                   {showAccount && <td className="p-3">{e.organisation.name}<small className="block text-mut">{e.organisation.type === "SCHOOL" ? "School" : "Independent teacher"}</small></td>}
                   <td className="p-3">{e.createdBy.name}</td>
                   <td className="p-3">{e.grade.name} · {e.subject.name} · {e.sections.map((x) => x.section.name).join(", ")}</td>
-                  <td className="p-3"><span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${s.cls}`}>{s.label}</span></td>
+                  <td className="p-3"><span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${s.cls}`}>{t(s.label)}</span></td>
                   <td className="p-3 text-right">{a ? <span className={`rounded-full px-2 py-0.5 font-bold ${BAND_SOFT[a.band.k]} ${BAND_TEXT[a.band.k]}`}>{pct(a.p)} · {a.band.g}</span> : <span className="text-mut">—</span>}</td>
                   <td className="p-3 text-right">{e._count.publications} / {e._count.students}</td>
                 </tr>
               );
             })}
-            {!list.length && <tr><td colSpan={7} className="p-6 text-center text-mut">{all.length || active ? "No exams match these filters." : "No exams yet."}</td></tr>}
+            {!list.length && <tr><td colSpan={7} className="p-6 text-center text-mut">{all.length || active ? t("No exams match these filters.") : t("No exams yet.")}</td></tr>}
           </tbody>
         </table>
       </div>

@@ -84,9 +84,9 @@ export function parseCell(raw: string, fullMarks: number): Cell {
   if (v === "N/A" || v === "NA" || v === "N.A.") return { kind: "NA" };
   if (v === "*") return { kind: "ABSENT" };
   const n = Number(v);
-  if (!Number.isFinite(n)) return { kind: "ERROR", error: `"${raw.trim()}" isn't a mark. Use a number, N/A or *.` };
+  if (!Number.isFinite(n)) return { kind: "ERROR", error: "That isn't a mark. Use a number, N/A or *." };
   if (n < 0) return { kind: "ERROR", error: "A mark can't be negative." };
-  if (n > fullMarks) return { kind: "ERROR", error: `${fmt(n)} is more than the full mark of ${fmt(fullMarks)}.` };
+  if (n > fullMarks) return { kind: "ERROR", error: "The mark is more than the full mark." };
   if (Math.round(n * 2) !== n * 2) return { kind: "ERROR", error: "Use whole or half marks, like 2 or 2.5." };
   return { kind: "SCORE", value: n };
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 
 type Option = { id: string; name: string };
 
@@ -22,6 +23,7 @@ export function SearchSelect({
   emptyText?: string;
   disabled?: boolean;
 }) {
+  const tr = useT();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [hi, setHi] = useState(0);
@@ -51,7 +53,7 @@ export function SearchSelect({
   const label = picked.length === 0
     ? placeholder
     : multiple
-      ? `${picked.length} ${picked.length === 1 ? (noun?.[0] ?? "item") : (noun?.[1] ?? "items")} selected`
+      ? `${picked.length} ${picked.length === 1 ? (noun?.[0] ?? tr("item")) : (noun?.[1] ?? tr("items"))} ${tr("selected")}`
       : picked[0].name;
 
   return (
@@ -61,7 +63,7 @@ export function SearchSelect({
           {picked.map((o) => (
             <span key={o.id} className="inline-flex items-center gap-1 rounded-full bg-pri/10 py-1 pl-3 pr-1 text-sm font-semibold text-pri">
               {o.name}
-              <button type="button" disabled={disabled} aria-label={`Remove ${o.name}`} onClick={() => onChange(value.filter((v) => v !== o.id))}
+              <button type="button" disabled={disabled} aria-label={`${tr("Remove")} ${o.name}`} onClick={() => onChange(value.filter((v) => v !== o.id))}
                 className="grid h-5 w-5 place-items-center rounded-full hover:bg-pri/20">×</button>
             </span>
           ))}
@@ -85,8 +87,8 @@ export function SearchSelect({
             <input
               autoFocus
               className="input"
-              placeholder="Search…"
-              aria-label="Search"
+              placeholder={tr("Search…")}
+              aria-label={tr("Search")}
               value={q}
               onChange={(e) => { setQ(e.target.value); setHi(0); }}
               onKeyDown={(e) => {
@@ -111,12 +113,12 @@ export function SearchSelect({
                 </li>
               );
             })}
-            {shown.length === 0 && <li className="px-3 py-2 text-sm text-mut">{options.length ? "Nothing matches." : (emptyText ?? "Nothing to choose yet.")}</li>}
+            {shown.length === 0 && <li className="px-3 py-2 text-sm text-mut">{options.length ? tr("Nothing matches.") : (emptyText ?? tr("Nothing to choose yet."))}</li>}
           </ul>
           {multiple && (
             <div className="flex items-center justify-between border-t border-line px-3 py-2 text-xs text-mut">
-              <span>{picked.length} selected</span>
-              <button type="button" className="font-semibold text-pri" onClick={() => setOpen(false)}>Done</button>
+              <span>{picked.length} {tr("selected")}</span>
+              <button type="button" className="font-semibold text-pri" onClick={() => setOpen(false)}>{tr("Done")}</button>
             </div>
           )}
         </div>

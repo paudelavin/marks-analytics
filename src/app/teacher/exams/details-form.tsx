@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import type { TeachingScope } from "@/lib/exams";
 import { MAX_PAPER_BYTES } from "@/lib/exam-format";
 import { saveDetails } from "./actions";
+import { useT } from "@/lib/i18n/client";
 
 const LICENCE_ENDED =
   "Your licence for this grade has expired or been cancelled. Please contact your admin for renewal or activation.";
@@ -21,6 +22,7 @@ type Initial = {
 };
 
 export function DetailsForm({ scope, initial }: { scope: TeachingScope; initial?: Initial }) {
+  const t = useT();
   const firstActive = scope.find((g) => g.active) ?? scope[0];
   const [gradeId, setGradeId] = useState(initial?.gradeId ?? firstActive?.id ?? "");
   const grade = scope.find((g) => g.id === gradeId);
@@ -38,8 +40,8 @@ export function DetailsForm({ scope, initial }: { scope: TeachingScope; initial?
   if (!scope.length) {
     return (
       <div className="card p-6 text-sm">
-        <p className="font-semibold">You have no classes to set an exam for yet.</p>
-        <p className="mt-1 text-mut">A licensed grade with at least one section and a subject you teach is needed. School teachers get these from their school&apos;s Teachers page; independent teachers create sections under Classes &amp; students.</p>
+        <p className="font-semibold">{t("You have no classes to set an exam for yet.")}</p>
+        <p className="mt-1 text-mut">{t("A licensed grade with at least one section and a subject you teach is needed. School teachers get these from their school's Teachers page; independent teachers create sections under Classes & students.")}</p>
       </div>
     );
   }
@@ -55,22 +57,22 @@ export function DetailsForm({ scope, initial }: { scope: TeachingScope; initial?
         const f = new FormData(e.currentTarget);
         const file = f.get("paper");
         if (file instanceof File && file.size > MAX_PAPER_BYTES) {
-          setError("The paper is larger than 4 MB. Please upload a smaller file or a compressed PDF.");
+          setError(t("The paper is larger than 4 MB. Please upload a smaller file or a compressed PDF."));
           return;
         }
         start(async () => {
           const r = await saveDetails(initial?.examId ?? null, f);
-          if (r && !r.ok) setError(r.error);
+          if (r && !r.ok) setError(t(r.error));
         });
       }}
     >
       {grade && !grade.active && (
-        <p role="alert" className="rounded-lg border border-b2/40 bg-b2/10 px-4 py-3 text-sm font-medium">{LICENCE_ENDED}</p>
+        <p role="alert" className="rounded-lg border border-b2/40 bg-b2/10 px-4 py-3 text-sm font-medium">{t(LICENCE_ENDED)}</p>
       )}
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <div className="card grid gap-4 p-5 sm:grid-cols-2">
           <div>
-            <label className="label" htmlFor="gradeId">Grade *</label>
+            <label className="label" htmlFor="gradeId">{t("Grade")} *</label>
             <select
               id="gradeId" name="gradeId" className="input" value={gradeId}
               onChange={(e) => {
@@ -81,66 +83,66 @@ export function DetailsForm({ scope, initial }: { scope: TeachingScope; initial?
                 setPicked([]);
               }}
             >
-              {scope.map((g) => <option key={g.id} value={g.id}>{g.name}{g.active ? "" : " (licence ended)"}</option>)}
+              {scope.map((g) => <option key={g.id} value={g.id}>{g.name}{g.active ? "" : ` (${t("licence ended")})`}</option>)}
             </select>
           </div>
           <div>
-            <label className="label" htmlFor="subjectId">Subject *</label>
+            <label className="label" htmlFor="subjectId">{t("Subject")} *</label>
             <select id="subjectId" name="subjectId" className="input" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
               {grade?.subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </div>
           <fieldset className="sm:col-span-2">
-            <legend className="label">Sections * <span className="font-normal text-mut">only the sections you teach</span></legend>
+            <legend className="label">{t("Sections")} * <span className="font-normal text-mut">{t("only the sections you teach")}</span></legend>
             <div className="flex flex-wrap gap-2">
               {grade?.sections.map((s) => (
                 <label key={s.id} className={`flex min-w-36 flex-1 cursor-pointer flex-col rounded-lg border px-3 py-2 ${sectionIds.includes(s.id) ? "border-pri bg-pri/5" : "border-line bg-bg"}`}>
                   <span className="flex items-center gap-2 font-semibold">
                     <input type="checkbox" name="sectionIds" value={s.id} checked={sectionIds.includes(s.id)} onChange={() => setSectionIds(toggle(sectionIds, s.id))} />
-                    Section {s.name}
+                    {t("Section")} {s.name}
                   </span>
-                  <small className="text-mut">{s.students.length} student{s.students.length === 1 ? "" : "s"}</small>
+                  <small className="text-mut">{t("{n} students", { n: s.students.length })}</small>
                 </label>
               ))}
             </div>
           </fieldset>
           <fieldset className="sm:col-span-2">
-            <legend className="label">Assign to *</legend>
+            <legend className="label">{t("Assign to")} *</legend>
             <div className="flex flex-wrap gap-2">
               {(["section", "students"] as const).map((m) => (
                 <label key={m} className={`flex min-w-36 flex-1 cursor-pointer flex-col rounded-lg border px-3 py-2 ${mode === m ? "border-pri bg-pri/5" : "border-line bg-bg"}`}>
                   <span className="flex items-center gap-2 font-semibold">
                     <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => setMode(m)} />
-                    {m === "section" ? `Whole section${sectionIds.length > 1 ? "s" : ""}` : "Chosen students"}
+                    {m === "section" ? t(sectionIds.length > 1 ? "Whole sections" : "Whole section") : t("Chosen students")}
                   </span>
-                  <small className="text-mut">{m === "section" ? "Every student" : "Pick names"}</small>
+                  <small className="text-mut">{m === "section" ? t("Every student") : t("Pick names")}</small>
                 </label>
               ))}
             </div>
             {mode === "students" && chosen.map((s) => (
               <div key={s.id} className="mt-3">
-                <p className="text-sm font-semibold">Section {s.name}</p>
+                <p className="text-sm font-semibold">{t("Section")} {s.name}</p>
                 <div className="mt-1 grid max-h-56 gap-1 overflow-y-auto rounded-lg border border-line bg-bg p-2 sm:grid-cols-2">
                   {s.students.map((st) => (
                     <label key={st.id} className="flex items-center gap-2 text-sm">
                       <input type="checkbox" name="studentIds" value={st.id} checked={picked.includes(st.id)} onChange={() => setPicked(toggle(picked, st.id))} />
-                      {st.name} <small className="text-mut">Roll {st.rollNo}</small>
+                      {st.name} <small className="text-mut">{t("Roll")} {st.rollNo}</small>
                     </label>
                   ))}
-                  {!s.students.length && <p className="text-sm text-mut">No students in this section yet.</p>}
+                  {!s.students.length && <p className="text-sm text-mut">{t("No students in this section yet.")}</p>}
                 </div>
               </div>
             ))}
             <p className="mt-2 text-sm text-mut">
-              Assigned to <b className="text-ink">{count}</b> student{count === 1 ? "" : "s"} in {chosen.length ? chosen.map((s) => `Section ${s.name}`).join(" and ") : "no section yet"}.
+              {t("Assigned to")} <b className="text-ink">{count}</b> {t("students")}: {chosen.length ? chosen.map((s) => `${t("Section")} ${s.name}`).join(", ") : t("no section yet")}.
             </p>
           </fieldset>
           <div className="sm:col-span-2">
-            <label className="label" htmlFor="title">Exam name *</label>
-            <input id="title" name="title" className="input" required maxLength={120} defaultValue={initial?.title} placeholder="e.g. First terminal examination" />
+            <label className="label" htmlFor="title">{t("Exam name")} *</label>
+            <input id="title" name="title" className="input" required maxLength={120} defaultValue={initial?.title} placeholder={t("e.g. First terminal examination")} />
           </div>
           <div>
-            <label className="label" htmlFor="examDate">Exam date</label>
+            <label className="label" htmlFor="examDate">{t("Exam date")}</label>
             <input id="examDate" name="examDate" type="date" className="input" defaultValue={initial?.examDate} />
           </div>
         </div>
@@ -148,17 +150,17 @@ export function DetailsForm({ scope, initial }: { scope: TeachingScope; initial?
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="text-pri" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3" /></svg>
           <input id="paper" name="paper" type="file" accept=".pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)} />
           {fileName ? (
-            <span><b>{fileName}</b><br /><small className="text-mut">Click to choose another file</small></span>
+            <span><b>{fileName}</b><br /><small className="text-mut">{t("Click to choose another file")}</small></span>
           ) : initial?.paperName ? (
-            <span><b>{initial.paperName}</b><br /><small className="text-mut">Uploaded · click to replace</small></span>
+            <span><b>{initial.paperName}</b><br /><small className="text-mut">{t("Uploaded · click to replace")}</small></span>
           ) : (
-            <span><b>Question paper *</b><br /><small className="text-mut">Click to choose a PDF or photo (JPG, PNG), up to 4 MB. Students see it in their profile, view only.</small></span>
+            <span><b>{t("Question paper")} *</b><br /><small className="text-mut">{t("Click to choose a PDF or photo (JPG, PNG), up to 4 MB. Students see it in their profile, view only.")}</small></span>
           )}
         </label>
       </div>
-      {error && <p role="alert" className="rounded-lg bg-acc/10 px-3 py-2 text-sm text-acc">{error}</p>}
+      {error && <p role="alert" className="rounded-lg bg-acc/10 px-3 py-2 text-sm text-acc">{t(error)}</p>}
       <div className="flex justify-end">
-        <button className="btn-primary" disabled={pending || (grade && !grade.active)}>{pending ? "Saving…" : "Save and continue to numbering"}</button>
+        <button className="btn-primary" disabled={pending || (grade && !grade.active)}>{pending ? t("Saving…") : t("Save and continue to numbering")}</button>
       </div>
     </form>
   );

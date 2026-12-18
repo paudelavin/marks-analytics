@@ -6,10 +6,12 @@ import { readRange, inRange } from "@/lib/date-range";
 import { DateRangeFields } from "@/components/date-range-fields";
 import { PUB_OPTIONS, pubMatch } from "@/components/exams-table";
 import { agg, BAND_SOFT, BAND_TEXT, pct } from "@/lib/report-math";
+import { getT } from "@/lib/i18n/server";
 
 export default async function Page({ searchParams }: PageProps<"/teacher/reports">) {
   const user = await requireRole("TEACHER");
   const sp = await searchParams;
+  const t = await getT();
   const range = readRange(sp);
   const f = { g: String(sp.g ?? ""), sec: String(sp.sec ?? ""), sub: String(sp.sub ?? ""), pub: String(sp.pub ?? "") };
   const exams = await db.exam.findMany({
@@ -34,28 +36,28 @@ export default async function Page({ searchParams }: PageProps<"/teacher/reports
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold">Reports <span className="text-base font-normal text-mut">प्रतिवेदन</span></h1>
-        <p className="text-sm text-mut">Every exam with marks. Open one to see each student, each section, or the whole class, and to publish reports to students.</p>
+        <h1 className="text-2xl font-bold">{t("Reports")}</h1>
+        <p className="text-sm text-mut">{t("Every exam with marks. Open one to see each student, each section, or the whole class, and to publish reports to students.")}</p>
       </div>
       <form className="card flex flex-wrap items-end gap-3 p-4">
         {[["g", "Grade", grades], ["sec", "Section", sections], ["sub", "Subject", subjects], ["pub", "Reports", PUB_OPTIONS]].map(([k, l, opts]) => (
           <div key={k as string} className="min-w-44 flex-1">
-            <label className="label" htmlFor={`f-${k}`}>{l as string}</label>
+            <label className="label" htmlFor={`f-${k}`}>{t(l as string)}</label>
             <select id={`f-${k}`} name={k as string} defaultValue={f[k as keyof typeof f]} className="input">
-              <option value="">All</option>
-              {(opts as [string, string][]).map(([id, n]) => <option key={id} value={id}>{n}</option>)}
+              <option value="">{t("All")}</option>
+              {(opts as [string, string][]).map(([id, n]) => <option key={id} value={id}>{k === "pub" ? t(n) : n}</option>)}
             </select>
           </div>
         ))}
         <DateRangeFields from={range.from} to={range.to} label="Exam date" />
-        <button className="btn-primary">Apply</button>
-        {(f.g || f.sec || f.sub || f.pub || range.from || range.to) && <Link href="/teacher/reports" className="btn-ghost">Clear</Link>}
+        <button className="btn-primary">{t("Apply")}</button>
+        {(f.g || f.sec || f.sub || f.pub || range.from || range.to) && <Link href="/teacher/reports" className="btn-ghost">{t("Clear")}</Link>}
       </form>
       {list.length === 0 ? (
         <div className="card p-8 text-center">
-          <p className="font-semibold">{exams.length ? "No exams match these filters" : "No reports yet"}</p>
-          <p className="mt-1 text-sm text-mut">{exams.length ? "Try clearing a filter." : "Reports appear here once you enter marks for an exam."}</p>
-          {!exams.length && <Link href="/teacher/exams/new" className="btn-primary mt-4">+ Create exam</Link>}
+          <p className="font-semibold">{exams.length ? t("No exams match these filters") : t("No reports yet")}</p>
+          <p className="mt-1 text-sm text-mut">{exams.length ? t("Try clearing a filter.") : t("Reports appear here once you enter marks for an exam.")}</p>
+          {!exams.length && <Link href="/teacher/exams/new" className="btn-primary mt-4">{t("+ Create exam")}</Link>}
         </div>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -70,11 +72,11 @@ export default async function Page({ searchParams }: PageProps<"/teacher/reports
                 <Link href={`/teacher/reports/${e.id}`} className="flex flex-1 flex-col gap-1.5 p-4">
                   <span className="flex items-center justify-between gap-2 text-xs">
                     <span className="rounded-full bg-pri/10 px-2 py-0.5 font-semibold text-pri">{e.subject.name}</span>
-                    {a && <span className={`rounded-full px-2 py-0.5 font-bold ${BAND_SOFT[a.band.k]} ${BAND_TEXT[a.band.k]}`}>{pct(a.p)} avg · {a.band.g}</span>}
+                    {a && <span className={`rounded-full px-2 py-0.5 font-bold ${BAND_SOFT[a.band.k]} ${BAND_TEXT[a.band.k]}`}>{pct(a.p)} {t("avg")} · {a.band.g}</span>}
                   </span>
                   <b>{e.title}</b>
-                  <small className="text-mut">{e.grade.name} · Section {e.sections.map((s) => s.section.name).join(", ")}{e.examDate && ` · ${formatDate(e.examDate)}`}</small>
-                  <small className="mt-auto text-mut">{e._count.publications} of {e._count.students} reports published{absent.size > 0 && ` · ${absent.size} absent`}{e.status === "MARKING" && " · marks incomplete"}</small>
+                  <small className="text-mut">{e.grade.name} · {t("Section")} {e.sections.map((s) => s.section.name).join(", ")}{e.examDate && ` · ${formatDate(e.examDate)}`}</small>
+                  <small className="mt-auto text-mut">{t("{a} of {b} reports published", { a: e._count.publications, b: e._count.students })}{absent.size > 0 && ` · ${t("{n} absent", { n: absent.size })}`}{e.status === "MARKING" && ` · ${t("marks incomplete")}`}</small>
                 </Link>
               </li>
             );

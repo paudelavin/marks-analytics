@@ -5,12 +5,14 @@ import { BLOOM, fmt } from "@/lib/exam-format";
 import { PaperDropdown } from "@/components/paper-view";
 import { ExamHeader } from "../exam-header";
 import { ConfirmButton } from "./confirm-button";
+import { getT } from "@/lib/i18n/server";
 
-const Missing = () => <span className="font-semibold text-acc">Missing</span>;
+const Missing = async () => <span className="font-semibold text-acc">{(await getT())("Missing")}</span>;
 
 export default async function Page({ params }: PageProps<"/teacher/exams/[examId]/preview">) {
   const { examId } = await params;
   const { exam, active } = await requireOwnExam(examId);
+  const t = await getT();
   const rows = await db.question.findMany({
     where: { examId },
     include: { chapter: true, subchapter: true, questionType: true, demands: { include: { demand: true } } },
@@ -20,14 +22,14 @@ export default async function Page({ params }: PageProps<"/teacher/exams/[examId
   const ready = questionsComplete(exam);
   // Only the tags this subject uses (the superadmin switches them per subject).
   const { usesChapters: ch, usesDemands: dm, usesTypes: ty } = exam.subject;
-  const heads = ["Q.No", "Full mark", ...(ch ? ["Chapter", "Subchapter"] : []), ...(dm ? ["Demands"] : []), ...(ty ? ["Type"] : []), "Bloom level", ""];
+  const heads = ["Q.No", "Full mark", ...(ch ? ["Chapter", "Subchapter"] : []), ...(dm ? ["Demands"] : []), ...(ty ? ["Type"] : []), "Bloom level", ""].map((h) => (h ? t(h) : h));
 
   return (
     <div className="space-y-5">
       <ExamHeader exam={exam} active={active} step="preview" />
       <div>
-        <h2 className="text-xl font-bold">Check the question map <span className="text-base font-normal text-mut">पूर्वावलोकन</span></h2>
-        <p className="text-sm text-mut">This is what will be saved and used for every report. Use Edit to fix a row.</p>
+        <h2 className="text-xl font-bold">{t("Check the question map")}</h2>
+        <p className="text-sm text-mut">{t("This is what will be saved and used for every report. Use Edit to fix a row.")}</p>
       </div>
       <PaperDropdown examId={examId} mime={exam.paperMimeType} name={exam.paperFileName} />
       <div className="overflow-x-auto rounded-xl border border-line">
@@ -46,22 +48,22 @@ export default async function Page({ params }: PageProps<"/teacher/exams/[examId
                   {ch && <td className="px-3 py-2">{q.subchapter?.name}</td>}
                   {dm && <td className="px-3 py-2">{q.demands.length ? q.demands.map((d) => d.demand.name).join(", ") : <Missing />}</td>}
                   {ty && <td className="px-3 py-2">{q.questionType?.name ?? <Missing />}</td>}
-                  <td className="px-3 py-2">{b ? <>{b.en} <small className="text-mut">{b.np}</small></> : <Missing />}</td>
-                  <td className="px-3 py-2"><Link href={`/teacher/exams/${examId}/questions?q=${i}`} className="font-semibold text-pri">Edit</Link></td>
+                  <td className="px-3 py-2">{b ? <>{t(b.en)} {t(b.en) === b.en && <small className="text-mut">{b.np}</small>}</> : <Missing />}</td>
+                  <td className="px-3 py-2"><Link href={`/teacher/exams/${examId}/questions?q=${i}`} className="font-semibold text-pri">{t("Edit")}</Link></td>
                 </tr>
               );
             })}
-            <tr className="border-t-2 border-line bg-card font-bold"><td className="px-3 py-2">Total</td><td className="px-3 py-2">{fmt(total)}</td><td colSpan={heads.length - 2} /></tr>
+            <tr className="border-t-2 border-line bg-card font-bold"><td className="px-3 py-2">{t("Total")}</td><td className="px-3 py-2">{fmt(total)}</td><td colSpan={heads.length - 2} /></tr>
           </tbody>
         </table>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-mut">
           {ready
-            ? exam.status === "DRAFT" ? "Everything is set. Confirming shows the exam and its paper to the students, then opens marks entry." : "The exam is confirmed. Students can see it with the paper."
-            : "Some details are missing. Fill them in before you can enter marks."}
+            ? exam.status === "DRAFT" ? t("Everything is set. Confirming shows the exam and its paper to the students, then opens marks entry.") : t("The exam is confirmed. Students can see it with the paper.")
+            : t("Some details are missing. Fill them in before you can enter marks.")}
         </p>
-        <ConfirmButton examId={examId} disabled={!ready || !active} label={exam.status === "DRAFT" ? "Confirm and enter marks" : "Go to marks entry"} />
+        <ConfirmButton examId={examId} disabled={!ready || !active} label={exam.status === "DRAFT" ? t("Confirm and enter marks") : t("Go to marks entry")} />
       </div>
     </div>
   );

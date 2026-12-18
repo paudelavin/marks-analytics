@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
 import { formatDate } from "@/lib/licences";
 import { ExamRowMenu } from "./exam-row-menu";
+import { getT } from "@/lib/i18n/server";
 
 const STATUS = {
   DRAFT: { label: "Setting up", cls: "bg-b0/15 text-b0" },
@@ -12,6 +13,7 @@ const STATUS = {
 
 export default async function Page() {
   const user = await requireRole("TEACHER");
+  const t = await getT();
   const exams = await db.exam.findMany({
     where: { createdById: user.id },
     include: {
@@ -27,15 +29,15 @@ export default async function Page() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Create exam <span className="text-base font-normal text-mut">परीक्षा</span></h1>
-          <p className="text-sm text-mut">Upload a question paper, map each question, then enter marks. Unfinished exams stay here until you complete them.</p>
+          <h1 className="text-2xl font-bold">{t("Create exam")}</h1>
+          <p className="text-sm text-mut">{t("Upload a question paper, map each question, then enter marks. Unfinished exams stay here until you complete them.")}</p>
         </div>
-        <Link href="/teacher/exams/new" className="btn-primary">+ Create exam</Link>
+        <Link href="/teacher/exams/new" className="btn-primary">{t("+ Create exam")}</Link>
       </div>
       {exams.length === 0 ? (
         <div className="card p-8 text-center">
-          <p className="font-semibold">No exams yet</p>
-          <p className="mt-1 text-sm text-mut">Create your first exam to start entering marks.</p>
+          <p className="font-semibold">{t("No exams yet")}</p>
+          <p className="mt-1 text-sm text-mut">{t("Create your first exam to start entering marks.")}</p>
         </div>
       ) : (
         <ul className="space-y-2">
@@ -47,12 +49,12 @@ export default async function Page() {
                 <div className="min-w-0 flex-1">
                   <Link href={`/teacher/exams/${e.id}/${step}`} className="font-semibold hover:underline">{e.title}</Link>
                   <p className="text-sm text-mut">
-                    {e.grade.name} · {e.subject.name} · Section {e.sections.map((x) => x.section.name).join(", ")} · {e._count.students} students · {e._count.questions} questions
+                    {e.grade.name} · {e.subject.name} · {t("Section")} {e.sections.map((x) => x.section.name).join(", ")} · {t("{n} students", { n: e._count.students })} · {t("{n} questions", { n: e._count.questions })}
                     {e.examDate && ` · ${formatDate(e.examDate)}`}
                   </p>
                 </div>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${s.cls}`}>{s.label}</span>
-                <Link href={`/teacher/exams/${e.id}/${step}`} className="btn-ghost px-3 py-1.5">{e.status === "DRAFT" ? "Continue" : "Open"}</Link>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${s.cls}`}>{t(s.label)}</span>
+                <Link href={`/teacher/exams/${e.id}/${step}`} className="btn-ghost px-3 py-1.5">{e.status === "DRAFT" ? t("Continue") : t("Open")}</Link>
                 {e._count.marks === 0 && <ExamRowMenu examId={e.id} title={e.title} />}
               </li>
             );

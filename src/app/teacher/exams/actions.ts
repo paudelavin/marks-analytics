@@ -261,7 +261,7 @@ export async function saveMarks(examId: string, cells: MarkCell[]): Promise<Mark
     if (cell.kind === "ERROR") bad.push(`${c.studentId}:${c.questionId}`);
     parsed.push({ ...c, cell });
   }
-  if (bad.length) return { ok: false, error: `${bad.length} cell${bad.length > 1 ? "s have" : " has"} a mark that isn't allowed. Fix the red cells and save again.`, cells: bad };
+  if (bad.length) return { ok: false, error: "Some cells have a mark that isn't allowed. Fix the red cells and save again.", cells: bad };
 
   // A * anywhere in a row marks the student absent for every question.
   const absent = new Set(parsed.filter((p) => p.cell.kind === "ABSENT").map((p) => p.studentId));
