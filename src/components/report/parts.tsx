@@ -1,19 +1,23 @@
 import { band, BAND_BG, BAND_BORDER, BAND_SOFT, BAND_TEXT, BANDS, pct, type Band } from "@/lib/report-math";
+import { getLang, getT } from "@/lib/i18n/server";
 
 /** A grade pill: "B+ Very good उत्तम", or just "B+" when short. */
-export function BandPill({ b, short }: { b: Band; short?: boolean }) {
+export async function BandPill({ b, short }: { b: Band; short?: boolean }) {
+  const t = await getT();
+  const en = t(b.en);
   return (
     <span className={`inline-flex items-baseline gap-1.5 whitespace-nowrap rounded-full px-3 py-0.5 text-sm font-bold ${BAND_SOFT[b.k]} ${BAND_TEXT[b.k]}`}>
-      {b.g}{!short && <span className="font-semibold">{b.en}</span>}{!short && <small className="font-medium">{b.np}</small>}
+      {b.g}{!short && <span className="font-semibold">{en}</span>}{!short && en !== b.np && <small className="font-medium">{b.np}</small>}
     </span>
   );
 }
 
 /** The GPA of a score's letter grade, e.g. "GPA 3.2". */
-export function GradeBadge({ p }: { p: number }) {
+export async function GradeBadge({ p }: { p: number }) {
+  const t = await getT();
   const g = band(p);
   return (
-    <span title="CDC grade point" className="inline-flex items-baseline whitespace-nowrap rounded-full border border-line bg-white px-3 py-0.5 text-sm font-bold">
+    <span title={t("CDC grade point")} className="inline-flex items-baseline whitespace-nowrap rounded-full border border-line bg-white px-3 py-0.5 text-sm font-bold">
       GPA {g.gpa == null ? "–" : g.gpa.toFixed(1)}
     </span>
   );
@@ -34,13 +38,14 @@ export function BarRow({ label, sub, p, b }: { label: React.ReactNode; sub?: Rea
 }
 
 /** Smaller, indented rows under a chapter: one per subchapter. */
-export function SubRows({ rows }: { rows: { k: string; n: number; p: number; b: Band }[] }) {
+export async function SubRows({ rows }: { rows: { k: string; n: number; p: number; b: Band }[] }) {
   if (!rows.length) return null;
+  const t = await getT();
   return (
     <div className="border-b border-line pb-2 pl-5">
       {rows.map((r) => (
         <div key={r.k} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 py-1 text-sm sm:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_3.6em_3em]">
-          <span className="leading-tight">↳ {r.k} <small className="text-mut">· {r.n} Q</small></span>
+          <span className="leading-tight">↳ {r.k} <small className="text-mut">· {r.n} {t("Q")}</small></span>
           <div className="hidden h-1.5 rounded-full bg-line sm:block"><div className={`h-1.5 rounded-full ${BAND_BG[r.b.k]}`} style={{ width: `${Math.max(r.p, 1.5)}%` }} /></div>
           <b className={`text-right ${BAND_TEXT[r.b.k]}`}>{pct(r.p)}</b>
           <b className={`text-xs ${BAND_TEXT[r.b.k]}`}>{r.b.g}</b>
@@ -51,39 +56,43 @@ export function SubRows({ rows }: { rows: { k: string; n: number; p: number; b: 
 }
 
 /** How many students fall into each band, as a stacked strip. */
-export function BandStrip({ bands }: { bands: Band[] }) {
+export async function BandStrip({ bands }: { bands: Band[] }) {
+  const t = await getT();
   const counts: Record<string, number> = {};
   for (const b of bands) counts[b.g] = (counts[b.g] ?? 0) + 1;
   return (
     <div className="flex h-7 gap-0.5 overflow-hidden rounded-md">
       {BANDS.map((b) =>
         counts[b.g] ? (
-          <i key={b.g} title={`${b.g} ${b.en}: ${counts[b.g]}`} className={`grid min-w-9 place-items-center text-xs font-bold not-italic text-white ${BAND_BG[b.k]}`} style={{ flex: counts[b.g] }}>{b.g} · {counts[b.g]}</i>
+          <i key={b.g} title={`${b.g} ${t(b.en)}: ${counts[b.g]}`} className={`grid min-w-9 place-items-center text-xs font-bold not-italic text-white ${BAND_BG[b.k]}`} style={{ flex: counts[b.g] }}>{b.g} · {counts[b.g]}</i>
         ) : null,
       )}
     </div>
   );
 }
 
-export function BandGuide() {
+export async function BandGuide() {
+  const t = await getT();
   return (
     <section data-pdf-block>
-      <h3 className="mb-2 mt-8 text-lg font-bold">CDC letter grades <span className="text-sm font-normal text-mut">अक्षराङ्कन</span></h3>
+      <h3 className="mb-2 mt-8 text-lg font-bold">{t("CDC letter grades")} {t("Q") === "Q" && <span className="text-sm font-normal text-mut">अक्षराङ्कन</span>}</h3>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {BANDS.map((b) => (
           <div key={b.g} className={`grid content-start gap-0.5 rounded-xl border-l-4 bg-card p-3 text-sm ${BAND_BORDER[b.k]}`}>
-            <span className="flex items-baseline justify-between"><b className={`text-lg ${BAND_TEXT[b.k]}`}>{b.g} <small className="font-semibold">{b.en}</small></b><small className="text-mut">GPA {b.gpa == null ? "–" : b.gpa.toFixed(1)}</small></span>
-            <b>{b.range} <small className="font-normal text-mut">{b.np}</small></b>
-            <span className="text-mut">{b.meaning}</span>
+            <span className="flex items-baseline justify-between"><b className={`text-lg ${BAND_TEXT[b.k]}`}>{b.g} <small className="font-semibold">{t(b.en)}</small></b><small className="text-mut">GPA {b.gpa == null ? "–" : b.gpa.toFixed(1)}</small></span>
+            <b>{t(b.range)} {t(b.en) !== b.np && <small className="font-normal text-mut">{b.np}</small>}</b>
+            <span className="text-mut">{t(b.meaning)}</span>
           </div>
         ))}
       </div>
-      <p className="mt-2 text-xs text-mut">Demands and question types: answered well = A+ to B, partially answered = C+ to D, missed = NG.</p>
+      <p className="mt-2 text-xs text-mut">{t("Demands and question types: answered well = A+ to B, partially answered = C+ to D, missed = NG.")}</p>
     </section>
   );
 }
 
-export function H3({ children, np }: { children: React.ReactNode; np?: string }) {
+export async function H3({ children, np }: { children: React.ReactNode; np?: string }) {
+  // In Nepali the heading itself is already Nepali, so the small Nepali tag is dropped.
+  if ((await getLang()) === "ne") np = undefined;
   return <h3 className="mb-2 mt-8 text-lg font-bold">{children} {np && <span className="text-sm font-normal text-mut">{np}</span>}</h3>;
 }
 
@@ -133,11 +142,12 @@ export function LetterHead({ issuer, kind, np, exam, date }: { issuer: string; k
   );
 }
 
-export function PaperFooter({ generated }: { generated: string }) {
+export async function PaperFooter({ generated }: { generated: string }) {
+  const t = await getT();
   return (
     <section data-pdf-block className="mt-6 flex justify-between border-t border-line pt-2 text-[11px] text-mut">
-      <span>Ankada · Marks Insights · CDC Nepal aligned bands</span>
-      <span>Generated {generated}</span>
+      <span>Ankada · Marks Insights · {t("CDC Nepal aligned grades")}</span>
+      <span>{t("Generated {date}", { date: generated })}</span>
     </section>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { loadProgress } from "@/lib/progress";
 import { ProgressView } from "./progress-view";
+import { getT } from "@/lib/i18n/server";
 
 type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
@@ -18,6 +19,7 @@ export async function ProgressPage({ organisationId, teacherId, isSchool, base, 
   base: string;
   sp: SP;
 }) {
+  const t = await getT();
   const byTeacher = teacherId ?? (isSchool ? one(sp.teacher) || undefined : undefined);
   // Every exam in scope decides which filters make sense.
   const exams = await db.exam.findMany({
@@ -48,7 +50,7 @@ export async function ProgressPage({ organisationId, teacherId, isSchool, base, 
   const gradeName = grades.find((g) => g.id === gradeId)?.name ?? "";
   const who = studentId
     ? students.find((s) => s.id === studentId)!.user.name
-    : sectionId ? `${gradeName} · Section ${sections.find((s) => s.id === sectionId)!.name}` : `${gradeName} (all sections)`;
+    : sectionId ? `${gradeName} · ${t("Section")} ${sections.find((s) => s.id === sectionId)!.name}` : `${gradeName} (${t("all sections")})`;
   const link = (extra: Record<string, string>) => {
     const q = new URLSearchParams({ grade: gradeId, subject: subjectId, ...(sectionId && { section: sectionId }), ...(isSchool && byTeacher && { teacher: byTeacher }), ...extra });
     return `${base}?${q}`;
@@ -57,57 +59,57 @@ export async function ProgressPage({ organisationId, teacherId, isSchool, base, 
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold">Progress over time <span className="text-base font-normal text-mut">प्रगति</span></h1>
-        <p className="text-sm text-mut">How scores change from exam to exam in one subject: for a whole grade, a section, or one student. Pick a section to see each student, or a student to see their own progress.</p>
+        <h1 className="text-2xl font-bold">{t("Progress over time")}</h1>
+        <p className="text-sm text-mut">{t("How scores change from exam to exam in one subject: for a whole grade, a section, or one student. Pick a section to see each student, or a student to see their own progress.")}</p>
       </div>
       <form className="card flex flex-wrap items-end gap-3 bg-bg p-4" method="get">
         <div>
-          <label className="label" htmlFor="p-grade">Grade</label>
+          <label className="label" htmlFor="p-grade">{t("Grade")}</label>
           <select id="p-grade" name="grade" defaultValue={gradeId} className="input w-36">
             {grades.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
           </select>
         </div>
         <div>
-          <label className="label" htmlFor="p-subject">Subject</label>
+          <label className="label" htmlFor="p-subject">{t("Subject")}</label>
           <select id="p-subject" name="subject" defaultValue={subjectId} className="input w-48">
             {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
         </div>
         <div>
-          <label className="label" htmlFor="p-section">Section</label>
+          <label className="label" htmlFor="p-section">{t("Section")}</label>
           <select id="p-section" name="section" defaultValue={sectionId} className="input w-40">
-            <option value="">All sections (grade)</option>
-            {sections.map((s) => <option key={s.id} value={s.id}>Section {s.name}</option>)}
+            <option value="">{t("All sections (grade)")}</option>
+            {sections.map((s) => <option key={s.id} value={s.id}>{t("Section")} {s.name}</option>)}
           </select>
         </div>
         {sectionId && (
           <div>
-            <label className="label" htmlFor="p-student">Student</label>
+            <label className="label" htmlFor="p-student">{t("Student")}</label>
             <select id="p-student" name="student" defaultValue={studentId} className="input w-48">
-              <option value="">Whole section</option>
+              <option value="">{t("Whole section")}</option>
               {students.map((s) => <option key={s.id} value={s.id}>{s.rollNo}. {s.user.name}</option>)}
             </select>
           </div>
         )}
         {isSchool && (
           <div>
-            <label className="label" htmlFor="p-teacher">Teacher</label>
+            <label className="label" htmlFor="p-teacher">{t("Teacher")}</label>
             <select id="p-teacher" name="teacher" defaultValue={byTeacher ?? ""} className="input w-44">
-              <option value="">All teachers</option>
+              <option value="">{t("All teachers")}</option>
               {teachers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
             </select>
           </div>
         )}
-        <button className="btn-primary">Show</button>
-        {(sectionId || studentId || (isSchool && byTeacher)) && <Link href={`${base}?grade=${gradeId}&subject=${subjectId}`} className="btn-ghost">Clear</Link>}
+        <button className="btn-primary">{t("Show")}</button>
+        {(sectionId || studentId || (isSchool && byTeacher)) && <Link href={`${base}?grade=${gradeId}&subject=${subjectId}`} className="btn-ghost">{t("Clear")}</Link>}
       </form>
       {!grades.length || !data ? (
-        <p className="card bg-bg p-6 text-center text-sm text-mut">No exams with marks yet. Progress appears once there are marked exams.</p>
+        <p className="card bg-bg p-6 text-center text-sm text-mut">{t("No exams with marks yet. Progress appears once there are marked exams.")}</p>
       ) : (
         <>
-          {studentId && <p className="text-sm"><Link href={link({})} className="font-semibold text-pri hover:underline">← Back to the whole section</Link></p>}
+          {studentId && <p className="text-sm"><Link href={link({})} className="font-semibold text-pri hover:underline">{t("← Back to the whole section")}</Link></p>}
           <ProgressView data={data} who={who} studentHref={studentId ? undefined : sectionId ? (id) => link({ student: id }) : undefined} />
-          {!sectionId && <p className="text-xs text-mut">Tip: pick a section to see every student&apos;s progress, then click a name.</p>}
+          {!sectionId && <p className="text-xs text-mut">{t("Tip: pick a section to see every student's progress, then click a name.")}</p>}
         </>
       )}
     </div>

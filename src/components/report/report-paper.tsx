@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * A report with a "Download PDF" button. The web view is unchanged; the PDF uses an A4 sheet.
@@ -9,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
  * (a block taller than a page is split across pages).
  */
 export function ReportPaper({ fileName, head, foot, children }: { fileName: string; head: React.ReactNode; foot: React.ReactNode; children: React.ReactNode }) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +22,7 @@ export function ReportPaper({ fileName, head, foot, children }: { fileName: stri
     try {
       await buildPdf([ref.current], fileName);
     } catch {
-      setError("The PDF couldn't be made in this browser. Please try again, or use a recent Chrome, Edge or Firefox.");
+      setError(t("The PDF couldn't be made in this browser. Please try again, or use a recent Chrome, Edge or Firefox."));
     } finally {
       setBusy(false);
     }
@@ -32,7 +34,7 @@ export function ReportPaper({ fileName, head, foot, children }: { fileName: stri
         {error && <p role="alert" className="mr-auto text-sm text-acc">{error}</p>}
         <button type="button" className="btn-primary" onClick={download} disabled={busy}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
-          {busy ? "Making PDF…" : "Download PDF (A4)"}
+          {busy ? t("Making PDF…") : t("Download PDF (A4)")}
         </button>
       </div>
       {/* On screen: the normal web layout. */}
@@ -92,7 +94,7 @@ export async function buildPdf(sheets: HTMLElement[], fileName: string, onProgre
     pdf.setPage(i);
     pdf.setFontSize(8);
     pdf.setTextColor(120);
-    pdf.text(`Page ${i} of ${pages}`, W - M, H - 5, { align: "right" });
+    pdf.text(`${i} / ${pages}`, W - M, H - 5, { align: "right" });
   }
   pdf.save(`${fileName.replace(/[\\/:*?"<>|]+/g, "").trim() || "report"}.pdf`);
 }
@@ -102,6 +104,7 @@ export async function buildPdf(sheets: HTMLElement[], fileName: string, onProgre
  * The sheets are only put on the page (off screen) while the PDF is being made.
  */
 export function BulkReportPdf({ fileName, count, sheets }: { fileName: string; count: number; sheets: React.ReactNode[] }) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(0);
@@ -116,20 +119,20 @@ export function BulkReportPdf({ fileName, count, sheets }: { fileName: string; c
         const els = Array.from(ref.current?.querySelectorAll<HTMLElement>("[data-pdf-sheet]") ?? []);
         await buildPdf(els, fileName, (n) => !cancelled && setDone(n));
       } catch {
-        setError("The PDF couldn't be made in this browser. Please try again, or use a recent Chrome, Edge or Firefox.");
+        setError(t("The PDF couldn't be made in this browser. Please try again, or use a recent Chrome, Edge or Firefox."));
       } finally {
         if (!cancelled) setBusy(false);
       }
     })();
     return () => { cancelled = true; };
-  }, [busy, fileName]);
+  }, [busy, fileName, t]);
 
   return (
     <>
       {error && <p role="alert" className="text-sm text-acc">{error}</p>}
       <button type="button" className="btn-ghost" disabled={busy || !count} onClick={() => { setDone(0); setError(null); setBusy(true); }}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
-        {busy ? `Making PDF… ${done} of ${count}` : `Download all reports (${count}) as one PDF`}
+        {busy ? `${t("Making PDF…")} ${t("{a} of {b}", { a: done, b: count })}` : t("Download all reports ({n}) as one PDF", { n: count })}
       </button>
       {busy && (
         <div aria-hidden="true" inert className="pointer-events-none fixed top-0 -left-[10000px]">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { useT } from "@/lib/i18n/client";
 
 export type Result = { ok: true } | { ok: false; error: string };
 
@@ -36,6 +37,7 @@ export function NameDialog({
   onSave: (name: string) => Promise<Result>;
   label?: string;
 }) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   return (
@@ -53,10 +55,10 @@ export function NameDialog({
       >
         <label className="label" htmlFor="name">{label}</label>
         <input className="input" id="name" name="name" defaultValue={initial} autoFocus required maxLength={200} />
-        {error && <p role="alert" className="mt-2 text-sm text-acc">{error}</p>}
+        {error && <p role="alert" className="mt-2 text-sm text-acc">{t(error)}</p>}
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" className="btn-ghost" onClick={onClose}>Cancel</button>
-          <button className="btn-primary" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
+          <button type="button" className="btn-ghost" onClick={onClose}>{t("Cancel")}</button>
+          <button className="btn-primary" disabled={pending}>{pending ? t("Saving…") : t("Save")}</button>
         </div>
       </form>
     </Modal>
@@ -76,14 +78,15 @@ export function ConfirmDialog({
   onConfirm: () => Promise<Result>;
   confirmLabel?: string;
 }) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   return (
     <Modal title={title} onClose={onClose}>
       <p className="text-sm">{body}</p>
-      {error && <p role="alert" className="mt-3 rounded-lg bg-acc/10 px-3 py-2 text-sm text-acc">{error}</p>}
+      {error && <p role="alert" className="mt-3 rounded-lg bg-acc/10 px-3 py-2 text-sm text-acc">{t(error)}</p>}
       <div className="mt-5 flex justify-end gap-2">
-        <button type="button" className="btn-ghost" onClick={onClose}>{error ? "Close" : "Cancel"}</button>
+        <button type="button" className="btn-ghost" onClick={onClose}>{error ? t("Close") : t("Cancel")}</button>
         {!error && (
           <button
             className="btn-danger"
@@ -96,7 +99,7 @@ export function ConfirmDialog({
               })
             }
           >
-            {pending ? "Working…" : confirmLabel}
+            {pending ? t("Working…") : confirmLabel}
           </button>
         )}
       </div>

@@ -4,6 +4,8 @@ import type { CurrentUser } from "@/lib/auth/session";
 import { logout } from "@/app/login/actions";
 import { NavLinks, type NavItem } from "./nav-links";
 import { NotificationBell } from "./notification-bell";
+import { getT } from "@/lib/i18n/server";
+import { LangSwitch } from "./lang-switch";
 
 const HOME = { SUPERADMIN: "/superadmin", SCHOOL: "/school", TEACHER: "/teacher", STUDENT: "/student" } as const;
 
@@ -14,7 +16,8 @@ const ROLE_LABEL: Record<CurrentUser["role"], string> = {
   STUDENT: "Student",
 };
 
-export function AppShell({ user, nav, children }: { user: CurrentUser; nav: NavItem[]; children: ReactNode }) {
+export async function AppShell({ user, nav, children }: { user: CurrentUser; nav: NavItem[]; children: ReactNode }) {
+  const t = await getT();
   return (
     <div className="flex min-h-screen flex-col">
       <header className="bg-hd text-white">
@@ -25,19 +28,20 @@ export function AppShell({ user, nav, children }: { user: CurrentUser; nav: NavI
             <span className="hidden leading-none sm:block">Ankada<small className="mt-0.5 block text-[10px] font-semibold uppercase tracking-wider text-white/70">Marks Insights</small></span>
           </Link>
           <div className="ml-auto flex items-center gap-3 text-sm">
+            {user.role !== "SUPERADMIN" && <LangSwitch dark />}
             <NotificationBell userId={user.id} />
-            <Link href="/account" title="My account: profile and password" className="rounded-lg px-2 py-1 text-right leading-tight hover:bg-white/10">
+            <Link href="/account" title={t("My account: profile and password")} className="rounded-lg px-2 py-1 text-right leading-tight hover:bg-white/10">
               <span className="block font-semibold">{user.name}</span>
-              <span className="block text-white/70">{ROLE_LABEL[user.role]}{user.schoolName && user.role !== "SCHOOL" && ` · ${user.schoolName}`}</span>
+              <span className="block text-white/70">{t(ROLE_LABEL[user.role])}{user.schoolName && user.role !== "SCHOOL" && ` · ${user.schoolName}`}</span>
             </Link>
             <form action={logout}>
-              <button className="rounded-lg border border-white/30 px-3 py-1.5 font-semibold hover:bg-white/10">Log out</button>
+              <button className="rounded-lg border border-white/30 px-3 py-1.5 font-semibold hover:bg-white/10">{t("Log out")}</button>
             </form>
           </div>
         </div>
         {nav.length > 0 && (
           <div className="mx-auto max-w-7xl px-4">
-            <NavLinks items={nav} />
+            <NavLinks items={nav.map((n) => ({ ...n, label: t(n.label) }))} />
           </div>
         )}
       </header>

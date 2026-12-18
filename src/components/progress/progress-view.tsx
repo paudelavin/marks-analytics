@@ -4,6 +4,8 @@ import { formatDate } from "@/lib/licences";
 import { BAND_SOFT, BAND_TEXT, band, pct } from "@/lib/report-math";
 import type { OF, PRow, ProgressData } from "@/lib/progress";
 import { BandPill } from "@/components/report/parts";
+import { getT } from "@/lib/i18n/server";
+import type { T } from "@/lib/i18n/shared";
 
 const BAND_FILL = ["fill-b0", "fill-b1", "fill-b2", "fill-b3", "fill-b4"] as const;
 const p = (x: OF | null | undefined) => (x && x.f > 0 ? (x.o * 100) / x.f : null);
@@ -15,11 +17,12 @@ function change(cells: (OF | null)[]) {
   return vals.at(-1)! - vals[0];
 }
 
-function Delta({ d }: { d: number | null }) {
+async function Delta({ d }: { d: number | null }) {
+  const t = await getT();
   if (d == null) return <span className="text-mut">–</span>;
   const r = Math.round(d);
   const tone = r > 0 ? "text-b4" : r < 0 ? "text-b1" : "text-mut";
-  return <b className={`whitespace-nowrap ${tone}`} title="Change from the first to the latest exam">{r > 0 ? "▲" : r < 0 ? "▼" : "■"} {r > 0 ? "+" : ""}{r} pts</b>;
+  return <b className={`whitespace-nowrap ${tone}`} title={t("Change from the first to the latest exam")}>{r > 0 ? "▲" : r < 0 ? "▼" : "■"} {r > 0 ? "+" : ""}{r} {t("pts")}</b>;
 }
 
 function Cell({ v }: { v: OF | null }) {
@@ -34,7 +37,7 @@ function Cell({ v }: { v: OF | null }) {
 }
 
 /** A simple line chart of the score in each exam, with a dot coloured by grade. */
-function TrendChart({ data }: { data: ProgressData }) {
+function TrendChart({ data, t }: { data: ProgressData; t: T }) {
   const pts = data.overall.map(p);
   const W = 960, H = 260, L = 40, R = 16, T = 22, B = 46, PAD = 70;
   const n = data.exams.length;
@@ -42,14 +45,14 @@ function TrendChart({ data }: { data: ProgressData }) {
   const y = (v: number) => T + ((100 - v) * (H - T - B)) / 100;
   const line = pts.map((v, i) => (v == null ? null : `${x(i)},${y(v)}`)).filter(Boolean).join(" ");
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full min-w-[600px]" role="img" aria-label="Score in each exam, oldest to newest">
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full min-w-[600px]" role="img" aria-label={t("Score in each exam, oldest to newest")}>
       {[0, 35, 60, 80, 100].map((g) => (
         <g key={g}>
           <line x1={L} x2={W - R} y1={y(g)} y2={y(g)} className="stroke-line" strokeDasharray={g === 35 ? "4 3" : undefined} />
           <text x={L - 6} y={y(g) + 3} textAnchor="end" className="fill-mut text-[10px]">{g}%</text>
         </g>
       ))}
-      <text x={W - R} y={y(35) - 4} textAnchor="end" className="fill-mut text-[9px]">35% pass mark</text>
+      <text x={W - R} y={y(35) - 4} textAnchor="end" className="fill-mut text-[9px]">{t("35% pass mark")}</text>
       {line && <polyline points={line} fill="none" className="stroke-pri" strokeWidth={2.5} strokeLinejoin="round" />}
       {pts.map((v, i) => {
         if (v == null) return null;
@@ -71,7 +74,7 @@ function TrendChart({ data }: { data: ProgressData }) {
   );
 }
 
-function RowTable({ title, rows, exams, subs }: { title: string; rows: PRow[]; exams: ProgressData["exams"]; subs?: PRow[] }) {
+function RowTable({ title, rows, exams, subs, t }: { title: string; rows: PRow[]; exams: ProgressData["exams"]; subs?: PRow[]; t: T }) {
   if (!rows.length) return null;
   return (
     <section className="card overflow-x-auto bg-bg p-4">
@@ -81,7 +84,7 @@ function RowTable({ title, rows, exams, subs }: { title: string; rows: PRow[]; e
           <tr>
             <th className="py-1.5 pr-2"> </th>
             {exams.map((e) => <th key={e.id} className="px-1 text-center font-semibold" title={e.title}>{e.title.length > 14 ? `${e.title.slice(0, 13)}…` : e.title}<small className="block font-normal">{formatDate(e.date)}</small></th>)}
-            <th className="pl-2 text-right">Change</th>
+            <th className="pl-2 text-right">{t("Change")}</th>
           </tr>
         </thead>
         <tbody>
@@ -90,7 +93,7 @@ function RowTable({ title, rows, exams, subs }: { title: string; rows: PRow[]; e
             return (
               <Fragment key={r.id}>
                 <tr className="border-t border-line">
-                  <td className="py-1.5 pr-2 font-semibold">{r.label}</td>
+                  <td className="py-1.5 pr-2 font-semibold">{t(r.label)}</td>
                   {r.cells.map((c, i) => <Cell key={i} v={c} />)}
                   <td className="pl-2 text-right"><Delta d={change(r.cells)} /></td>
                 </tr>
@@ -111,8 +114,9 @@ function RowTable({ title, rows, exams, subs }: { title: string; rows: PRow[]; e
 }
 
 /** Progress over time for one student or a group (section, grade). */
-export function ProgressView({ data, who, studentHref }: { data: ProgressData; who: string; studentHref?: (id: string) => string }) {
-  if (!data.exams.length) return <p className="card bg-bg p-6 text-center text-sm text-mut">No exams with marks match these filters yet.</p>;
+export async function ProgressView({ data, who, studentHref }: { data: ProgressData; who: string; studentHref?: (id: string) => string }) {
+  const t = await getT();
+  if (!data.exams.length) return <p className="card bg-bg p-6 text-center text-sm text-mut">{t("No exams with marks match these filters yet.")}</p>;
   const scores = data.overall.map(p);
   const avail = scores.filter((v): v is number => v != null);
   const first = avail[0], last = avail.at(-1);
@@ -121,21 +125,21 @@ export function ProgressView({ data, who, studentHref }: { data: ProgressData; w
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <div className="card bg-bg p-4"><div className="text-sm text-mut">Exams compared</div><div className="mt-1 text-2xl font-bold">{data.exams.length}</div></div>
-        <div className="card bg-bg p-4"><div className="text-sm text-mut">First exam</div><div className="mt-1 text-2xl font-bold">{first == null ? "–" : <span className={BAND_TEXT[band(first).k]}>{pct(first)} <small>{band(first).g}</small></span>}</div></div>
-        <div className="card bg-bg p-4"><div className="text-sm text-mut">Latest exam</div><div className="mt-1 text-2xl font-bold">{last == null ? "–" : <span className={BAND_TEXT[band(last).k]}>{pct(last)} <small>{band(last).g}</small></span>}</div></div>
-        <div className="card bg-bg p-4"><div className="text-sm text-mut">Change</div><div className="mt-1 text-2xl"><Delta d={change(data.overall)} /></div>{best != null && <div className="mt-0.5 text-xs text-mut">Best: {pct(best)}</div>}</div>
+        <div className="card bg-bg p-4"><div className="text-sm text-mut">{t("Exams compared")}</div><div className="mt-1 text-2xl font-bold">{data.exams.length}</div></div>
+        <div className="card bg-bg p-4"><div className="text-sm text-mut">{t("First exam")}</div><div className="mt-1 text-2xl font-bold">{first == null ? "–" : <span className={BAND_TEXT[band(first).k]}>{pct(first)} <small>{band(first).g}</small></span>}</div></div>
+        <div className="card bg-bg p-4"><div className="text-sm text-mut">{t("Latest exam")}</div><div className="mt-1 text-2xl font-bold">{last == null ? "–" : <span className={BAND_TEXT[band(last).k]}>{pct(last)} <small>{band(last).g}</small></span>}</div></div>
+        <div className="card bg-bg p-4"><div className="text-sm text-mut">{t("Change")}</div><div className="mt-1 text-2xl"><Delta d={change(data.overall)} /></div>{best != null && <div className="mt-0.5 text-xs text-mut">{t("Best")}: {pct(best)}</div>}</div>
       </div>
 
       <section className="card bg-bg p-4">
-        <h2 className="font-bold">{who}: score in each exam</h2>
-        <div className="overflow-x-auto"><TrendChart data={data} /></div>
+        <h2 className="font-bold">{t("{who}: score in each exam", { who })}</h2>
+        <div className="overflow-x-auto"><TrendChart data={data} t={t} /></div>
       </section>
 
       <section className="card overflow-x-auto bg-bg p-4">
-        <h2 className="mb-2 font-bold">Exam by exam</h2>
+        <h2 className="mb-2 font-bold">{t("Exam by exam")}</h2>
         <table className="w-full min-w-[560px] text-sm">
-          <thead className="text-left text-mut"><tr><th className="py-1.5">Exam</th><th>Date</th><th>Teacher</th>{group && <th className="text-right">Students</th>}<th className="text-right">Score</th><th className="pl-3">Grade</th><th className="text-right">vs previous</th></tr></thead>
+          <thead className="text-left text-mut"><tr><th className="py-1.5">{t("Exam")}</th><th>{t("Date")}</th><th>{t("Teacher")}</th>{group && <th className="text-right">{t("Students")}</th>}<th className="text-right">{t("Score")}</th><th className="pl-3">{t("Grade")}</th><th className="text-right">{t("vs previous")}</th></tr></thead>
           <tbody>
             {data.exams.map((e, i) => {
               const v = scores[i];
@@ -146,7 +150,7 @@ export function ProgressView({ data, who, studentHref }: { data: ProgressData; w
                   <td>{formatDate(e.date)}</td>
                   <td>{e.teacher}</td>
                   {group && <td className="text-right">{data.present[i]}</td>}
-                  <td className="text-right">{v == null ? <span className="text-mut">Absent</span> : pct(v)}</td>
+                  <td className="text-right">{v == null ? <span className="text-mut">{t("Absent")}</span> : pct(v)}</td>
                   <td className="pl-3">{v != null && <BandPill b={band(v)} short />}</td>
                   <td className="text-right">{v != null && prev != null ? <Delta d={v - prev} /> : <span className="text-mut">–</span>}</td>
                 </tr>
@@ -156,18 +160,18 @@ export function ProgressView({ data, who, studentHref }: { data: ProgressData; w
         </table>
       </section>
 
-      <RowTable title="Thinking level (Bloom) over time" rows={data.bloom} exams={data.exams} />
-      {data.usesChapters && <RowTable title="Chapters and subchapters over time" rows={data.chapters} subs={data.subchapters} exams={data.exams} />}
+      <RowTable title={t("Thinking level (Bloom) over time")} rows={data.bloom} exams={data.exams} t={t} />
+      {data.usesChapters && <RowTable title={t("Chapters and subchapters over time")} rows={data.chapters} subs={data.subchapters} exams={data.exams} t={t} />}
 
       {group && studentHref && data.students.length > 0 && (
         <section className="card overflow-x-auto bg-bg p-4">
-          <h2 className="mb-2 font-bold">Each student</h2>
+          <h2 className="mb-2 font-bold">{t("Each student")}</h2>
           <table className="w-full min-w-[560px] text-sm">
             <thead className="text-left text-xs text-mut">
               <tr>
-                <th className="py-1.5 pr-2">Student</th>
+                <th className="py-1.5 pr-2">{t("Student")}</th>
                 {data.exams.map((e) => <th key={e.id} className="px-1 text-center font-semibold" title={e.title}>{e.title.length > 14 ? `${e.title.slice(0, 13)}…` : e.title}</th>)}
-                <th className="pl-2 text-right">Change</th>
+                <th className="pl-2 text-right">{t("Change")}</th>
               </tr>
             </thead>
             <tbody>
@@ -180,10 +184,10 @@ export function ProgressView({ data, who, studentHref }: { data: ProgressData; w
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-xs text-mut">&ldquo;–&rdquo; means the student didn&apos;t sit that exam (absent or not assigned).</p>
+          <p className="mt-2 text-xs text-mut">{t("“–” means the student didn't sit that exam (absent or not assigned).")}</p>
         </section>
       )}
-      <p className="text-xs text-mut">Exams are in date order. Each % uses the same rules as the reports: marks obtained ÷ full marks; N/A counts as 0; absent students are left out of that exam. Change = latest minus first, in percentage points.</p>
+      <p className="text-xs text-mut">{t("Exams are in date order. Each % uses the same rules as the reports: marks obtained ÷ full marks; N/A counts as 0; absent students are left out of that exam. Change = latest minus first, in percentage points.")}</p>
     </div>
   );
 }
