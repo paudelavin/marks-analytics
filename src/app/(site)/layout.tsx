@@ -83,7 +83,9 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
             </ul>
           </div>
         </div>
-        <p className="border-t border-line py-4 text-center text-xs text-mut">© {new Date().getFullYear()} {t("Ankada. All rights reserved.")}</p>
+        <p className="border-t border-line py-4 text-center text-xs text-mut">
+          © {new Date().getFullYear()} {t("Ankada. All rights reserved.")} · <Link href="/privacy" className="hover:text-ink hover:underline">{t("Privacy policy")}</Link> · <Link href="/terms" className="hover:text-ink hover:underline">{t("Terms of use")}</Link>
+        </p>
       </footer>
     </div>
   );

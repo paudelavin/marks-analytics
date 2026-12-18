@@ -1,0 +1,58 @@
+# Daily database backup (Avin, 2026-12-18).
+# Dumps the live database with pg_dump, encrypts it with a passphrase, and keeps it as a
+# private workflow artifact for 30 days. Needs two repository secrets:
+#   BACKUP_DATABASE_URL  the database's direct connection string (postgres://...)
+#   BACKUP_PASSPHRASE    a long passphrase; without it a backup can't be opened
+# How to restore: docs/backups.md
+name: Database backup
+
+on:
+  schedule:
+    - cron: "30 20 * * *" # 20:30 UTC = 2:15 AM in Nepal
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check the secrets are set
+        env:
+          DB: ${{ secrets.BACKUP_DATABASE_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$PASS" ]; then
+            echo "::error::Add BACKUP_DATABASE_URL and BACKUP_PASSPHRASE in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Dump the database (PostgreSQL 17 tools)
+        env:
+          DB: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: |
+          mkdir -p out
+          docker run --rm -e DB postgres:17 sh -c 'pg_dump --dbname="$DB" --format=custom --no-owner --no-privileges' > out/ankada.dump
+          SIZE=$(stat -c %s out/ankada.dump)
+          echo "Dump size: $SIZE bytes"
+          if [ "$SIZE" -lt 10000 ]; then echo "::error::The dump is suspiciously small"; exit 1; fi
+          docker run --rm -v "$PWD/out:/out" postgres:17 pg_restore --list /out/ankada.dump | grep -c "TABLE DATA" | xargs echo "Tables with data:"
+
+      - name: Encrypt
+        env:
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          STAMP=$(date -u +%Y-%m-%d)
+          echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" --symmetric --cipher-algo AES256 -o "out/ankada-$STAMP.dump.gpg" out/ankada.dump
+          rm out/ankada.dump
+
+      - name: Keep for 30 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: ankada-db-${{ env.STAMP }}
+          path: out/ankada-${{ env.STAMP }}.dump.gpg
+          retention-days: 30
+          if-no-files-found: error
