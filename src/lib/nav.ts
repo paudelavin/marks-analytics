@@ -21,6 +21,7 @@ export async function navFor(user: CurrentUser): Promise<NavItem[]> {
       return [
         { href: "/school", label: "Overview", exact: true },
         { href: "/school/exams", label: "★ Exams & reports" },
+        { href: "/school/progress", label: "Progress" },
         { href: "/school/analytics", label: "Analytics" },
         { href: "/school/classes", label: "Classes & students" },
         { href: "/school/teachers", label: "Teachers" },
@@ -33,6 +34,7 @@ export async function navFor(user: CurrentUser): Promise<NavItem[]> {
         { href: "/teacher", label: "Overview", exact: true },
         { href: "/teacher/exams", label: "★ Create exam" },
         { href: "/teacher/reports", label: "Reports" },
+        { href: "/teacher/progress", label: "Progress" },
         ...(independent
           ? [
               { href: "/teacher/analytics", label: "Analytics" },
@@ -42,7 +44,10 @@ export async function navFor(user: CurrentUser): Promise<NavItem[]> {
       ];
     }
     case "STUDENT":
-      return [{ href: "/student", label: "Overview", exact: true }];
+      return [
+        { href: "/student", label: "Overview", exact: true },
+        { href: "/student/progress", label: "My progress" },
+      ];
   }
 }
 
